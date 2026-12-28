@@ -4,6 +4,7 @@
   .c156 { display: grid; gap: 20px; color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
   .c156-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cds-gap-md) 20px; min-height: 64px; padding-bottom: var(--cds-pad-md); border-bottom: 1px solid var(--color-border-line); }
   .c156-marca { display: flex; align-items: center; gap: var(--cds-gap-md); min-width: 0; }
+  .c156-sub { margin: 2px 0 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
   .c156-title { margin: 0; font-size: var(--cds-font-size-title); font-weight: 700; line-height: 1.2; color: var(--c156-primaria, var(--color-fg)); }
   .c156-top-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm) var(--cds-gap-lg); }
   .c156-updated { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: 500; white-space: nowrap; }
@@ -94,7 +95,10 @@
   <header class="c156-top" id="topo">
     <div class="c156-marca">
       <!--site:logo-->
-      <h1 class="c156-title" id="titulo">Central 156 de Curitiba por bairro</h1>
+      <div>
+        <h1 class="c156-title" id="titulo">De Olho no 156</h1>
+        <p class="c156-sub">O que Curitiba pede à prefeitura, e o que fica sem resposta</p>
+      </div>
     </div>
     <div class="c156-top-ctl">
       <div class="c156-filter" id="filtro">

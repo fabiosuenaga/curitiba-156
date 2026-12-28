@@ -20,8 +20,8 @@ html = f'''<!doctype html>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Central 156 de Curitiba por bairro</title>
-<meta name="description" content="Pedidos feitos à Central 156 de Curitiba em 2026, por regional e por bairro: volume, assuntos, tempo de resposta e pedidos parados. Dados abertos da prefeitura, do IBGE e do IPPUC.">
+<title>De Olho no 156 · Curitiba</title>
+<meta name="description" content="De Olho no 156: painel independente dos pedidos feitos à Central 156 de Curitiba em 2026, por regional e por bairro: volume, assuntos, tempo de resposta e pedidos parados. Dados abertos da prefeitura, do IBGE e do IPPUC.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="lib/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="base.css">

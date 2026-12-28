@@ -1,6 +1,6 @@
-# Central 156 de Curitiba por bairro
+# De Olho no 156
 
-Protótipo de painel com os pedidos feitos à Central 156 da Prefeitura de Curitiba em 2026, vistos por bairro: quantos pedidos, sobre o quê, quanto tempo levam para ter resposta e onde ficam parados.
+O que Curitiba pede à prefeitura, e o que fica sem resposta. Painel independente com os pedidos feitos à Central 156 da Prefeitura de Curitiba em 2026, vistos por regional e por bairro: quantos pedidos, sobre o quê, quanto tempo levam para ter resposta e onde ficam parados.
 
 Usa só dados públicos. Não há endereços nem dados pessoais nos arquivos deste repositório.
 
