@@ -179,7 +179,7 @@
       </div>
       <p class="c156-note">As solicitações são muito mais numerosas e esconderiam as reclamações se ficassem na mesma lista. “Coleta” é sobretudo agendamento de retirada de resíduos vegetais e entulho.</p>
       <div class="c156-scroll dash-skeleton" data-wait="assuntos">
-        <table class="c156-table" data-row-key="local,grupo,assunto">
+        <table class="c156-table" data-source="assuntos" data-row-key="periodo,local,grupo,assunto">
           <thead>
             <tr>
               <th data-field="assunto">Assunto</th>
@@ -236,7 +236,7 @@
       </div>
       <p class="c156-note">Clique em um bairro para ver os detalhes dele no alto da página.</p>
       <div class="c156-scroll c156-scroll-tall dash-skeleton" data-wait="bairros">
-        <table class="c156-table" data-row-key="local">
+        <table class="c156-table" data-source="bairros" data-row-key="periodo,local">
           <thead>
             <tr>
               <th data-field="local">Bairro</th>
@@ -351,8 +351,13 @@
   const atual = () => param('bairro') || param('regional') || CIDADE;
   const periodo = () => param('periodo') || 'ano';
   const POR_PERIODO = ['bairros', 'assuntos', 'canais'];
-  const fonte = (id) => (POR_PERIODO.includes(id) ? id + '_' + periodo() : id);
-  const dados = (id) => dash.data(fonte(id));
+  // Estas três fontes têm uma linha por período: a página só usa as do período escolhido.
+  const dados = (id) => {
+    const d = dash.data(id);
+    if (!POR_PERIODO.includes(id) || d.status !== 'ok') return d;
+    const p = periodo();
+    return {status: d.status, message: d.message, data: d.data.filter((r) => r.periodo === p)};
+  };
   const linha = (b) => {
     const d = dados('bairros');
     return d.status === 'ok' ? d.data.find((r) => r.local === b) : null;
@@ -363,7 +368,7 @@
     const s = document.createElement('span');
     s.dataset.source = fonte;
     s.dataset.field = campo;
-    s.dataset.where = onde;
+    s.dataset.where = POR_PERIODO.includes(fonte) ? 'periodo=' + periodo() + '&' + onde : onde;
     s.textContent = texto;
     return s;
   };
@@ -397,7 +402,7 @@
       const b = daCidade ? CIDADE : atual();
       const r = linha(b);
       if (!r || r[campo] == null || r[campo] === '') { el.textContent = '—'; return; }
-      el.replaceChildren(marca(fonte('bairros'), campo, 'local=' + b, fmt(r[campo])));
+      el.replaceChildren(marca('bairros', campo, 'local=' + b, fmt(r[campo])));
     });
   }
   figura('l-pedidos', 'pedidos', fInt);
@@ -447,7 +452,7 @@
       const r = linha(b);
       const d = dados('bairros');
       if (!r || r[campo] == null) { el.textContent = '—'; return; }
-      el.replaceChildren(marca(fonte('bairros'), campo, 'local=' + b, r[campo] + 'º'), document.createTextNode(' de ' + d.data.filter((x) => x.tipo === 'bairro').length));
+      el.replaceChildren(marca('bairros', campo, 'local=' + b, r[campo] + 'º'), document.createTextNode(' de ' + d.data.filter((x) => x.tipo === 'bairro').length));
     });
   }
   posicao('c-posicao', 'posicao');
@@ -514,7 +519,7 @@
     const max = d3.max(rows, (r) => r.pedidos) || 1;
     tb.replaceChildren(...rows.map((r) => {
       const tr = cria('tr');
-      tr.dataset.key = [r.local, r.grupo, r.assunto].map(encodeURIComponent).join(',');
+      tr.dataset.key = [r.periodo, r.local, r.grupo, r.assunto].map(encodeURIComponent).join(',');
       tr.append(celula(r.assunto), celula(fInt(r.pedidos), true), celulaBarra(r.pedidos / max), celula(ouTraco(r.pct_do_grupo, fPct), true), celula(ouTraco(r.mediana_dias, fInt), true), celula(ouTraco(r.pct_pendentes, fPct), true));
       return tr;
     }));
@@ -530,7 +535,7 @@
     else rows.sort((x, y) => (y[ordem] ?? -1) - (x[ordem] ?? -1) || y.pedidos - x.pedidos);
     tb.replaceChildren(...rows.map((r) => {
       const tr = cria('tr', r.local === b ? 'c156-row-on' : null);
-      tr.dataset.key = encodeURIComponent(r.local);
+      tr.dataset.key = r.periodo + ',' + encodeURIComponent(r.local);
       const btn = cria('button', 'c156-link', r.local);
       btn.type = 'button';
       btn.onclick = () => {
@@ -719,10 +724,10 @@
       const q = cria('span', 'c156-legenda-cor');
       q.style.backgroundColor = cor(r.canal);
       const onde = 'local=' + r.local + '&canal=' + r.canal;
-      const pct = marca(fonte('canais'), 'pct', onde, fPct(r.pct));
+      const pct = marca('canais', 'pct', onde, fPct(r.pct));
       pct.classList.add('c156-rosca-pct');
       const n = cria('span', 'c156-rosca-n');
-      n.append(marca(fonte('canais'), 'pedidos', onde, fInt(r.pedidos)), document.createTextNode(' pedidos'));
+      n.append(marca('canais', 'pedidos', onde, fInt(r.pedidos)), document.createTextNode(' pedidos'));
       li.append(q, cria('span', null, r.canal), pct, n);
       lista.append(li);
     });

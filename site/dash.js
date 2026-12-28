@@ -3,6 +3,7 @@
 // dash.draw(nome, fn) e lê dados com dash.data(id), que vêm de dados/<id>.json.
 (function () {
   const PADRAO = {regional: '', bairro: '', periodo: 'ano'};
+  const POR_PERIODO = ['bairros', 'assuntos', 'canais'];
   const fontes = {};
   const desenhos = new Map();
   const aoMudar = [];
@@ -12,6 +13,7 @@
   function lerEndereco() {
     const p = {};
     new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { if (k in PADRAO && v) p[k] = v; });
+    if (p.periodo && !/^(ano|S[12]|M(0[1-9]|1[0-2]))$/.test(p.periodo)) delete p.periodo;
     return p;
   }
   function gravarEndereco() {
@@ -41,12 +43,16 @@
   window.dash = {
     colors: ['var(--serie-1)', 'var(--serie-2)', 'var(--serie-3)', 'var(--serie-4)', 'var(--serie-5)'],
     data(id) {
-      let f = fontes[id];
+      // Estas fontes têm um arquivo por período: só o do período escolhido é baixado,
+      // e cada linha ganha a coluna "periodo" que a página usa para filtrar.
+      const p = POR_PERIODO.includes(id) ? params.periodo : null;
+      const arquivo = p ? id + '_' + p : id;
+      let f = fontes[arquivo];
       if (!f) {
-        f = fontes[id] = {status: 'loading', data: [], message: null, refreshing: false, truncated: false, meta: null};
-        fetch('dados/' + id + '.json')
+        f = fontes[arquivo] = {status: 'loading', data: [], message: null, refreshing: false, truncated: false, meta: null};
+        fetch('dados/' + arquivo + '.json')
           .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
-          .then((j) => { f.data = j.rows; f.meta = j.meta; f.status = 'ok'; })
+          .then((j) => { if (p) j.rows.forEach((r) => { r.periodo = p; }); f.data = j.rows; f.meta = j.meta; f.status = 'ok'; })
           .catch((e) => { f.status = 'error'; f.message = String(e); })
           .finally(agendar);
       }
