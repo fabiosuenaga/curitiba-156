@@ -1,65 +1,85 @@
-/* Cores, tipos e espaços usados pela página. Segue o tema claro ou escuro do aparelho. */
+/* Cores, tipos e espaços do site. Claro por padrão; o botão do topo liga o tema escuro. */
+@font-face {
+  font-family: "Inter";
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+  src: url("lib/inter-latin-wght-normal.woff2") format("woff2");
+}
 :root {
-  color-scheme: light dark;
-  --color-fg: #1c1b19;
-  --color-fg-muted: #5f5c55;
-  --color-bg: #f6f4ef;
-  --color-panel: #ffffff;
-  --color-border-line: #dedad0;
-  --color-ok: #2e7d4f;
-  --color-warn: #a86a00;
-  --color-bad: #b3372b;
-  --serie-1: #2a6fbb;
-  --serie-2: #c2571a;
-  --serie-3: #4a8c5c;
-  --fonte-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
-  --fonte-serif: Georgia, "Times New Roman", serif;
-  --cds-font-size-caption: 0.8125rem;
-  --cds-font-size-body: 0.9375rem;
-  --cds-font-size-heading: 1.125rem;
-  --cds-font-size-title: 1.875rem;
+  color-scheme: light;
+  --color-fg: #0F172A;
+  --color-fg-muted: #64748B;
+  --color-bg: #F4F6F8;
+  --color-panel: #FFFFFF;
+  --color-border-line: #E2E8F0;
+  --color-ok: #16A34A;
+  --color-warn: #D97706;
+  --color-bad: #DC2626;
+  --c156-primaria: #006837;
+  --serie-1: #006837;
+  --serie-2: #0284C7;
+  --serie-3: #5BB98B;
+  --serie-4: #7DD3FC;
+  --serie-5: #94A3B8;
+  --fonte-sans: "Inter", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+  --fonte-serif: var(--fonte-sans);
+  --cds-font-size-caption: 12px;
+  --cds-font-size-body: 14px;
+  --cds-font-size-heading: 16px;
+  --cds-font-size-title: 20px;
   --cds-font-weight-medium: 600;
   --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 16px; --cds-gap-xl: 24px;
   --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 16px; --cds-pad-xl: 24px;
-  --cds-radius: 8px;
+  --cds-radius: 16px;
   --cds-text-secondary: var(--color-fg-muted);
-  --cds-chart-muted: #c9c5ba;
-  --cds-chart-status-critical: #c0392b;
-  --cds-chart-grid: #e6e2d8;
-  --cds-chart-axis: #b9b4a8;
-  --cds-chart-reference: #8a857a;
-  --cds-surface-popover: #ffffff;
+  --cds-chart-muted: #CBD5E1;
+  --cds-chart-status-critical: #DC2626;
+  --cds-chart-grid: #E2E8F0;
+  --cds-chart-axis: #94A3B8;
+  --cds-chart-reference: #64748B;
+  --cds-surface-popover: #FFFFFF;
   --cds-border: var(--color-border-line);
-  --cds-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.14);
+  --cds-shadow-popover: 0 8px 24px rgba(15, 23, 42, 0.14);
 }
-@media (prefers-color-scheme: dark) {
-  :root {
-    --color-fg: #eeebe4;
-    --color-fg-muted: #a8a49a;
-    --color-bg: #171614;
-    --color-panel: #211f1c;
-    --color-border-line: #38352f;
-    --serie-1: #6aa9e9;
-    --serie-2: #e58a4e;
-    --serie-3: #7cc08f;
-    --cds-chart-muted: #4a4740;
-    --cds-chart-status-critical: #e5746a;
-    --cds-chart-grid: #2e2b26;
-    --cds-chart-axis: #57534b;
-    --cds-surface-popover: #2a2824;
-    --cds-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.5);
-  }
+:root[data-tema="escuro"] {
+  color-scheme: dark;
+  --color-fg: #E5E7EB;
+  --color-fg-muted: #94A3B8;
+  --color-bg: #0B1220;
+  --color-panel: #111827;
+  --color-border-line: #1F2937;
+  --color-ok: #4ADE80;
+  --color-warn: #FBBF24;
+  --color-bad: #F87171;
+  --c156-primaria: #34D399;
+  --serie-1: #34D399;
+  --serie-2: #38BDF8;
+  --serie-3: #A7F3D0;
+  --serie-4: #BAE6FD;
+  --serie-5: #64748B;
+  --cds-chart-muted: #334155;
+  --cds-chart-status-critical: #F87171;
+  --cds-chart-grid: #1F2937;
+  --cds-chart-axis: #475569;
+  --cds-surface-popover: #1E293B;
+  --cds-shadow-popover: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 * { box-sizing: border-box; }
 body { margin: 0; background-color: var(--color-bg); color: var(--color-fg); font-family: var(--fonte-sans); line-height: 1.4; }
-.pagina { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
-.marca { width: 96px; margin-bottom: 16px; color: var(--color-fg); }
-.marca svg { display: block; width: 100%; height: auto; }
-@media print { .marca { width: 64px; } }
+.pagina { max-width: 1320px; margin: 0 auto; padding: 16px 24px 48px; }
+.marca-logo { width: 48px; flex: none; color: var(--c156-primaria); }
+.marca-logo svg { display: block; width: 100%; height: auto; }
 .rodape { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--color-border-line); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.5; }
 .rodape a { color: inherit; }
-.dash-select { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 8px; max-width: 100%; }
-.dash-select:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+.dash-select { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 6px 10px; max-width: 100%; }
+.dash-select:focus-visible { outline: 2px solid var(--c156-primaria); outline-offset: 2px; }
 /* Marcador de "carregando": o script tira a classe quando os dados chegam. */
-.dash-skeleton { color: transparent !important; background-color: var(--color-border-line); border-radius: 4px; }
+.dash-skeleton { color: transparent !important; background-color: var(--color-border-line); border-radius: 8px; }
 .dash-skeleton * { visibility: hidden; }
+@media (prefers-reduced-motion: no-preference) {
+  .dash-skeleton { animation: pulsa 1.2s ease-in-out infinite; }
+  @keyframes pulsa { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
+}
+@media (max-width: 520px) { .pagina { padding: 12px 14px 40px; } }
+@media print { #botao-tema { display: none; } }

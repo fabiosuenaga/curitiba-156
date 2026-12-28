@@ -39,7 +39,7 @@
   }
 
   window.dash = {
-    colors: ['var(--serie-1)', 'var(--serie-2)', 'var(--serie-3)'],
+    colors: ['var(--serie-1)', 'var(--serie-2)', 'var(--serie-3)', 'var(--serie-4)', 'var(--serie-5)'],
     data(id) {
       let f = fontes[id];
       if (!f) {
@@ -65,6 +65,21 @@
     },
     resetParams() { params = Object.assign({}, PADRAO); gravarEndereco(); agendar(); },
   };
+
+  // Tema: claro por padrão; a escolha fica guardada no navegador.
+  document.querySelectorAll('#botao-tema').forEach((btn) => {
+    const aplica = (escuro) => {
+      if (escuro) document.documentElement.dataset.tema = 'escuro';
+      else delete document.documentElement.dataset.tema;
+      btn.setAttribute('aria-pressed', String(escuro));
+    };
+    aplica(document.documentElement.dataset.tema === 'escuro');
+    btn.addEventListener('click', () => {
+      const escuro = document.documentElement.dataset.tema !== 'escuro';
+      aplica(escuro);
+      try { localStorage.setItem('tema', escuro ? 'escuro' : 'claro'); } catch (e) { /* sem armazenamento */ }
+    });
+  });
 
   window.addEventListener('hashchange', () => { params = Object.assign({}, PADRAO, lerEndereco()); agendar(); });
   let espera;

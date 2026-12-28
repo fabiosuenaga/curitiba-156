@@ -8,7 +8,8 @@ Usa só dados públicos. Não há endereços nem dados pessoais nos arquivos des
 
 - Pedidos por bairro, no total e por mil habitantes.
 - Tempo mediano até a resposta e parcela de pedidos sem conclusão.
-- Os dez assuntos mais pedidos e a evolução mês a mês.
+- Os assuntos mais pedidos, separados em solicitações de serviço e em reclamações e denúncias.
+- A evolução mês a mês, comparada com 2025, e os canais por onde os pedidos chegam.
 - Mapa dos bairros, colorido pela medida escolhida.
 - Gargalos: serviços e órgãos com mais pedidos parados há mais de 90 dias.
 
@@ -27,24 +28,26 @@ Os números atuais vêm do arquivo `2026-12-28_156_-_Base_de_Dados.csv`, com os 
 Precisa só de Python 3, sem bibliotecas extras.
 
 ```sh
-# 1. Baixe a base mais recente (troque a data)
+# 1. Baixe a base mais recente (troque a data) e a do fim do ano anterior
 curl -O http://dadosabertos.c3sl.ufpr.br/curitiba/156/2026-12-28_156_-_Base_de_Dados.csv
+curl -O http://dadosabertos.c3sl.ufpr.br/curitiba/156/2025-12-31_156_-_Base_de_Dados.csv
 
 # 2. Gere os arquivos agregados em dados/
 BASE=2026-12-28_156_-_Base_de_Dados.csv
+ANTERIOR=2025-12-31_156_-_Base_de_Dados.csv
 CENSO=dados/ibge_censo2022_bairros_basico_BR.csv
-python3 agrega.py   "$BASE" "$CENSO" dados
+python3 agrega.py   "$BASE" "$CENSO" dados "$ANTERIOR"
 python3 gargalos.py "$BASE" "$CENSO" dados
 python3 mapa.py     dados/ippuc/DIVISA_DE_BAIRROS.shp "$CENSO" dados
 ```
 
-O `gargalos.py` usa a data do nome do arquivo como referência para contar os dias parados, então mantenha o nome original.
+Cada arquivo da base traz os pedidos do ano até a data do nome. O ano anterior é opcional: sem ele, o painel fica sem a comparação entre os anos. Os scripts usam a data do nome do arquivo como referência, então mantenha o nome original.
 
 ## Estrutura
 
 | Caminho | Conteúdo |
 |---|---|
-| `agrega.py` | Totais por bairro, assuntos e meses (`bairros.json`, `assuntos.json`, `meses.json`) |
+| `agrega.py` | Totais por bairro, assuntos por tipo de pedido, meses dos dois anos e canais (`bairros.json`, `assuntos.json`, `meses.json`, `canais.json`) |
 | `gargalos.py` | Pedidos parados por serviço e por órgão, em cada bairro (`gargalos_*.json`) |
 | `mapa.py` | Contornos simplificados dos bairros, prontos para desenho (`mapa.json`) |
 | `dados/` | Arquivos gerados e as fontes do IBGE e do IPPUC |
@@ -65,7 +68,7 @@ Rode o `monta_site.py` de novo sempre que mudar `painel/index.html` ou os arquiv
 
 O bairro escolhido fica no endereço (`#bairro=Centro`), então dá para compartilhar o link de um bairro.
 
-`painel/index.html` é a fonte da página. `site/dash.js` entrega os dados a ela, `site/base.css` define cores e tipos, `site/logo.svg` e `site/favicon.svg` são o logo (desenho próprio, um punho erguido com a frase "Poder para o povo"), e `site/lib/d3.min.js` é a biblioteca d3 7.9.0 (licença ISC).
+`painel/index.html` é a fonte da página. `site/dash.js` entrega os dados a ela, `site/base.css` define cores e tipos (tema claro por padrão, com botão para o escuro), `site/lib/inter-latin-wght-normal.woff2` é a fonte Inter (licença OFL), `site/logo.svg` e `site/favicon.svg` são o logo (desenho próprio, um punho erguido com a frase "Poder para o povo"), e `site/lib/d3.min.js` é a biblioteca d3 7.9.0 (licença ISC).
 
 ## Como ler os números
 
