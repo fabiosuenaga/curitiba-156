@@ -49,8 +49,23 @@ O `gargalos.py` usa a data do nome do arquivo como referência para contar os di
 | `mapa.py` | Contornos simplificados dos bairros, prontos para desenho (`mapa.json`) |
 | `dados/` | Arquivos gerados e as fontes do IBGE e do IPPUC |
 | `painel/index.html` | Página do painel |
+| `monta_site.py` | Monta o site estático em `site/` |
+| `site/` | Site pronto para hospedar: só arquivos estáticos |
 
-A página foi escrita para rodar como artefato de painel do Claude, que fornece os dados e a biblioteca d3. Ela não abre sozinha no navegador.
+## Site
+
+A pasta `site/` roda em qualquer hospedagem de arquivos estáticos (GitHub Pages, Cloudflare Pages, Netlify ou um servidor próprio). Não há servidor de aplicação nem etapa de build além do script abaixo.
+
+```sh
+python3 monta_site.py                      # gera site/index.html e copia os dados
+python3 -m http.server 8000 -d site        # confira em http://localhost:8000
+```
+
+Rode o `monta_site.py` de novo sempre que mudar `painel/index.html` ou os arquivos de `dados/`. Abrir `site/index.html` direto do disco não funciona, porque o navegador bloqueia a leitura dos dados; use um servidor local.
+
+O bairro escolhido fica no endereço (`#bairro=Centro`), então dá para compartilhar o link de um bairro.
+
+`painel/index.html` é a fonte da página. `site/dash.js` entrega os dados a ela, `site/base.css` define cores e tipos, e `site/lib/d3.min.js` é a biblioteca d3 7.9.0 (licença ISC).
 
 ## Como ler os números
 

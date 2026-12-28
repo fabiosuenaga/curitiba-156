@@ -1,0 +1,72 @@
+// Camada mínima que entrega os dados e redesenha a página.
+// A página (gerada a partir de painel/index.html) registra desenhos com
+// dash.draw(nome, fn) e lê dados com dash.data(id), que vêm de dados/<id>.json.
+(function () {
+  const PADRAO = {bairro: 'Toda a cidade'};
+  const fontes = {};
+  const desenhos = new Map();
+  const aoMudar = [];
+  let params = Object.assign({}, PADRAO, lerEndereco());
+  let agendado = false;
+
+  function lerEndereco() {
+    const p = {};
+    new URLSearchParams(location.hash.slice(1)).forEach((v, k) => { if (k in PADRAO && v) p[k] = v; });
+    return p;
+  }
+  function gravarEndereco() {
+    const q = new URLSearchParams();
+    Object.keys(PADRAO).forEach((k) => { if (params[k] !== PADRAO[k]) q.set(k, params[k]); });
+    const h = q.toString();
+    history.replaceState(null, '', h ? '#' + h : location.pathname + location.search);
+  }
+  function seguro(fn) {
+    try { fn(); } catch (e) { console.error(e); }
+  }
+  function desenhar() {
+    agendado = false;
+    aoMudar.forEach((fn) => seguro(fn));
+    desenhos.forEach((fn, nome) => {
+      document.querySelectorAll('[data-draw="' + nome + '"]').forEach((el) => {
+        if (!el.closest('[hidden]')) seguro(() => fn(el));
+      });
+    });
+  }
+  function agendar() {
+    if (agendado) return;
+    agendado = true;
+    requestAnimationFrame(desenhar);
+  }
+
+  window.dash = {
+    colors: ['var(--serie-1)', 'var(--serie-2)', 'var(--serie-3)'],
+    data(id) {
+      let f = fontes[id];
+      if (!f) {
+        f = fontes[id] = {status: 'loading', data: [], message: null, refreshing: false, truncated: false, meta: null};
+        fetch('dados/' + id + '.json')
+          .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+          .then((j) => { f.data = j.rows; f.meta = j.meta; f.status = 'ok'; })
+          .catch((e) => { f.status = 'error'; f.message = String(e); })
+          .finally(agendar);
+      }
+      return f;
+    },
+    draw(nome, fn) {
+      if (fn) desenhos.set(nome, fn);
+      agendar();
+    },
+    onData(fn) { aoMudar.push(fn); agendar(); },
+    params() { return Object.assign({}, params); },
+    setParams(novos) {
+      Object.keys(novos).forEach((k) => { params[k] = novos[k] == null ? PADRAO[k] : novos[k]; });
+      gravarEndereco();
+      agendar();
+    },
+    resetParams() { params = Object.assign({}, PADRAO); gravarEndereco(); agendar(); },
+  };
+
+  window.addEventListener('hashchange', () => { params = Object.assign({}, PADRAO, lerEndereco()); agendar(); });
+  let espera;
+  window.addEventListener('resize', () => { clearTimeout(espera); espera = setTimeout(agendar, 120); });
+})();

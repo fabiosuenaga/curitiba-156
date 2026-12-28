@@ -1,0 +1,62 @@
+/* Cores, tipos e espaços usados pela página. Segue o tema claro ou escuro do aparelho. */
+:root {
+  color-scheme: light dark;
+  --color-fg: #1c1b19;
+  --color-fg-muted: #5f5c55;
+  --color-bg: #f6f4ef;
+  --color-panel: #ffffff;
+  --color-border-line: #dedad0;
+  --color-ok: #2e7d4f;
+  --color-warn: #a86a00;
+  --color-bad: #b3372b;
+  --serie-1: #2a6fbb;
+  --serie-2: #c2571a;
+  --serie-3: #4a8c5c;
+  --fonte-sans: system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --fonte-serif: Georgia, "Times New Roman", serif;
+  --cds-font-size-caption: 0.8125rem;
+  --cds-font-size-body: 0.9375rem;
+  --cds-font-size-heading: 1.125rem;
+  --cds-font-size-title: 1.875rem;
+  --cds-font-weight-medium: 600;
+  --cds-gap-xs: 4px; --cds-gap-sm: 8px; --cds-gap-md: 12px; --cds-gap-lg: 16px; --cds-gap-xl: 24px;
+  --cds-pad-xs: 4px; --cds-pad-sm: 8px; --cds-pad-md: 12px; --cds-pad-lg: 16px; --cds-pad-xl: 24px;
+  --cds-radius: 8px;
+  --cds-text-secondary: var(--color-fg-muted);
+  --cds-chart-muted: #c9c5ba;
+  --cds-chart-status-critical: #c0392b;
+  --cds-chart-grid: #e6e2d8;
+  --cds-chart-axis: #b9b4a8;
+  --cds-chart-reference: #8a857a;
+  --cds-surface-popover: #ffffff;
+  --cds-border: var(--color-border-line);
+  --cds-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-fg: #eeebe4;
+    --color-fg-muted: #a8a49a;
+    --color-bg: #171614;
+    --color-panel: #211f1c;
+    --color-border-line: #38352f;
+    --serie-1: #6aa9e9;
+    --serie-2: #e58a4e;
+    --serie-3: #7cc08f;
+    --cds-chart-muted: #4a4740;
+    --cds-chart-status-critical: #e5746a;
+    --cds-chart-grid: #2e2b26;
+    --cds-chart-axis: #57534b;
+    --cds-surface-popover: #2a2824;
+    --cds-shadow-popover: 0 4px 16px rgba(0, 0, 0, 0.5);
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background-color: var(--color-bg); color: var(--color-fg); font-family: var(--fonte-sans); line-height: 1.4; }
+.pagina { max-width: 1100px; margin: 0 auto; padding: 24px 16px 48px; }
+.rodape { margin-top: 32px; padding-top: 16px; border-top: 1px solid var(--color-border-line); color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.5; }
+.rodape a { color: inherit; }
+.dash-select { font: inherit; font-size: var(--cds-font-size-caption); color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 6px 8px; max-width: 100%; }
+.dash-select:focus-visible { outline: 2px solid var(--color-fg); outline-offset: 2px; }
+/* Marcador de "carregando": o script tira a classe quando os dados chegam. */
+.dash-skeleton { color: transparent !important; background-color: var(--color-border-line); border-radius: 4px; }
+.dash-skeleton * { visibility: hidden; }
