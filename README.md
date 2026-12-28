@@ -65,7 +65,7 @@ Rode o `monta_site.py` de novo sempre que mudar `painel/index.html` ou os arquiv
 
 O bairro escolhido fica no endereço (`#bairro=Centro`), então dá para compartilhar o link de um bairro.
 
-`painel/index.html` é a fonte da página. `site/dash.js` entrega os dados a ela, `site/base.css` define cores e tipos, e `site/lib/d3.min.js` é a biblioteca d3 7.9.0 (licença ISC).
+`painel/index.html` é a fonte da página. `site/dash.js` entrega os dados a ela, `site/base.css` define cores e tipos, `site/logo.svg` e `site/favicon.svg` são o logo (desenho próprio, um punho erguido com a frase "Poder para o povo"), e `site/lib/d3.min.js` é a biblioteca d3 7.9.0 (licença ISC).
 
 ## Como ler os números
 
