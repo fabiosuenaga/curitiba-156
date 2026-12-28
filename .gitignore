@@ -1,0 +1,5 @@
+# Base bruta do 156 (cerca de 150 MB): baixe de novo, veja o README
+*_156_-_Base_de_Dados.csv
+# Cópias geradas só para enviar o painel
+painel/docs/
+__pycache__/

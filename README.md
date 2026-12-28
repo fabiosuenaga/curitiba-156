@@ -1,0 +1,63 @@
+# Central 156 de Curitiba por bairro
+
+Protótipo de painel com os pedidos feitos à Central 156 da Prefeitura de Curitiba em 2026, vistos por bairro: quantos pedidos, sobre o quê, quanto tempo levam para ter resposta e onde ficam parados.
+
+Usa só dados públicos. Não há endereços nem dados pessoais nos arquivos deste repositório.
+
+## O que o painel mostra
+
+- Pedidos por bairro, no total e por mil habitantes.
+- Tempo mediano até a resposta e parcela de pedidos sem conclusão.
+- Os dez assuntos mais pedidos e a evolução mês a mês.
+- Mapa dos bairros, colorido pela medida escolhida.
+- Gargalos: serviços e órgãos com mais pedidos parados há mais de 90 dias.
+
+## Fontes
+
+| Dado | Fonte | Arquivo |
+|---|---|---|
+| Pedidos do 156 | Portal de Dados Abertos de Curitiba, base "156" (espelho C3SL/UFPR) | não versionado, veja abaixo |
+| População por bairro | IBGE, Censo 2022, agregados por bairro (básico) | `dados/ibge_censo2022_bairros_basico_BR.csv` |
+| Divisa de bairros | IPPUC, geodownloads (SIRGAS 2000 / UTM 22S) | `dados/ippuc/` |
+
+Os números atuais vêm do arquivo `2026-12-28_156_-_Base_de_Dados.csv`, com os 778.615 pedidos criados de 01/01 a 28/12/2026.
+
+## Como gerar os dados de novo
+
+Precisa só de Python 3, sem bibliotecas extras.
+
+```sh
+# 1. Baixe a base mais recente (troque a data)
+curl -O http://dadosabertos.c3sl.ufpr.br/curitiba/156/2026-12-28_156_-_Base_de_Dados.csv
+
+# 2. Gere os arquivos agregados em dados/
+BASE=2026-12-28_156_-_Base_de_Dados.csv
+CENSO=dados/ibge_censo2022_bairros_basico_BR.csv
+python3 agrega.py   "$BASE" "$CENSO" dados
+python3 gargalos.py "$BASE" "$CENSO" dados
+python3 mapa.py     dados/ippuc/DIVISA_DE_BAIRROS.shp "$CENSO" dados
+```
+
+O `gargalos.py` usa a data do nome do arquivo como referência para contar os dias parados, então mantenha o nome original.
+
+## Estrutura
+
+| Caminho | Conteúdo |
+|---|---|
+| `agrega.py` | Totais por bairro, assuntos e meses (`bairros.json`, `assuntos.json`, `meses.json`) |
+| `gargalos.py` | Pedidos parados por serviço e por órgão, em cada bairro (`gargalos_*.json`) |
+| `mapa.py` | Contornos simplificados dos bairros, prontos para desenho (`mapa.json`) |
+| `dados/` | Arquivos gerados e as fontes do IBGE e do IPPUC |
+| `painel/index.html` | Página do painel |
+
+A página foi escrita para rodar como artefato de painel do Claude, que fornece os dados e a biblioteca d3. Ela não abre sozinha no navegador.
+
+## Como ler os números
+
+- **Pedido** é qualquer registro: solicitação, reclamação, denúncia, elogio, sugestão ou pedido de informação. "Coleta", o assunto mais comum, é sobretudo agendamento de retirada de resíduos, não reclamação.
+- **Sem conclusão** é o pedido cuja situação não é "Concluído" nem "Respondido".
+- **Parado há mais de 90 dias** é o pedido sem conclusão criado mais de 90 dias antes da data do arquivo.
+- **Tempo mediano até a resposta** só conta pedidos já respondidos, então serviços com muito atraso parecem mais rápidos do que são.
+- **Pedidos por mil habitantes** usa quem mora no bairro, não quem circula por ele. Bairros centrais ou com poucos moradores ficam com taxas altas.
+- "Concluído" é a situação registrada pela prefeitura. A base não diz se o problema foi resolvido.
+- Os nomes dos bairros seguem a grafia do IBGE.
