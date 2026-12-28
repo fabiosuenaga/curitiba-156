@@ -44,6 +44,19 @@ python3 insights.py dados                  # depois dos outros: lê o que eles g
 
 Cada arquivo da base traz os pedidos do ano até a data do nome. O ano anterior é opcional: sem ele, o painel fica sem a comparação entre os anos. Os scripts usam a data do nome do arquivo como referência, então mantenha o nome original.
 
+## Painel dos ônibus (protótipo)
+
+A página `painel/onibus.html` compara a tabela de horários da URBS com o registro de GPS dos ônibus, por linha e por hora do dia. Os dados vêm do espelho público do C3SL/UFPR (`http://dadosabertos.c3sl.ufpr.br/curitibaurbs/`); o serviço oficial da URBS exige chave de acesso.
+
+```sh
+# Para cada dia D: tabelaVeiculo, pontosLinha e linhas de D, e veiculos de D+1
+# (o arquivo de veículos de um dia traz as posições do dia anterior; são cerca de 20 MB por dia)
+python3 onibus.py PASTA_COM_OS_ARQUIVOS dados 2026-12-07 2026-12-08 2026-12-09 2026-12-10 2026-12-11
+python3 onibus_insights.py dados           # pontos de atenção, depois do onibus.py
+```
+
+O método e os limites estão no alto de `onibus.py` e nas notas da página. Em resumo: cada partida programada é procurada no GPS dos ônibus da mesma linha, a até 100 metros do ponto, e conta como "no horário" se saiu de 1 minuto antes a 5 minutos depois.
+
 ## Estrutura
 
 | Caminho | Conteúdo |
@@ -51,6 +64,7 @@ Cada arquivo da base traz os pedidos do ano até a data do nome. O ano anterior 
 | `comum.py` | Funções usadas pelos outros scripts: leitura da base, população do Censo e regional de cada bairro |
 | `agrega.py` | Totais da cidade, das regionais e dos bairros, assuntos e canais, um arquivo por período (`bairros_ano.json`, `assuntos_S1.json`, `canais_M03.json`...), e os meses dos dois anos (`meses.json`) |
 | `gargalos.py` | Pedidos parados por serviço e por órgão, em cada local (`gargalos_*.json`) |
+| `onibus.py` | Pontualidade dos ônibus por linha, hora e dia (`onibus_*.json`) |
 | `insights.py` | Pontos de atenção de cada local (`insights.json`) |
 | `mapa.py` | Contornos simplificados dos bairros, prontos para desenho (`mapa.json`) |
 | `dados/` | Arquivos gerados e as fontes do IBGE e do IPPUC |

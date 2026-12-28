@@ -41,6 +41,9 @@
   .c156-h3 { margin: var(--cds-gap-md) 0 0; font-size: var(--cds-font-size-body); font-weight: 600; }
   .c156-sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cds-gap-sm); }
 
+  .c156-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  .c156-nav a { font-size: var(--cds-font-size-caption); font-weight: 600; text-decoration: none; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 4px 12px; }
+  .c156-nav a[aria-current="page"] { background-color: var(--c156-primaria, var(--color-fg)); border-color: transparent; color: #fff; }
   .c156-selo { font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
   .c156-insights { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--cds-gap-md); min-height: 120px; }
   .c156-insight { border: 1px solid var(--color-border-line); border-left: 4px solid var(--color-bad); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; }
@@ -101,6 +104,7 @@
       </div>
     </div>
     <div class="c156-top-ctl">
+      <!--site:nav-->
       <div class="c156-filter" id="filtro">
         <span class="c156-filter-label">Período</span>
         <select class="dash-select" data-acao="periodo" aria-label="Período">

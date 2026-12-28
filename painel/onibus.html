@@ -1,0 +1,452 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .c156 { display: grid; gap: 20px; color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
+  .c156-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cds-gap-md) 20px; min-height: 64px; padding-bottom: var(--cds-pad-md); border-bottom: 1px solid var(--color-border-line); }
+  .c156-marca { display: flex; align-items: center; gap: var(--cds-gap-md); min-width: 0; }
+  .c156-sub { margin: 2px 0 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .c156-title { margin: 0; font-size: var(--cds-font-size-title); font-weight: 700; line-height: 1.2; color: var(--c156-primaria, var(--color-fg)); }
+  .c156-top-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm) var(--cds-gap-lg); }
+  .c156-updated { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: 500; white-space: nowrap; }
+  .c156-lede { margin: 0; max-width: 78ch; line-height: 1.55; }
+  .c156-lede b { font-weight: 600; }
+  .c156-filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); }
+  .c156-filter-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: 500; }
+  .c156-btn { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .c156-btn:focus-visible, .c156-link:focus-visible, .c156-tab:focus-visible { outline: 2px solid var(--c156-primaria, var(--color-fg)); outline-offset: 2px; }
+
+  .c156-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
+  .c156-s3 { grid-column: span 3; }
+  .c156-s4 { grid-column: span 4; }
+  .c156-s5 { grid-column: span 5; }
+  .c156-s7 { grid-column: span 7; }
+  .c156-s8 { grid-column: span 8; }
+  .c156-s12 { grid-column: span 12; }
+  @media (max-width: 1000px) {
+    .c156-s4, .c156-s5, .c156-s7, .c156-s8 { grid-column: span 12; }
+    .c156-s3 { grid-column: span 6; }
+  }
+  @media (max-width: 520px) {
+    .c156-s3 { grid-column: span 12; }
+  }
+
+  .c156-card { background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 20px; display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
+  .c156-kpi { gap: var(--cds-gap-xs); }
+  .c156-card-label { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: 500; }
+  .c156-card-value { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.2; }
+  .c156-card-unit { font-size: var(--cds-font-size-body); font-weight: 500; color: var(--color-fg-muted); }
+  .c156-card-sub { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: 500; }
+  .c156-note { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 90ch; line-height: 1.5; }
+  .c156-h2 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: 600; line-height: 1.3; }
+  .c156-h3 { margin: var(--cds-gap-md) 0 0; font-size: var(--cds-font-size-body); font-weight: 600; }
+  .c156-sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cds-gap-sm); }
+
+  .c156-selo { font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+  .c156-insights { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--cds-gap-md); min-height: 120px; }
+  .c156-insight { border: 1px solid var(--color-border-line); border-left: 4px solid var(--color-bad); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; }
+  .c156-insight-opo { border-left-color: var(--color-warn); }
+  .c156-insight-classe { font-size: var(--cds-font-size-caption); font-weight: 700; color: var(--color-bad); }
+  .c156-insight-opo .c156-insight-classe { color: var(--color-warn); }
+  .c156-insight-titulo { margin: 0; font-weight: 600; line-height: 1.35; }
+  .c156-insight-texto { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.5; }
+  .c156-mapa path.c156-fora { opacity: 0.25; }
+  .c156-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
+  .c156-tab { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg-muted); background-color: transparent; border: 1px solid var(--color-border-line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .c156-tab[aria-selected="true"] { background-color: var(--c156-primaria, var(--color-fg)); border-color: var(--c156-primaria, var(--color-fg)); color: var(--color-panel); }
+
+  .c156-chart { position: relative; min-height: 230px; }
+  .c156-chart svg { display: block; width: 100%; }
+  .c156-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-weight: 500; font-family: var(--font-anthropic-sans); font-variant-numeric: tabular-nums; }
+  .c156-mapa { max-width: 460px; width: 100%; margin: 0 auto; min-height: 300px; }
+  .c156-mapa svg { height: auto; overflow: visible; }
+  .c156-mapa path { cursor: pointer; stroke: var(--color-panel); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .c156-mapa path.c156-dentro { stroke: var(--color-fg-muted); stroke-width: 1.6; }
+  .c156-mapa path.c156-sel { stroke: var(--color-fg); stroke-width: 3; }
+  .c156-legenda { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); margin-top: var(--cds-gap-md); font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg-muted); }
+  .c156-legenda-cor { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .c156-rosca { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--cds-gap-lg); min-height: 200px; }
+  .c156-rosca svg { width: 180px; flex: none; }
+  .c156-rosca .c156-rosca-total { fill: var(--color-fg); font-size: 22px; font-weight: 700; }
+  .c156-rosca-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--cds-gap-sm); flex: 1 1 150px; font-size: var(--cds-font-size-caption); font-weight: 500; }
+  .c156-rosca-lista li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; }
+  .c156-rosca-pct { font-weight: 700; color: var(--color-fg); }
+  .c156-rosca-n { grid-column: 2 / 4; color: var(--color-fg-muted); margin-top: -4px; }
+  .c156-tip { position: absolute; z-index: 2; pointer-events: none; background-color: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 10px; padding: 8px 10px; font-size: var(--cds-font-size-caption); line-height: 1.5; white-space: nowrap; }
+  .c156-tip-t { font-weight: 700; color: var(--color-fg); }
+  .c156-tip-k { color: var(--cds-text-secondary); }
+
+  .c156-scroll { overflow: auto; min-height: 160px; }
+  .c156-scroll-tall { max-height: 520px; }
+  .c156-table { border-collapse: collapse; width: 100%; }
+  .c156-table th { position: sticky; top: 0; background-color: var(--color-panel); text-align: left; font-weight: 500; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .c156-table td { padding: 7px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: middle; }
+  .c156-table .c156-num { text-align: right; white-space: nowrap; }
+  .c156-barcell { width: 28%; min-width: 60px; }
+  .c156-hbar-alerta { background-color: var(--cds-chart-status-critical); }
+  .c156-hbar { height: 10px; border-radius: 5px; min-width: 2px; }
+  .c156-link { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; text-decoration: underline; text-decoration-color: var(--color-border-line); text-underline-offset: 3px; cursor: pointer; }
+  .c156-row-on td { font-weight: 700; }
+  .c156-details summary { cursor: pointer; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: 500; }
+  .c156-details ul { margin: var(--cds-gap-sm) 0 0; padding-left: 1.2em; display: grid; gap: var(--cds-gap-xs); }
+  @media print { .c156-scroll-tall { max-height: none; } .c156-filter, .c156-tabs { display: none; } }
+
+  .c156-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  .c156-nav a { font-size: var(--cds-font-size-caption); font-weight: 600; text-decoration: none; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 4px 12px; }
+  .c156-nav a[aria-current="page"] { background-color: var(--c156-primaria, var(--color-fg)); border-color: transparent; color: #fff; }
+  .bus-faixa { display: flex; height: 10px; min-width: 90px; border-radius: 5px; overflow: hidden; background-color: var(--color-border-line); }
+  .bus-faixa i { display: block; height: 100%; }
+  .bus-ok { background-color: var(--color-ok); } .bus-atr { background-color: var(--color-bad); } .bus-adi { background-color: var(--color-warn); }
+  .bus-legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 8px 0 0; padding: 0; list-style: none; }
+  .bus-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+  .bus-horas { position: relative; min-height: 280px; }
+  .bus-rolagem { overflow-x: auto; max-height: 560px; overflow-y: auto; }
+  .bus-linha-sel td { font-weight: 700; }
+  tr[data-key].bus-clicavel { cursor: pointer; }
+</style>
+<div class="c156">
+  <header class="c156-top" id="topo">
+    <div class="c156-marca">
+      <!--site:logo-->
+      <div>
+        <h1 class="c156-title" id="titulo">De Olho no Ônibus</h1>
+        <p class="c156-sub">O que a tabela de horários promete, e o que o GPS registra</p>
+      </div>
+    </div>
+    <div class="c156-top-ctl">
+      <!--site:nav-->
+      <div class="c156-filter" id="filtro">
+        <span class="c156-filter-label">Linha</span>
+        <select class="dash-select" data-draw="sel-linha" aria-label="Linha"></select>
+        <button type="button" class="c156-btn" data-acao="limpar" hidden>Ver toda a rede</button>
+      </div>
+      <p class="c156-updated">Dias analisados: <span data-draw="periodo">—</span></p>
+      <!--site:tema-->
+    </div>
+  </header>
+
+  <p class="c156-lede" id="resumo">Em <b class="dash-skeleton" data-wait="onibus_resumo" data-draw="nome">—</b>, <b class="dash-skeleton" data-wait="onibus_resumo" data-draw="l-hor">—</b> das partidas encontradas no GPS saíram no horário, <b class="dash-skeleton" data-wait="onibus_resumo" data-draw="l-atr">—</b> saíram atrasadas e <b class="dash-skeleton" data-wait="onibus_resumo" data-draw="l-adi">—</b> adiantadas. Metade das partidas saiu até <b class="dash-skeleton" data-wait="onibus_resumo" data-draw="l-med">—</b> depois do horário da tabela.</p>
+
+  <div class="c156-grid">
+    <div class="c156-card c156-kpi c156-s3" id="card-horario" data-embeddable>
+      <p class="c156-card-label">Partidas no horário</p>
+      <p class="c156-card-value dash-skeleton" data-wait="onibus_resumo" data-draw="c-hor">—</p>
+      <p class="c156-card-sub">De 1 minuto antes a 5 minutos depois · na rede: <span data-draw="r-hor">—</span></p>
+    </div>
+    <div class="c156-card c156-kpi c156-s3" id="card-atrasadas" data-embeddable>
+      <p class="c156-card-label">Partidas atrasadas</p>
+      <p class="c156-card-value dash-skeleton" data-wait="onibus_resumo" data-draw="c-atr">—</p>
+      <p class="c156-card-sub">Mais de 5 minutos depois · 1 em cada 10 saiu com <span data-draw="c-p90">—</span> ou mais de atraso</p>
+    </div>
+    <div class="c156-card c156-kpi c156-s3" id="card-adiantadas" data-embeddable>
+      <p class="c156-card-label">Partidas adiantadas</p>
+      <p class="c156-card-value dash-skeleton" data-wait="onibus_resumo" data-draw="c-adi">—</p>
+      <p class="c156-card-sub">Mais de 1 minuto antes: quem chega na hora perde o ônibus</p>
+    </div>
+    <div class="c156-card c156-kpi c156-s3" id="card-sem-registro" data-embeddable>
+      <p class="c156-card-label">Partidas sem registro</p>
+      <p class="c156-card-value dash-skeleton" data-wait="onibus_resumo" data-draw="c-sem">—</p>
+      <p class="c156-card-sub"><span data-draw="c-sem-n">—</span> de <span data-draw="c-prog">—</span> programadas não apareceram no GPS</p>
+    </div>
+
+    <p class="c156-note c156-s12">Cada partida da tabela de horários foi procurada no registro de GPS dos ônibus da mesma linha, no ponto de onde ela deveria sair. “Sem registro” junta viagem que não aconteceu, ônibus mais de 30 minutos atrasado e falha de sinal: a base não separa os três casos.</p>
+
+    <section class="c156-card c156-s12" id="sec-insights" data-embeddable>
+      <h2 class="c156-h2">Pontos de atenção em <span data-draw="nome">—</span></h2>
+      <p class="c156-note">Sinais de deficiência e oportunidades de melhoria, tirados dos dados por regras fixas. São indícios para investigar, não conclusões: o GPS não diz por que um ônibus atrasou.</p>
+      <div class="c156-insights dash-skeleton" data-wait="onibus_insights" data-draw="insights" data-source="onibus_insights"></div>
+    </section>
+
+    <section class="c156-card c156-s8" id="sec-horas" data-embeddable>
+      <h2 class="c156-h2">Pontualidade por hora do dia em <span data-draw="nome">—</span></h2>
+      <div class="c156-chart bus-horas dash-skeleton" data-wait="onibus_horas" data-draw="g-horas" data-source="onibus_horas"></div>
+      <ul class="bus-legenda"><li><i class="bus-ok"></i>No horário</li><li><i class="bus-adi"></i>Adiantadas</li><li><i class="bus-atr"></i>Atrasadas</li></ul>
+      <p class="c156-note">Parte de cada cor nas partidas encontradas no GPS, pela hora programada. A madrugada (antes das 5h) fica de fora.</p>
+    </section>
+
+    <section class="c156-card c156-s4" id="sec-dias" data-embeddable>
+      <h2 class="c156-h2">Dia a dia, em toda a rede</h2>
+      <div class="c156-table-wrap">
+        <table class="c156-table" data-source="onibus_dias" data-row-key="dia">
+          <thead><tr><th data-field="dia">Dia</th><th class="c156-num" data-field="pct_no_horario">No horário</th><th class="c156-num" data-field="pct_atrasadas">Atrasadas</th><th class="c156-num" data-field="pct_observadas">Com registro</th></tr></thead>
+          <tbody class="dash-skeleton" data-wait="onibus_dias" data-draw="t-dias"></tbody>
+        </table>
+      </div>
+      <p class="c156-note">Só dias úteis. A tabela de horários muda aos sábados, domingos e feriados, que não entraram nesta amostra.</p>
+    </section>
+
+    <section class="c156-card c156-s12" id="sec-categorias" data-embeddable>
+      <h2 class="c156-h2">Por tipo de linha</h2>
+      <div class="c156-table-wrap">
+        <table class="c156-table" data-source="onibus_resumo" data-row-key="escopo">
+          <thead><tr><th data-field="escopo">Tipo</th><th class="c156-num" data-field="programadas">Partidas programadas</th><th>Como saíram</th><th class="c156-num" data-field="pct_no_horario">No horário</th><th class="c156-num" data-field="pct_atrasadas">Atrasadas</th><th class="c156-num" data-field="pct_adiantadas">Adiantadas</th><th class="c156-num" data-field="pct_observadas">Com registro</th></tr></thead>
+          <tbody class="dash-skeleton" data-wait="onibus_resumo" data-draw="t-categorias"></tbody>
+        </table>
+      </div>
+      <p class="c156-note">Em linhas com ônibus a cada poucos minutos, como Expresso e Ligeirão, o que pesa para o passageiro é o intervalo entre um ônibus e outro, não o horário exato; nelas, “adiantada” muitas vezes é só o ônibus seguinte chegando antes.</p>
+    </section>
+
+    <section class="c156-card c156-s12" id="sec-linhas" data-embeddable>
+      <div class="c156-sec-head">
+        <h2 class="c156-h2">Linhas</h2>
+        <label class="c156-filter"><span class="c156-filter-label">Ordenar por</span>
+          <select class="dash-select" data-acao="ordem" aria-label="Ordenar linhas por">
+            <option value="pct_no_horario">Menos partidas no horário</option>
+            <option value="pct_atrasadas">Mais atrasadas</option>
+            <option value="pct_adiantadas">Mais adiantadas</option>
+            <option value="sem">Mais partidas sem registro</option>
+            <option value="programadas">Mais partidas</option>
+            <option value="nome">Nome</option>
+          </select>
+        </label>
+      </div>
+      <p class="c156-note">Só linhas com pelo menos 200 partidas programadas nos dias analisados. Clique em uma linha para ver os detalhes dela no alto da página.</p>
+      <div class="c156-table-wrap bus-rolagem">
+        <table class="c156-table" data-source="onibus_linhas" data-row-key="linha">
+          <thead><tr><th data-field="nome">Linha</th><th data-field="categoria">Tipo</th><th class="c156-num" data-field="programadas">Partidas</th><th>Como saíram</th><th class="c156-num" data-field="pct_no_horario">No horário</th><th class="c156-num" data-field="pct_atrasadas">Atrasadas</th><th class="c156-num" data-field="pct_adiantadas">Adiantadas</th><th class="c156-num" data-field="atraso_p90_min">1 em 10 sai com (min)</th><th class="c156-num" data-field="pct_observadas">Com registro</th></tr></thead>
+          <tbody class="dash-skeleton" data-wait="onibus_linhas" data-draw="t-linhas"></tbody>
+        </table>
+      </div>
+    </section>
+  </div>
+
+  <details class="c156-details" id="notas">
+    <summary>Como estes números foram calculados e o que eles não mostram</summary>
+    <ul>
+      <li>Fonte: tabela de horários e registro de posição dos ônibus publicados pela URBS, lidos do espelho público do C3SL/UFPR. O registro traz a posição de cada ônibus a cada poucos segundos.</li>
+      <li>Partida programada: cada horário da tabela em que um ônibus de uma linha deve sair de um ponto (em geral, um terminal ou ponto final).</li>
+      <li>Partida observada: o último registro de GPS de um ônibus da linha a até 100 metros do ponto, antes de ele se afastar.</li>
+      <li>As partidas programadas e observadas de cada linha e ponto foram casadas uma a uma, na ordem, do jeito que deixa a soma das diferenças menor. Só casa quem está entre 10 minutos antes e 30 minutos depois do horário. Esse critério favorece a pontualidade: na dúvida, a partida conta como mais perto do horário.</li>
+      <li>No horário: de 1 minuto antes a 5 minutos depois. Atrasada: mais de 5 minutos depois. Adiantada: mais de 1 minuto antes.</li>
+      <li>Em pontos no meio do trajeto, um ônibus passando no sentido contrário pode ser contado como partida.</li>
+      <li>Pontos de atenção: gerados por regras fixas, como a pior hora do dia, as linhas em que pelo menos 1 em cada 4 partidas atrasa e as que têm 1 em cada 5 partidas sem registro. Só entram linhas com pelo menos 200 partidas programadas.</li>
+      <li>É uma amostra de cinco dias úteis seguidos, não o ano inteiro. Chuva, obras ou um acidente em um desses dias pesam no resultado.</li>
+      <li>O número mede a saída do ponto, não o tempo de viagem nem a lotação.</li>
+    </ul>
+  </details>
+</div>
+<script>
+(() => {
+  const REDE = 'Toda a rede';
+  const MIN_PARTIDAS = 200;
+  const nf = new Intl.NumberFormat('pt-BR');
+  const nf1 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+  const fInt = (v) => nf.format(v);
+  const fPct = (v) => nf1.format(v) + '%';
+  const fMin = (v) => nf1.format(v) + ' min';
+  const param = (k) => dash.params()[k] || '';
+  let ordem = 'pct_no_horario';
+
+  const cria = (tag, classe, texto) => {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto != null) e.textContent = texto;
+    return e;
+  };
+  const marca = (fonte, campo, onde, texto) => {
+    const s = cria('span', null, texto);
+    s.dataset.source = fonte; s.dataset.field = campo; s.dataset.where = onde;
+    return s;
+  };
+  // A linha escolhida vem de onibus_linhas; sem escolha, vale a rede inteira, de onibus_resumo.
+  const escopo = () => {
+    const cod = param('linha');
+    if (cod) {
+      const d = dash.data('onibus_linhas');
+      const r = d.status === 'ok' ? d.data.find((x) => x.linha === cod) : null;
+      return {fonte: 'onibus_linhas', onde: 'linha=' + cod, linha: r, nome: r ? r.nome + ' (' + r.linha + ')' : cod, chaveHoras: cod, status: d.status};
+    }
+    const d = dash.data('onibus_resumo');
+    const r = d.status === 'ok' ? d.data.find((x) => x.escopo === REDE) : null;
+    return {fonte: 'onibus_resumo', onde: 'escopo=' + REDE, linha: r, nome: 'toda a rede', chaveHoras: REDE, status: d.status};
+  };
+  const rede = () => {
+    const d = dash.data('onibus_resumo');
+    return d.status === 'ok' ? d.data.find((x) => x.escopo === REDE) : null;
+  };
+  const figura = (nome, campo, fmt) => dash.draw(nome, (el) => {
+    const e = escopo();
+    if (!e.linha || e.linha[campo] == null) { el.textContent = '—'; return; }
+    el.replaceChildren(marca(e.fonte, campo, e.onde, fmt(e.linha[campo])));
+  });
+  figura('l-hor', 'pct_no_horario', fPct); figura('c-hor', 'pct_no_horario', fPct);
+  figura('l-atr', 'pct_atrasadas', fPct); figura('c-atr', 'pct_atrasadas', fPct);
+  figura('l-adi', 'pct_adiantadas', fPct); figura('c-adi', 'pct_adiantadas', fPct);
+  figura('l-med', 'atraso_mediano_min', fMin);
+  figura('c-p90', 'atraso_p90_min', fMin);
+  figura('c-prog', 'programadas', fInt);
+  dash.calc('onibus_sem_registro', {
+    inputs: ['onibus_resumo', 'onibus_linhas'],
+    title: 'Partidas sem registro no GPS',
+    description: 'Programadas menos observadas, e a parte que isso representa, para a rede e para cada linha.',
+    fn: (resumo, linhas) => [...resumo.filter((r) => r.escopo === REDE).map((r) => ({chave: REDE, programadas: r.programadas, observadas: r.observadas})),
+      ...linhas.map((r) => ({chave: r.linha, programadas: r.programadas, observadas: r.observadas}))]
+      .map((r) => ({chave: r.chave, sem_registro: r.programadas - r.observadas, pct_sem_registro: Math.round(1000 * (r.programadas - r.observadas) / r.programadas) / 10})),
+  });
+  const semRegistro = (nome, campo, fmt) => dash.draw(nome, (el) => {
+    const d = dash.data('onibus_sem_registro');
+    const chave = param('linha') || REDE;
+    const r = d.status === 'ok' && d.data ? d.data.find((x) => x.chave === chave) : null;
+    if (!r) { el.textContent = '—'; return; }
+    el.replaceChildren(marca('onibus_sem_registro', campo, 'chave=' + chave, fmt(r[campo])));
+  });
+  semRegistro('c-sem', 'pct_sem_registro', fPct);
+  semRegistro('c-sem-n', 'sem_registro', fInt);
+  dash.draw('r-hor', (el) => {
+    const r = rede();
+    if (!r) { el.textContent = '—'; return; }
+    el.replaceChildren(marca('onibus_resumo', 'pct_no_horario', 'escopo=' + REDE, fPct(r.pct_no_horario)));
+  });
+  dash.draw('nome', (el) => { el.textContent = escopo().nome; });
+  dash.draw('periodo', (el) => {
+    const d = dash.data('onibus_dias');
+    if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
+    const f = (s) => s.split('-').reverse().join('/');
+    el.textContent = f(d.data[0].dia) + ' a ' + f(d.data[d.data.length - 1].dia);
+  });
+  dash.draw('sel-linha', (sel) => {
+    const d = dash.data('onibus_linhas');
+    const rows = d.status === 'ok' ? [...d.data].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')) : [];
+    sel.replaceChildren(new Option('Toda a rede', ''), ...rows.map((r) => new Option(r.nome + ' (' + r.linha + ')', r.linha)));
+    sel.value = param('linha');
+    sel.onchange = () => dash.setParams({linha: sel.value || null});
+  });
+
+  dash.draw('insights', (el) => {
+    const d = dash.data('onibus_insights');
+    if (d.status === 'error') { el.textContent = 'Não foi possível carregar estes dados.'; return; }
+    if (d.status !== 'ok') { el.replaceChildren(); return; }
+    const chave = param('linha') || REDE;
+    const rows = d.data.filter((r) => r.escopo === chave).sort((x, y) => x.ordem - y.ordem);
+    if (!rows.length) { el.textContent = 'Nenhum ponto de atenção para esta linha: ela fica perto da média da rede ou tem partidas de menos para as regras.'; return; }
+    el.replaceChildren(...rows.map((r) => {
+      const c = cria('article', r.classe === 'Oportunidade' ? 'c156-insight c156-insight-opo' : 'c156-insight');
+      c.append(cria('span', 'c156-insight-classe', r.classe), cria('p', 'c156-insight-titulo', r.titulo), cria('p', 'c156-insight-texto', r.texto));
+      return c;
+    }));
+  });
+
+  const aviso = (tb, d, colunas) => {
+    const td = cria('td', 'c156-empty', d.status === 'error' ? 'Não foi possível carregar estes dados.' : '');
+    td.colSpan = colunas;
+    const tr = cria('tr'); tr.append(td); tb.replaceChildren(tr);
+  };
+  const faixa = (r) => {
+    const f = cria('div', 'bus-faixa');
+    f.setAttribute('role', 'img');
+    f.setAttribute('aria-label', 'No horário ' + fPct(r.pct_no_horario) + ', adiantadas ' + fPct(r.pct_adiantadas) + ', atrasadas ' + fPct(r.pct_atrasadas));
+    [['bus-ok', r.pct_no_horario], ['bus-adi', r.pct_adiantadas], ['bus-atr', r.pct_atrasadas]].forEach(([c, v]) => {
+      const i = cria('i', c); i.style.width = (v || 0) + '%'; f.append(i);
+    });
+    const td = cria('td'); td.append(f); return td;
+  };
+  const num = (v, fmt) => cria('td', 'c156-num', v == null ? '—' : fmt(v));
+
+  dash.draw('t-dias', (tb) => {
+    const d = dash.data('onibus_dias');
+    if (d.status !== 'ok') { aviso(tb, d, 4); return; }
+    const semana = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sáb'];
+    tb.replaceChildren(...d.data.map((r) => {
+      const tr = cria('tr'); tr.dataset.key = r.dia;
+      const [a, m, dia] = r.dia.split('-').map(Number);
+      tr.append(cria('td', null, semana[new Date(Date.UTC(a, m - 1, dia)).getUTCDay()] + ', ' + String(dia).padStart(2, '0') + '/' + String(m).padStart(2, '0')),
+        num(r.pct_no_horario, fPct), num(r.pct_atrasadas, fPct), num(r.pct_observadas, fPct));
+      return tr;
+    }));
+  });
+  dash.draw('t-categorias', (tb) => {
+    const d = dash.data('onibus_resumo');
+    if (d.status !== 'ok') { aviso(tb, d, 7); return; }
+    tb.replaceChildren(...d.data.filter((r) => r.tipo === 'categoria' && r.programadas >= 1000).map((r) => {
+      const tr = cria('tr'); tr.dataset.key = encodeURIComponent(r.escopo);
+      tr.append(cria('td', null, r.escopo), num(r.programadas, fInt), faixa(r), num(r.pct_no_horario, fPct), num(r.pct_atrasadas, fPct), num(r.pct_adiantadas, fPct), num(r.pct_observadas, fPct));
+      return tr;
+    }));
+  });
+  dash.draw('t-linhas', (tb) => {
+    const d = dash.data('onibus_linhas');
+    if (d.status !== 'ok') { aviso(tb, d, 9); return; }
+    const sel = param('linha');
+    const rows = d.data.filter((r) => r.programadas >= MIN_PARTIDAS || r.linha === sel);
+    const sem = (r) => 100 - r.pct_observadas;
+    if (ordem === 'nome') rows.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
+    else if (ordem === 'pct_no_horario') rows.sort((a, b) => a.pct_no_horario - b.pct_no_horario);
+    else if (ordem === 'sem') rows.sort((a, b) => sem(b) - sem(a));
+    else rows.sort((a, b) => b[ordem] - a[ordem]);
+    tb.replaceChildren(...rows.map((r) => {
+      const tr = cria('tr', 'bus-clicavel' + (r.linha === sel ? ' bus-linha-sel' : '')); tr.dataset.key = encodeURIComponent(r.linha);
+      tr.tabIndex = 0;
+      tr.append(cria('td', null, r.nome + ' (' + r.linha + ')'), cria('td', null, r.categoria), num(r.programadas, fInt), faixa(r), num(r.pct_no_horario, fPct), num(r.pct_atrasadas, fPct), num(r.pct_adiantadas, fPct), num(r.atraso_p90_min, (v) => nf1.format(v)), num(r.pct_observadas, fPct));
+      const escolhe = () => {
+        dash.setParams({linha: r.linha === sel ? null : r.linha});
+        document.querySelectorAll('#topo').forEach((t) => t.scrollIntoView({behavior: 'smooth'}));
+      };
+      tr.addEventListener('click', escolhe);
+      tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') escolhe(); });
+      return tr;
+    }));
+  });
+
+  // Barras empilhadas por hora programada: no horário, adiantadas e atrasadas.
+  dash.draw('g-horas', (el) => {
+    const d = dash.data('onibus_horas');
+    if (d.status === 'error') { el.textContent = 'Não foi possível carregar estes dados.'; return; }
+    if (d.status !== 'ok') { el.replaceChildren(); return; }
+    const chave = escopo().chaveHoras;
+    const rows = d.data.filter((r) => r.escopo === chave && r.observadas > 0).sort((a, b) => a.hora - b.hora);
+    if (!rows.length) { el.textContent = 'Sem partidas encontradas no GPS para esta linha.'; return; }
+    const w = el.clientWidth || 600, h = 280, m = {top: 10, right: 8, bottom: 26, left: 40};
+    const x = d3.scaleBand().domain(d3.range(5, 24)).range([m.left, w - m.right]).padding(0.18);
+    const y = d3.scaleLinear().domain([0, 100]).range([h - m.bottom, m.top]);
+    const svg = d3.create('svg').attr('width', w).attr('height', h).attr('role', 'img')
+      .attr('aria-label', 'Parte das partidas no horário, adiantadas e atrasadas em cada hora do dia, em ' + escopo().nome);
+    svg.append('g').selectAll('line').data([0, 25, 50, 75, 100]).join('line')
+      .attr('x1', m.left).attr('x2', w - m.right).attr('y1', (v) => y(v)).attr('y2', (v) => y(v)).style('stroke', 'var(--cds-chart-grid)');
+    svg.append('g').selectAll('text').data([0, 50, 100]).join('text')
+      .attr('x', m.left - 6).attr('y', (v) => y(v)).attr('dy', '0.32em').attr('text-anchor', 'end')
+      .style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)').text((v) => v + '%');
+    const passo = x.step() < 26 ? 2 : 1;
+    svg.append('g').selectAll('text').data(d3.range(5, 24).filter((v) => (v - 5) % passo === 0)).join('text')
+      .attr('x', (v) => x(v) + x.bandwidth() / 2).attr('y', h - 8).attr('text-anchor', 'middle')
+      .style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)').text((v) => v + 'h');
+    const partes = [['pct_no_horario', 'var(--color-ok)'], ['pct_adiantadas', 'var(--color-warn)'], ['pct_atrasadas', 'var(--color-bad)']];
+    const tip = cria('div', 'c156-tip'); tip.hidden = true;
+    const g = svg.append('g').selectAll('g').data(rows).join('g');
+    g.each(function (r) {
+      let base = 0;
+      partes.forEach(([campo, cor]) => {
+        const v = r[campo] || 0;
+        d3.select(this).append('rect').attr('x', x(r.hora)).attr('width', x.bandwidth())
+          .attr('y', y(base + v)).attr('height', Math.max(0, y(base) - y(base + v))).style('fill', cor);
+        base += v;
+      });
+    });
+    g.append('rect').attr('x', (r) => x(r.hora)).attr('width', x.bandwidth()).attr('y', m.top).attr('height', h - m.bottom - m.top)
+      .style('fill', 'transparent')
+      .on('pointerenter pointermove', (event, r) => {
+        const linha = (k, v) => { const l = cria('div'); l.append(cria('span', 'c156-tip-k', k + ': '), document.createTextNode(v)); return l; };
+        tip.replaceChildren(cria('div', 'c156-tip-t', 'Das ' + r.hora + 'h às ' + (r.hora + 1) + 'h'), linha('No horário', fPct(r.pct_no_horario)),
+          linha('Adiantadas', fPct(r.pct_adiantadas)), linha('Atrasadas', fPct(r.pct_atrasadas)),
+          linha('Partidas programadas', fInt(r.programadas)), linha('Sem registro', fInt(r.programadas - r.observadas)));
+        tip.hidden = false;
+        const [px, py] = d3.pointer(event, el);
+        tip.style.left = Math.max(0, Math.min(px + 12, el.clientWidth - tip.offsetWidth)) + 'px';
+        tip.style.top = Math.max(0, py - tip.offsetHeight - 8) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+    el.replaceChildren(svg.node(), tip);
+  });
+
+  document.querySelectorAll('[data-acao="limpar"]').forEach((btn) => {
+    btn.addEventListener('click', () => dash.setParams({linha: null}));
+  });
+  document.querySelectorAll('[data-acao="ordem"]').forEach((sel) => {
+    sel.addEventListener('change', () => { ordem = sel.value; dash.draw('t-linhas'); });
+  });
+  dash.onData(() => {
+    document.querySelectorAll('[data-wait]').forEach((el) => {
+      if (dash.data(el.dataset.wait).status !== 'loading') el.classList.remove('dash-skeleton');
+    });
+    document.querySelectorAll('[data-acao="limpar"]').forEach((btn) => { btn.hidden = !param('linha'); });
+  });
+})();
+</script>

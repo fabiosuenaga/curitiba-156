@@ -6,3 +6,4 @@ __pycache__/
 # Gerados pelo monta_site.py (o workflow do Pages monta de novo a cada push)
 site/index.html
 site/dados/
+site/onibus.html

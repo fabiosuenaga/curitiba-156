@@ -2,11 +2,12 @@
 // A página (gerada a partir de painel/index.html) registra desenhos com
 // dash.draw(nome, fn) e lê dados com dash.data(id), que vêm de dados/<id>.json.
 (function () {
-  const PADRAO = {regional: '', bairro: '', periodo: 'ano'};
+  const PADRAO = {regional: '', bairro: '', periodo: 'ano', linha: ''};
   const POR_PERIODO = ['bairros', 'assuntos', 'canais'];
   const fontes = {};
   const desenhos = new Map();
   const aoMudar = [];
+  const calculos = {};
   let params = Object.assign({}, PADRAO, lerEndereco());
   let agendado = false;
 
@@ -43,6 +44,14 @@
   window.dash = {
     colors: ['var(--serie-1)', 'var(--serie-2)', 'var(--serie-3)', 'var(--serie-4)', 'var(--serie-5)'],
     data(id) {
+      // Valor calculado a partir de outras fontes (dash.calc): refeito a cada leitura.
+      const c = calculos[id];
+      if (c) {
+        const entradas = c.inputs.map((i) => window.dash.data(i));
+        const ruim = entradas.find((e) => e.status !== 'ok');
+        if (ruim) return {status: ruim.status, data: null, message: ruim.message};
+        return {status: 'ok', data: c.fn(...entradas.map((e) => e.data))};
+      }
       // Estas fontes têm um arquivo por período: só o do período escolhido é baixado,
       // e cada linha ganha a coluna "periodo" que a página usa para filtrar.
       const p = POR_PERIODO.includes(id) ? params.periodo : null;
@@ -58,6 +67,7 @@
       }
       return f;
     },
+    calc(id, def) { calculos[id] = def; },
     draw(nome, fn) {
       if (fn) desenhos.set(nome, fn);
       agendar();
