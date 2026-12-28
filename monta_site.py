@@ -1,11 +1,11 @@
 # Monta o site estático em site/ a partir da página do painel e dos dados gerados.
 # Uso: python3 monta_site.py
-# Gera site/index.html e copia os JSON usados para site/dados/. Os arquivos
+# Gera site/index.html e copia todos os JSON de dados/ para site/dados/ (os dois são gerados e ficam fora do git). Os arquivos
 # site/dash.js, site/base.css, site/logo.svg, site/favicon.svg e site/lib/d3.min.js são fixos e não são tocados.
-import os, re, shutil
+import glob, os, re, shutil
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
-DADOS = ['bairros', 'assuntos', 'meses', 'canais', 'mapa', 'gargalos_resumo', 'gargalos_servicos', 'gargalos_orgaos']
+DADOS = sorted(glob.glob(os.path.join(AQUI, 'dados', '*.json')))
 
 pagina = open(os.path.join(AQUI, 'painel', 'index.html'), encoding='utf-8').read()
 pagina = re.sub(r'<meta name="dash-[^>]*>\n', '', pagina)                 # marcas só do artefato
@@ -21,7 +21,7 @@ html = f'''<!doctype html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Central 156 de Curitiba por bairro</title>
-<meta name="description" content="Pedidos feitos à Central 156 de Curitiba em 2026, por bairro: volume, assuntos, tempo de resposta e pedidos parados. Dados abertos da prefeitura, do IBGE e do IPPUC.">
+<meta name="description" content="Pedidos feitos à Central 156 de Curitiba em 2026, por regional e por bairro: volume, assuntos, tempo de resposta e pedidos parados. Dados abertos da prefeitura, do IBGE e do IPPUC.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="lib/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="base.css">
@@ -42,8 +42,10 @@ html = f'''<!doctype html>
 </body>
 </html>
 '''
-os.makedirs(os.path.join(AQUI, 'site', 'dados'), exist_ok=True)
+destino = os.path.join(AQUI, 'site', 'dados')
+shutil.rmtree(destino, ignore_errors=True)                                # tira arquivos de versões antigas
+os.makedirs(destino)
 open(os.path.join(AQUI, 'site', 'index.html'), 'w', encoding='utf-8').write(html)
 for d in DADOS:
-    shutil.copyfile(os.path.join(AQUI, 'dados', d + '.json'), os.path.join(AQUI, 'site', 'dados', d + '.json'))
+    shutil.copy(d, destino)
 print('site/index.html e', len(DADOS), 'arquivos de dados')

@@ -40,6 +40,15 @@
   .c156-h3 { margin: var(--cds-gap-md) 0 0; font-size: var(--cds-font-size-body); font-weight: 600; }
   .c156-sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cds-gap-sm); }
 
+  .c156-selo { font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+  .c156-insights { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--cds-gap-md); min-height: 120px; }
+  .c156-insight { border: 1px solid var(--color-border-line); border-left: 4px solid var(--color-bad); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; }
+  .c156-insight-opo { border-left-color: var(--color-warn); }
+  .c156-insight-classe { font-size: var(--cds-font-size-caption); font-weight: 700; color: var(--color-bad); }
+  .c156-insight-opo .c156-insight-classe { color: var(--color-warn); }
+  .c156-insight-titulo { margin: 0; font-weight: 600; line-height: 1.35; }
+  .c156-insight-texto { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.5; }
+  .c156-mapa path.c156-fora { opacity: 0.25; }
   .c156-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
   .c156-tab { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg-muted); background-color: transparent; border: 1px solid var(--color-border-line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
   .c156-tab[aria-selected="true"] { background-color: var(--c156-primaria, var(--color-fg)); border-color: var(--c156-primaria, var(--color-fg)); color: var(--color-panel); }
@@ -50,6 +59,7 @@
   .c156-mapa { max-width: 460px; width: 100%; margin: 0 auto; min-height: 300px; }
   .c156-mapa svg { height: auto; overflow: visible; }
   .c156-mapa path { cursor: pointer; stroke: var(--color-panel); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .c156-mapa path.c156-dentro { stroke: var(--color-fg-muted); stroke-width: 1.6; }
   .c156-mapa path.c156-sel { stroke: var(--color-fg); stroke-width: 3; }
   .c156-legenda { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); margin-top: var(--cds-gap-md); font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg-muted); }
   .c156-legenda-cor { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
@@ -88,8 +98,28 @@
     </div>
     <div class="c156-top-ctl">
       <div class="c156-filter" id="filtro">
+        <span class="c156-filter-label">Período</span>
+        <select class="dash-select" data-acao="periodo" aria-label="Período">
+          <option value="ano">Ano inteiro</option>
+          <option value="S1">1º semestre</option>
+          <option value="S2">2º semestre</option>
+          <option value="M01">Janeiro</option>
+          <option value="M02">Fevereiro</option>
+          <option value="M03">Março</option>
+          <option value="M04">Abril</option>
+          <option value="M05">Maio</option>
+          <option value="M06">Junho</option>
+          <option value="M07">Julho</option>
+          <option value="M08">Agosto</option>
+          <option value="M09">Setembro</option>
+          <option value="M10">Outubro</option>
+          <option value="M11">Novembro</option>
+          <option value="M12">Dezembro</option>
+        </select>
+        <span class="c156-filter-label">Regional</span>
+        <select class="dash-select" data-draw="sel-regional" aria-label="Regional"></select>
         <span class="c156-filter-label">Bairro</span>
-        <select class="dash-select" data-draw="sel-bairro" aria-label="Bairro" data-source="bairros"></select>
+        <select class="dash-select" data-draw="sel-bairro" aria-label="Bairro"></select>
         <button type="button" class="c156-btn" data-acao="limpar" hidden>Ver toda a cidade</button>
       </div>
       <p class="c156-updated">Última atualização: <span data-draw="atualizado">—</span></p>
@@ -97,17 +127,17 @@
     </div>
   </header>
 
-  <p class="c156-lede" id="resumo">Em 2026, <b class="dash-skeleton" data-wait="bairros" data-draw="nome">—</b> registrou <b class="dash-skeleton" data-wait="bairros" data-draw="l-pedidos">—</b> pedidos na Central 156, o equivalente a <b class="dash-skeleton" data-wait="bairros" data-draw="l-por-mil">—</b> para cada mil moradores. O assunto mais frequente foi <b class="dash-skeleton" data-wait="bairros" data-draw="l-assunto">—</b>, com <span class="dash-skeleton" data-wait="bairros" data-draw="l-pct-assunto">—</span> do total. Metade dos pedidos respondidos teve resposta em até <b class="dash-skeleton" data-wait="bairros" data-draw="l-mediana">—</b> <span data-draw="l-dias">—</span>, e <b class="dash-skeleton" data-wait="bairros" data-draw="l-pct-pend">—</b> seguem sem conclusão.</p>
+  <p class="c156-lede" id="resumo"><span data-draw="rotulo-periodo">—</span>, <b class="dash-skeleton" data-wait="bairros" data-draw="nome">—</b> registrou <b class="dash-skeleton" data-wait="bairros" data-draw="l-pedidos">—</b> pedidos na Central 156, o equivalente a <b class="dash-skeleton" data-wait="bairros" data-draw="l-por-mil">—</b> para cada mil moradores. O assunto mais frequente foi <b class="dash-skeleton" data-wait="bairros" data-draw="l-assunto">—</b>, com <span class="dash-skeleton" data-wait="bairros" data-draw="l-pct-assunto">—</span> do total. Metade dos pedidos respondidos teve resposta em até <b class="dash-skeleton" data-wait="bairros" data-draw="l-mediana">—</b> <span data-draw="l-dias">—</span>, e <b class="dash-skeleton" data-wait="bairros" data-draw="l-pct-pend">—</b> seguem sem conclusão.</p>
 
   <div class="c156-grid">
     <div class="c156-card c156-kpi c156-s3" id="card-pedidos" data-embeddable>
-      <p class="c156-card-label">Pedidos em 2026 (até 28/12)</p>
+      <p class="c156-card-label">Pedidos <span data-draw="rotulo-periodo-curto">—</span></p>
       <p class="c156-card-value dash-skeleton" data-wait="bairros" data-draw="c-pedidos">—</p>
-      <p class="c156-card-sub"><span data-draw="c-var-ano">—</span> em relação ao mesmo período de 2025</p>
+      <p class="c156-card-sub"><span data-draw="c-var-ano">—</span> em relação ao mesmo período do ano anterior</p>
       <p class="c156-card-sub">Posição entre os bairros: <span data-draw="c-posicao">—</span></p>
     </div>
     <div class="c156-card c156-kpi c156-s3" id="card-por-mil" data-embeddable>
-      <p class="c156-card-label">Pedidos por mil habitantes</p>
+      <p class="c156-card-label">Pedidos por mil habitantes no período</p>
       <p class="c156-card-value dash-skeleton" data-wait="bairros" data-draw="c-por-mil">—</p>
       <p class="c156-card-sub">Na cidade: <span data-draw="c-por-mil-cidade">—</span> · posição: <span data-draw="c-posicao-por-mil">—</span></p>
       <p class="c156-card-sub"><span data-draw="c-populacao">—</span> moradores no Censo 2022</p>
@@ -123,7 +153,16 @@
       <p class="c156-card-sub"><span data-draw="c-pend">—</span> pedidos · na cidade: <span data-draw="c-pct-pend-cidade">—</span></p>
     </div>
 
-    <p class="c156-note c156-s12">A taxa por mil habitantes divide os pedidos de 2026 pela população do Censo 2022. Ela conta quem mora no bairro, não quem circula por ele: em bairros centrais ou com poucos moradores e muito movimento, a taxa sobe sem que os moradores peçam mais. Pedidos recentes ainda estão dentro do prazo, então parte dos “sem conclusão” é de dezembro.</p>
+    <p class="c156-note c156-s12">A taxa por mil habitantes divide os pedidos do período escolhido pela população do Censo 2022. Ela conta quem mora no bairro, não quem circula por ele: em bairros centrais ou com poucos moradores e muito movimento, a taxa sobe sem que os moradores peçam mais. Pedidos recentes ainda estão dentro do prazo, então parte dos “sem conclusão” é de dezembro.</p>
+
+    <section class="c156-card c156-s12" id="sec-insights" data-embeddable>
+      <div class="c156-sec-head">
+        <h2 class="c156-h2">Pontos de atenção em <span data-draw="nome">—</span></h2>
+        <span class="c156-selo">Ano inteiro</span>
+      </div>
+      <p class="c156-note">Sinais de deficiência e oportunidades de melhoria, tirados dos dados por regras fixas e sempre com o ano inteiro. São indícios para investigar, não conclusões: a base não diz por que um pedido está parado.</p>
+      <div class="c156-insights dash-skeleton" data-wait="insights" data-draw="insights" data-source="insights"></div>
+    </section>
 
     <section class="c156-card c156-s7" id="sec-assuntos" data-embeddable>
       <div class="c156-sec-head">
@@ -136,7 +175,7 @@
       </div>
       <p class="c156-note">As solicitações são muito mais numerosas e esconderiam as reclamações se ficassem na mesma lista. “Coleta” é sobretudo agendamento de retirada de resíduos vegetais e entulho.</p>
       <div class="c156-scroll dash-skeleton" data-wait="assuntos">
-        <table class="c156-table" data-source="assuntos" data-row-key="bairro,grupo,assunto">
+        <table class="c156-table" data-row-key="local,grupo,assunto">
           <thead>
             <tr>
               <th data-field="assunto">Assunto</th>
@@ -162,14 +201,14 @@
           <option value="pct_pendentes">Pedidos sem conclusão</option>
         </select>
       </div>
-      <p class="c156-note">Quanto mais forte a cor, maior o valor; cada tom reúne cerca de um quinto dos bairros. Clique em um bairro para filtrar a página inteira e clique de novo para voltar à cidade toda.</p>
+      <p class="c156-note">Quanto mais forte a cor, maior o valor; cada tom reúne cerca de um quinto dos bairros. Clique em um bairro para filtrar a página inteira e clique de novo para desfazer. Com uma regional escolhida, os bairros de fora ficam apagados.</p>
       <div class="c156-chart c156-mapa dash-skeleton" data-wait="mapa" data-draw="g-mapa" data-source="mapa bairros"></div>
     </section>
 
     <section class="c156-card c156-s8" id="sec-meses" data-embeddable>
       <h2 class="c156-h2">Pedidos por mês em <span data-draw="nome">—</span>: 2026 e 2025</h2>
       <div class="c156-chart dash-skeleton" data-wait="meses" data-draw="g-meses" data-source="meses"></div>
-      <p class="c156-note">Dezembro de 2026 vai só até o dia 28; o de 2025 está completo.</p>
+      <p class="c156-note">O gráfico mostra sempre o ano inteiro; a faixa marca o período escolhido. Dezembro de 2026 vai só até o dia 28; o de 2025 está completo.</p>
     </section>
 
     <section class="c156-card c156-s4" id="sec-canais" data-embeddable>
@@ -179,7 +218,7 @@
 
     <section class="c156-card c156-s12" id="sec-bairros" data-embeddable>
       <div class="c156-sec-head">
-        <h2 class="c156-h2">Todos os bairros</h2>
+        <h2 class="c156-h2">Bairros em <span data-draw="nome-escopo">—</span></h2>
         <div class="c156-filter">
           <span class="c156-filter-label">Ordenar por</span>
           <select class="dash-select" data-acao="ordenar" aria-label="Ordenar bairros por">
@@ -187,16 +226,16 @@
             <option value="pedidos">Mais pedidos</option>
             <option value="mediana_dias">Resposta mais lenta</option>
             <option value="pct_pendentes">Mais pedidos sem conclusão</option>
-            <option value="bairro">Nome</option>
+            <option value="local">Nome</option>
           </select>
         </div>
       </div>
       <p class="c156-note">Clique em um bairro para ver os detalhes dele no alto da página.</p>
       <div class="c156-scroll c156-scroll-tall dash-skeleton" data-wait="bairros">
-        <table class="c156-table" data-source="bairros" data-row-key="bairro">
+        <table class="c156-table" data-row-key="local">
           <thead>
             <tr>
-              <th data-field="bairro">Bairro</th>
+              <th data-field="local">Bairro</th>
               <th data-field="regional">Regional</th>
               <th class="c156-num" data-field="populacao">População</th>
               <th class="c156-num" data-field="pedidos">Pedidos</th>
@@ -212,13 +251,16 @@
     </section>
 
     <section class="c156-card c156-s12" id="sec-gargalos" data-embeddable>
-      <h2 class="c156-h2">Gargalos em <span data-draw="nome">—</span></h2>
+      <div class="c156-sec-head">
+        <h2 class="c156-h2">Gargalos em <span data-draw="nome">—</span></h2>
+        <span class="c156-selo">Ano inteiro</span>
+      </div>
       <p class="c156-lede" id="gargalos-resumo">Dos <b class="dash-skeleton" data-wait="gargalos_resumo" data-draw="g-sem">—</b> pedidos sem conclusão, <b class="dash-skeleton" data-wait="gargalos_resumo" data-draw="g-parados">—</b> esperam há mais de 90 dias, e <b class="dash-skeleton" data-wait="gargalos_resumo" data-draw="g-parados-180">—</b> há mais de 180. <span data-quando="dois-orgaos">Dois órgãos concentram <b class="dash-skeleton" data-wait="gargalos_resumo" data-draw="g-pct-2">—</b> dos parados há mais de 90 dias: <b class="dash-skeleton" data-wait="gargalos_resumo" data-draw="g-orgao-1">—</b> e <b class="dash-skeleton" data-wait="gargalos_resumo" data-draw="g-orgao-2">—</b>.</span></p>
-      <p class="c156-note">Esta seção acompanha o bairro escolhido no alto da página. O tempo de resposta só conta pedidos já respondidos, então um serviço com muito atraso pode parecer rápido: olhe primeiro para os parados.</p>
+      <p class="c156-note">Esta seção acompanha a regional ou o bairro escolhido, mas sempre considera o ano inteiro. O tempo de resposta só conta pedidos já respondidos, então um serviço com muito atraso pode parecer rápido: olhe primeiro para os parados.</p>
 
       <h3 class="c156-h3" id="gargalos-servicos">Os serviços com mais pedidos parados (até quinze)</h3>
       <div class="c156-scroll dash-skeleton" data-wait="gargalos_servicos">
-        <table class="c156-table" data-source="gargalos_servicos" data-row-key="bairro,servico">
+        <table class="c156-table" data-source="gargalos_servicos" data-row-key="local,servico">
           <thead>
             <tr>
               <th data-field="servico">Serviço</th>
@@ -235,12 +277,12 @@
 
       <h3 class="c156-h3" id="gargalos-orgaos">Os órgãos com mais pedidos parados (até dez)</h3>
       <div class="c156-scroll dash-skeleton" data-wait="gargalos_orgaos">
-        <table class="c156-table" data-source="gargalos_orgaos" data-row-key="bairro,orgao">
+        <table class="c156-table" data-source="gargalos_orgaos" data-row-key="local,orgao">
           <thead>
             <tr>
               <th data-field="orgao">Órgão</th>
               <th class="c156-num" data-field="parados_90">Parados há mais de 90 dias</th>
-              <th class="c156-num" data-field="pct_dos_parados">Parte dos parados do bairro</th>
+              <th class="c156-num" data-field="pct_dos_parados">Parte dos parados do local</th>
               <th class="c156-num" data-field="pedidos">Pedidos</th>
               <th class="c156-num" data-field="pct_sem_conclusao">Sem conclusão</th>
               <th class="c156-num" data-field="mediana_dias">Resposta (dias, mediana)</th>
@@ -259,15 +301,18 @@
       <li>População: IBGE, Censo 2022, agregados por bairro. A da cidade é a soma dos 75 bairros.</li>
       <li>Pedidos por mil habitantes: pedidos de 2026 divididos pela população do bairro, vezes mil. A posição vai da maior taxa para a menor.</li>
       <li>Mapa: divisa de bairros do IPPUC, com os contornos simplificados para o desenho.</li>
+      <li>Regional: cada bairro pertence a uma das dez regionais, pela divisa do IPPUC. Os números de uma regional são a soma dos seus bairros. Campo Comprido, que o IPPUC divide entre duas, conta na Regional Portão, onde está a maioria dos seus pedidos.</li>
+      <li>Período: ano inteiro, semestre ou mês em que o pedido foi criado. Vale para os indicadores, os assuntos, o mapa, os canais e a tabela de bairros. Pontos de atenção e gargalos usam sempre o ano inteiro.</li>
+      <li>Pontos de atenção: gerados por regras fixas, como o serviço com mais pedidos parados, o órgão que concentra os parados e os assuntos que mais cresceram. Uma alta de um ano para o outro também pode vir de mudança na forma de classificar os pedidos.</li>
       <li>Pedido é qualquer registro na Central 156: solicitação, reclamação, denúncia, elogio, sugestão ou pedido de informação.</li>
       <li>Nas abas de assuntos, “Solicitações de serviço” reúne os pedidos do tipo solicitação, e “Reclamações e denúncias” reúne esses dois tipos. “Parte da lista” é a parcela do assunto dentro da aba escolhida.</li>
-      <li>Comparação com 2025: pedidos criados até 28/12 de cada ano. A variação entre meses compara novembro com outubro, os dois últimos meses completos.</li>
+      <li>Comparação com 2025: pedidos criados até 28/12 de cada ano. Em um semestre ou mês, compara o mesmo intervalo do ano anterior.</li>
       <li>Canal é a origem registrada no pedido: telefone, aplicativo, portal ou chat.</li>
       <li>Tempo mediano até a resposta: metade dos pedidos que já têm data de resposta foi respondida em até esse número de dias. Pedidos ainda sem resposta não entram na conta.</li>
       <li>Sem conclusão: pedidos cuja situação não é “Concluído” nem “Respondido” (abertos, em andamento, em avaliação ou com falta de dados).</li>
       <li>Parado há mais de 90 dias: pedido sem conclusão criado mais de 90 dias antes de 28/12/2026, a data do arquivo.</li>
       <li>Serviço é o assunto do pedido seguido da subdivisão, como aparecem na base.</li>
-      <li>Regional é a mais frequente nos pedidos do bairro. Os nomes dos bairros seguem a grafia do IBGE.</li>
+      <li>Os nomes dos bairros seguem a grafia do IBGE.</li>
       <li>Pedidos sem bairro informado entram no total da cidade, mas não na lista de bairros.</li>
     </ul>
   </details>
@@ -297,11 +342,19 @@
     pct_pendentes: {nome: 'Sem conclusão', fmt: (v) => nf1.format(v) + '%', corte: (v) => Math.round(v * 10) / 10, fcorte: (v) => nf1.format(v) + '%'},
   };
 
-  const atual = () => dash.params().bairro || CIDADE;
+  // O local em foco é o bairro, senão a regional, senão a cidade. O período escolhe o arquivo de dados.
+  const param = (k) => dash.params()[k] || '';
+  const atual = () => param('bairro') || param('regional') || CIDADE;
+  const periodo = () => param('periodo') || 'ano';
+  const POR_PERIODO = ['bairros', 'assuntos', 'canais'];
+  const fonte = (id) => (POR_PERIODO.includes(id) ? id + '_' + periodo() : id);
+  const dados = (id) => dash.data(fonte(id));
   const linha = (b) => {
-    const d = dash.data('bairros');
-    return d.status === 'ok' ? d.data.find((r) => r.bairro === b) : null;
+    const d = dados('bairros');
+    return d.status === 'ok' ? d.data.find((r) => r.local === b) : null;
   };
+  const anoRef = () => { const r = linha(CIDADE); return r ? Number(String(r.data_referencia).slice(0, 4)) : null; };
+  const diaRef = () => { const r = linha(CIDADE); return r ? String(r.data_referencia).split('-').reverse().slice(0, 2).join('/') : ''; };
   const marca = (fonte, campo, onde, texto) => {
     const s = document.createElement('span');
     s.dataset.source = fonte;
@@ -340,7 +393,7 @@
       const b = daCidade ? CIDADE : atual();
       const r = linha(b);
       if (!r || r[campo] == null || r[campo] === '') { el.textContent = '—'; return; }
-      el.replaceChildren(marca('bairros', campo, 'bairro=' + b, fmt(r[campo])));
+      el.replaceChildren(marca(fonte('bairros'), campo, 'local=' + b, fmt(r[campo])));
     });
   }
   figura('l-pedidos', 'pedidos', fInt);
@@ -362,6 +415,18 @@
   figura('atualizado', 'data_referencia', (v) => String(v).split('-').reverse().join('/'), true);
 
   dash.draw('nome', (el) => { el.textContent = atual(); });
+  dash.draw('nome-escopo', (el) => { el.textContent = param('regional') || CIDADE; });
+  // "Em 2026", "No 1º semestre de 2026", "Em março de 2026".
+  dash.draw('rotulo-periodo', (el) => {
+    const a = anoRef(); const p = periodo();
+    if (!a) { el.textContent = '—'; return; }
+    el.textContent = p === 'ano' ? 'Em ' + a : p[0] === 'S' ? 'No ' + p[1] + 'º semestre de ' + a : 'Em ' + MESES_LONGO[Number(p.slice(1)) - 1] + ' de ' + a;
+  });
+  dash.draw('rotulo-periodo-curto', (el) => {
+    const a = anoRef(); const p = periodo();
+    if (!a) { el.textContent = '—'; return; }
+    el.textContent = p === 'ano' ? 'em ' + a + ' (até ' + diaRef() + ')' : p[0] === 'S' ? 'no ' + p[1] + 'º semestre de ' + a : 'em ' + MESES_LONGO[Number(p.slice(1)) - 1] + ' de ' + a;
+  });
 
   function unidade(nome) {
     dash.draw(nome, (el) => {
@@ -376,20 +441,42 @@
     dash.draw(nome, (el) => {
       const b = atual();
       const r = linha(b);
-      const d = dash.data('bairros');
+      const d = dados('bairros');
       if (!r || r[campo] == null) { el.textContent = '—'; return; }
-      el.replaceChildren(marca('bairros', campo, 'bairro=' + b, r[campo] + 'º'), document.createTextNode(' de ' + (d.data.length - 1)));
+      el.replaceChildren(marca(fonte('bairros'), campo, 'local=' + b, r[campo] + 'º'), document.createTextNode(' de ' + d.data.filter((x) => x.tipo === 'bairro').length));
     });
   }
   posicao('c-posicao', 'posicao');
   posicao('c-posicao-por-mil', 'posicao_por_mil');
 
+  dash.draw('sel-regional', (sel) => {
+    const d = dados('bairros');
+    const nomes = d.status === 'ok' ? d.data.filter((r) => r.tipo === 'regional').map((r) => r.local) : [];
+    sel.replaceChildren(new Option('Todas', ''), ...nomes.map((n) => new Option(n.replace('Regional ', ''), n)));
+    sel.value = param('regional');
+    sel.onchange = () => dash.setParams({regional: sel.value || null, bairro: null});
+  });
   dash.draw('sel-bairro', (sel) => {
-    const d = dash.data('bairros');
-    const nomes = d.status === 'ok' ? d.data.map((r) => r.bairro).filter((n) => n !== CIDADE).sort((a, b) => a.localeCompare(b, 'pt-BR')) : [];
-    sel.replaceChildren(new Option(CIDADE, CIDADE), ...nomes.map((n) => new Option(n, n)));
-    sel.value = atual();
-    sel.onchange = () => dash.setParams({bairro: sel.value});
+    const d = dados('bairros');
+    const reg = param('regional').replace('Regional ', '');
+    const nomes = d.status === 'ok' ? d.data.filter((r) => r.tipo === 'bairro' && (!reg || r.regional === reg)).map((r) => r.local).sort((a, b) => a.localeCompare(b, 'pt-BR')) : [];
+    sel.replaceChildren(new Option('Todos', ''), ...nomes.map((n) => new Option(n, n)));
+    sel.value = param('bairro');
+    sel.onchange = () => dash.setParams({bairro: sel.value || null});
+  });
+
+  // Pontos de atenção do local, sempre com o ano inteiro.
+  dash.draw('insights', (el) => {
+    const d = dash.data('insights');
+    if (d.status === 'error') { el.textContent = 'Não foi possível carregar estes dados.'; return; }
+    if (d.status !== 'ok') { el.replaceChildren(); return; }
+    const rows = d.data.filter((r) => r.local === atual()).sort((x, y) => x.ordem - y.ordem);
+    if (!rows.length) { el.textContent = 'Nenhum ponto de atenção para este local: o volume de pedidos é pequeno demais para as regras.'; return; }
+    el.replaceChildren(...rows.map((r) => {
+      const c = cria('article', r.classe === 'Oportunidade' ? 'c156-insight c156-insight-opo' : 'c156-insight');
+      c.append(cria('span', 'c156-insight-classe', r.classe), cria('p', 'c156-insight-titulo', r.titulo), cria('p', 'c156-insight-texto', r.texto));
+      return c;
+    }));
   });
 
   function linhaUnica(tb, colunas, texto) {
@@ -415,34 +502,35 @@
   };
 
   dash.draw('t-assuntos', (tb) => {
-    const d = dash.data('assuntos');
+    const d = dados('assuntos');
     if (d.status !== 'ok') { aviso(tb, d, 6); return; }
     const b = atual();
-    const rows = d.data.filter((r) => r.bairro === b && r.grupo === grupo);
+    const rows = d.data.filter((r) => r.local === b && r.grupo === grupo);
     if (!rows.length) { linhaUnica(tb, 6, 'Nenhum pedido deste tipo.'); return; }
     const max = d3.max(rows, (r) => r.pedidos) || 1;
     tb.replaceChildren(...rows.map((r) => {
       const tr = cria('tr');
-      tr.dataset.key = [r.bairro, r.grupo, r.assunto].map(encodeURIComponent).join(',');
+      tr.dataset.key = [r.local, r.grupo, r.assunto].map(encodeURIComponent).join(',');
       tr.append(celula(r.assunto), celula(fInt(r.pedidos), true), celulaBarra(r.pedidos / max), celula(ouTraco(r.pct_do_grupo, fPct), true), celula(ouTraco(r.mediana_dias, fInt), true), celula(ouTraco(r.pct_pendentes, fPct), true));
       return tr;
     }));
   });
 
   dash.draw('t-bairros', (tb) => {
-    const d = dash.data('bairros');
+    const d = dados('bairros');
     if (d.status !== 'ok') { aviso(tb, d, 8); return; }
     const b = atual();
-    const rows = d.data.filter((r) => r.bairro !== CIDADE);
-    if (ordem === 'bairro') rows.sort((x, y) => x.bairro.localeCompare(y.bairro, 'pt-BR'));
+    const reg = param('regional').replace('Regional ', '');
+    const rows = d.data.filter((r) => r.tipo === 'bairro' && (!reg || r.regional === reg));
+    if (ordem === 'local') rows.sort((x, y) => x.local.localeCompare(y.local, 'pt-BR'));
     else rows.sort((x, y) => (y[ordem] ?? -1) - (x[ordem] ?? -1) || y.pedidos - x.pedidos);
     tb.replaceChildren(...rows.map((r) => {
-      const tr = cria('tr', r.bairro === b ? 'c156-row-on' : null);
-      tr.dataset.key = encodeURIComponent(r.bairro);
-      const btn = cria('button', 'c156-link', r.bairro);
+      const tr = cria('tr', r.local === b ? 'c156-row-on' : null);
+      tr.dataset.key = encodeURIComponent(r.local);
+      const btn = cria('button', 'c156-link', r.local);
       btn.type = 'button';
       btn.onclick = () => {
-        dash.setParams({bairro: r.bairro});
+        dash.setParams({bairro: r.local, regional: 'Regional ' + r.regional});
         document.querySelectorAll('#topo').forEach((t) => t.scrollIntoView({block: 'start', behavior: 'auto'}));
       };
       const tdNome = cria('td');
@@ -455,12 +543,13 @@
   // Mapa: cada bairro pintado pela medida escolhida, em classes de cerca de um quinto dos bairros.
   dash.draw('g-mapa', (el) => {
     const m = dash.data('mapa');
-    const d = dash.data('bairros');
+    const d = dados('bairros');
     if (m.status === 'error' || d.status === 'error') { el.textContent = 'Não foi possível carregar o mapa.'; return; }
     if (m.status !== 'ok' || d.status !== 'ok') { el.replaceChildren(); return; }
     const M = METRICAS[metrica];
     const b = atual();
-    const porNome = new Map(d.data.map((r) => [r.bairro, r]));
+    const porNome = new Map(d.data.map((r) => [r.local, r]));
+    const reg = param('regional');
     const valor = (r) => { const x = porNome.get(r.bairro); return x && x[metrica] != null ? Number(x[metrica]) : null; };
     const valores = m.data.map(valor).filter((v) => v != null);
     const cortes = [...new Set(d3.scaleQuantile().domain(valores).range(d3.range(5)).quantiles().map(M.corte))].sort((x, y) => x - y);
@@ -482,23 +571,22 @@
       if (metrica !== 'pedidos') linhas.push(linhaTip(M.nome, v == null ? 'sem dado' : M.fmt(v)));
       if (x) {
         linhas.push(linhaTip('Pedidos', fInt(x.pedidos) + (x.pct_da_cidade != null ? ' (' + fPct(x.pct_da_cidade) + ' da cidade)' : '')));
-        if (x.var_mes_pct != null && x.mes_recente) {
-          const antes = MESES_LONGO[MESES_LONGO.indexOf(x.mes_recente) - 1];
-          linhas.push(linhaTip(x.mes_recente[0].toUpperCase() + x.mes_recente.slice(1) + ' contra ' + antes, fVar(x.var_mes_pct)));
-        }
-        linhas.push(linhaTip('Principal demanda', x.assunto_principal));
+        if (x.var_ano_pct != null) linhas.push(linhaTip('Contra o mesmo período do ano anterior', fVar(x.var_ano_pct)));
+        if (x.assunto_principal) linhas.push(linhaTip('Principal demanda', x.assunto_principal));
+        if (r.regional) linhas.push(linhaTip('Regional', r.regional.replace('Regional ', '')));
       }
       tip.replaceChildren(...linhas);
       poeTip(el, tip, event);
     };
-    const ordenados = [...m.data].sort((x, y) => (x.bairro === b) - (y.bairro === b));
+    const peso = (x) => (x.bairro === b ? 2 : reg && x.regional === reg ? 1 : 0);
+    const ordenados = [...m.data].sort((x, y) => peso(x) - peso(y));
     svg.append('g').selectAll('path').data(ordenados).join('path')
       .attr('d', (r) => r.caminho)
-      .attr('class', (r) => (r.bairro === b ? 'c156-sel' : null))
+      .attr('class', (r) => (r.bairro === b ? 'c156-sel' : !reg ? null : r.regional === reg ? 'c156-dentro' : 'c156-fora'))
       .style('fill', (r) => cor(valor(r)))
       .on('pointerenter pointermove', mostra)
       .on('pointerleave', () => { tip.hidden = true; })
-      .on('click', (event, r) => dash.setParams({bairro: r.bairro === atual() ? CIDADE : r.bairro}));
+      .on('click', (event, r) => dash.setParams(r.bairro === param('bairro') ? {bairro: null} : {bairro: r.bairro, regional: r.regional || null}));
 
     const legenda = cria('div', 'c156-legenda');
     d3.range(n).forEach((i) => {
@@ -521,7 +609,7 @@
     if (d.status === 'error') { el.textContent = 'Não foi possível carregar estes dados.'; return; }
     if (d.status !== 'ok') { el.replaceChildren(); return; }
     const b = atual();
-    const rows = d.data.filter((r) => r.bairro === b).map((r) => ({
+    const rows = d.data.filter((r) => r.local === b).map((r) => ({
       i: Number(r.mes.slice(5, 7)) - 1,
       ano: Number(r.mes.slice(0, 4)),
       atual: Number(r.pedidos),
@@ -543,6 +631,14 @@
       grade.append('line').attr('x1', m.left).attr('x2', w - m.right).attr('y1', y(t)).attr('y2', y(t)).style('stroke', 'var(--cds-chart-grid)');
       grade.append('text').attr('x', m.left - 8).attr('y', y(t) + 4).attr('text-anchor', 'end').text(nfc.format(t));
     });
+    const p = periodo();
+    if (p !== 'ano') {
+      const [m1, m2] = p === 'S1' ? [0, 5] : p === 'S2' ? [6, 11] : [Number(p.slice(1)) - 1, Number(p.slice(1)) - 1];
+      const meio = x.step() / 2;
+      svg.append('rect').attr('x', Math.max(m.left, x(m1) - meio)).attr('y', m.top)
+        .attr('width', Math.min(w - m.right, x(m2) + meio) - Math.max(m.left, x(m1) - meio)).attr('height', y(0) - m.top)
+        .style('fill', dash.colors[1]).style('opacity', 0.1);
+    }
     const curto = x.step() < 34;
     svg.append('g').selectAll('text').data(rows).join('text')
       .attr('x', (r) => x(r.i)).attr('y', h - 6).attr('text-anchor', 'middle')
@@ -590,11 +686,11 @@
 
   // Canais: rosca com a parte de cada origem dos pedidos.
   dash.draw('g-canais', (el) => {
-    const d = dash.data('canais');
+    const d = dados('canais');
     if (d.status === 'error') { el.textContent = 'Não foi possível carregar estes dados.'; return; }
     if (d.status !== 'ok') { el.replaceChildren(); return; }
     const b = atual();
-    const rows = d.data.filter((r) => r.bairro === b);
+    const rows = d.data.filter((r) => r.local === b);
     if (!rows.length) { el.textContent = 'Sem dados para este bairro.'; return; }
     const total = d3.sum(rows, (r) => r.pedidos);
     const cor = (c) => { const i = CANAIS.indexOf(c); return i >= 0 && dash.colors[i] ? dash.colors[i] : 'var(--cds-chart-muted)'; };
@@ -618,11 +714,11 @@
       const li = cria('li');
       const q = cria('span', 'c156-legenda-cor');
       q.style.backgroundColor = cor(r.canal);
-      const onde = 'bairro=' + r.bairro + '&canal=' + r.canal;
-      const pct = marca('canais', 'pct', onde, fPct(r.pct));
+      const onde = 'local=' + r.local + '&canal=' + r.canal;
+      const pct = marca(fonte('canais'), 'pct', onde, fPct(r.pct));
       pct.classList.add('c156-rosca-pct');
       const n = cria('span', 'c156-rosca-n');
-      n.append(marca('canais', 'pedidos', onde, fInt(r.pedidos)), document.createTextNode(' pedidos'));
+      n.append(marca(fonte('canais'), 'pedidos', onde, fInt(r.pedidos)), document.createTextNode(' pedidos'));
       li.append(q, cria('span', null, r.canal), pct, n);
       lista.append(li);
     });
@@ -632,14 +728,14 @@
   // Gargalos: acompanham o bairro escolhido.
   const linhaGargalos = (b) => {
     const d = dash.data('gargalos_resumo');
-    return d.status === 'ok' ? d.data.find((r) => r.bairro === b) : null;
+    return d.status === 'ok' ? d.data.find((r) => r.local === b) : null;
   };
   function resumo(nome, campo, fmt) {
     dash.draw(nome, (el) => {
       const b = atual();
       const r = linhaGargalos(b);
       if (!r || r[campo] == null) { el.textContent = '—'; return; }
-      el.replaceChildren(marca('gargalos_resumo', campo, 'bairro=' + b, fmt(r[campo])));
+      el.replaceChildren(marca('gargalos_resumo', campo, 'local=' + b, fmt(r[campo])));
     });
   }
   resumo('g-sem', 'sem_conclusao', fInt);
@@ -653,12 +749,12 @@
     const d = dash.data('gargalos_servicos');
     if (d.status !== 'ok') { aviso(tb, d, 6); return; }
     const b = atual();
-    const rows = d.data.filter((r) => r.bairro === b);
+    const rows = d.data.filter((r) => r.local === b);
     if (!rows.length) { linhaUnica(tb, 6, 'Nenhum pedido parado há mais de 90 dias.'); return; }
     const max = d3.max(rows, (r) => r.parados_90) || 1;
     tb.replaceChildren(...rows.map((r) => {
       const tr = cria('tr');
-      tr.dataset.key = encodeURIComponent(r.bairro) + ',' + encodeURIComponent(r.servico);
+      tr.dataset.key = encodeURIComponent(r.local) + ',' + encodeURIComponent(r.servico);
       tr.append(celula(r.servico), celula(fInt(r.parados_90), true), celulaBarra(r.parados_90 / max, true), celula(fInt(r.pedidos), true), celula(ouTraco(r.pct_sem_conclusao, fPct), true), celula(ouTraco(r.mediana_dias, fInt), true));
       return tr;
     }));
@@ -668,18 +764,21 @@
     const d = dash.data('gargalos_orgaos');
     if (d.status !== 'ok') { aviso(tb, d, 6); return; }
     const b = atual();
-    const rows = d.data.filter((r) => r.bairro === b);
+    const rows = d.data.filter((r) => r.local === b);
     if (!rows.length) { linhaUnica(tb, 6, 'Nenhum pedido parado há mais de 90 dias.'); return; }
     tb.replaceChildren(...rows.map((r) => {
       const tr = cria('tr');
-      tr.dataset.key = encodeURIComponent(r.bairro) + ',' + encodeURIComponent(r.orgao);
+      tr.dataset.key = encodeURIComponent(r.local) + ',' + encodeURIComponent(r.orgao);
       tr.append(celula(r.orgao), celula(fInt(r.parados_90), true), celula(ouTraco(r.pct_dos_parados, fPct), true), celula(fInt(r.pedidos), true), celula(ouTraco(r.pct_sem_conclusao, fPct), true), celula(ouTraco(r.mediana_dias, fInt), true));
       return tr;
     }));
   });
 
   document.querySelectorAll('[data-acao="limpar"]').forEach((btn) => {
-    btn.addEventListener('click', () => dash.setParams({bairro: CIDADE}));
+    btn.addEventListener('click', () => dash.setParams({bairro: null, regional: null}));
+  });
+  document.querySelectorAll('[data-acao="periodo"]').forEach((sel) => {
+    sel.addEventListener('change', () => dash.setParams({periodo: sel.value === 'ano' ? null : sel.value}));
   });
   document.querySelectorAll('[data-acao="metrica"]').forEach((sel) => {
     sel.addEventListener('change', () => { metrica = sel.value; dash.draw('g-mapa'); });
@@ -697,9 +796,10 @@
 
   dash.onData(() => {
     document.querySelectorAll('[data-wait]').forEach((el) => {
-      if (dash.data(el.dataset.wait).status !== 'loading') el.classList.remove('dash-skeleton');
+      if (dados(el.dataset.wait).status !== 'loading') el.classList.remove('dash-skeleton');
     });
     document.querySelectorAll('[data-acao="limpar"]').forEach((btn) => { btn.hidden = atual() === CIDADE; });
+    document.querySelectorAll('[data-acao="periodo"]').forEach((sel) => { if (sel.value !== periodo()) sel.value = periodo(); });
     const g = dash.data('gargalos_resumo');
     const rg = linhaGargalos(atual());
     document.querySelectorAll('[data-quando="dois-orgaos"]').forEach((el) => { el.hidden = g.status === 'ok' && !(rg && rg.orgao_2); });

@@ -1,49 +1,16 @@
 # Mapa dos bairros de Curitiba para o painel da Central 156.
-# Entrada: shapefile "DIVISA_DE_BAIRROS" do IPPUC (SIRGAS 2000 / UTM 22S, em metros).
-# Censo: agregados por bairro do Censo 2022 do IBGE (so para a grafia dos nomes).
-# Saida: mapa.json ({rows, meta}), um contorno simplificado por bairro, ja como
-# caminho SVG numa area de LARGURA unidades de largura (norte para cima).
-import csv, sys, json, os, struct, unicodedata
+# Uso: python3 mapa.py DIVISA_DE_BAIRROS.shp BASE.csv SAIDA
+#   Shapefile do IPPUC (SIRGAS 2000 / UTM 22S, em metros). A BASE do 156 serve só para
+#   decidir a regional de um bairro que o IPPUC divide entre duas.
+# Saída: mapa.json ({rows, meta}), um contorno simplificado por bairro, já como
+# caminho SVG numa área de LARGURA unidades de largura (norte para cima).
+import sys, json, os, struct
+from comum import *
 
-SHP, CENSO, SAIDA = sys.argv[1], sys.argv[2], sys.argv[3]
-CURITIBA = '4106902'
+SHP, BASE, SAIDA = sys.argv[1], sys.argv[2], sys.argv[3]
 LARGURA = 1000
-TOLERANCIA_M = 20          # simplificacao dos contornos, em metros
-MINUSC = {'Da', 'De', 'Do', 'Das', 'Dos'}
-# Grafias que diferem das do IBGE (as mesmas regras do agrega.py).
-APELIDOS = {'BUTIATUVINHA': 'BOTIATUVINHA', 'CIDADE INDUSTRIAL': 'CIDADE INDUSTRIAL DE CURITIBA'}
-MANTER_NOME_156 = {'BUTIATUVINHA'}
-
-def chave(s):
-    s = unicodedata.normalize('NFD', s.upper().strip())
-    return ''.join(c for c in s if unicodedata.category(c) != 'Mn')
-
-censo = {}
-with open(CENSO, encoding='latin1', newline='') as f:
-    for d in csv.DictReader(f, delimiter=';'):
-        if d['CD_MUN'] == CURITIBA: censo[chave(d['NM_BAIRRO'])] = d['NM_BAIRRO']
-
-def nome(b):
-    k = chave(b)
-    if k not in MANTER_NOME_156 and APELIDOS.get(k, k) in censo: return censo[APELIDOS.get(k, k)]
-    p = [w.capitalize() for w in b.strip().split()]
-    return ' '.join(w.lower() if w in MINUSC and i else w for i, w in enumerate(p))
-
-def ler_dbf(caminho):
-    b = open(caminho, 'rb').read()
-    n, cab, reg = struct.unpack('<IHH', b[4:12])
-    campos, p = [], 32
-    while b[p] != 0x0D:
-        campos.append((b[p:p + 11].split(b'\0')[0].decode('ascii'), b[p + 16])); p += 32
-    linhas = []
-    for i in range(n):
-        r = b[cab + i * reg: cab + (i + 1) * reg]; q = 1; d = {}
-        for nm, tam in campos:
-            bruto = r[q:q + tam]; q += tam
-            try: d[nm] = bruto.decode('utf-8').strip()
-            except UnicodeDecodeError: d[nm] = bruto.decode('latin1').strip()
-        linhas.append(d)
-    return [c for c, _ in campos], linhas
+TOLERANCIA_M = 20          # simplificação dos contornos, em metros
+resolver_regionais(BASE)
 
 def ler_shp(caminho):
     b = open(caminho, 'rb').read(); p = 100; formas = []
@@ -100,15 +67,13 @@ for d, f in zip(linhas, formas):
         if abs(ac[0]) > abs(maior[0]): maior = ac
         partes.append('M' + 'L'.join(f'{a:g},{b:g}' for a, b in map(lambda p: px(*p), s[:-1])) + 'Z')
     cx, cy = px(maior[1], maior[2])
-    rows.append({'bairro': nome(d[campo_nome]), 'caminho': ''.join(partes), 'centro_x': cx, 'centro_y': cy,
+    rows.append({'bairro': nome(d[campo_nome]), 'regional': regional_do_bairro.get(nome(d[campo_nome])), 'caminho': ''.join(partes), 'centro_x': cx, 'centro_y': cy,
                  'area_km2': round(sum(abs(area_centro(a)[0]) for a in f) / 1e6, 2)})
 rows.sort(key=lambda r: r['bairro'])
 
-codigo = open(os.path.abspath(__file__), encoding='utf-8').read()
-meta = [{'label': 'mapa.py', 'value': codigo, 'type': 'code', 'lang': 'python'},
-        {'label': 'Entrada', 'value': os.path.basename(SHP)},
+meta = [{'label': 'Entrada', 'value': os.path.basename(SHP)},
         {'label': 'Origem', 'value': 'IPPUC, Divisa de Bairros (geodownloads, SIRGAS 2000 / UTM 22S)'},
-        {'label': 'Área do desenho', 'value': f'{LARGURA} x {ALTURA}'}]
+        {'label': 'Área do desenho', 'value': f'{LARGURA} x {ALTURA}'}, {'label': 'Script', 'value': 'mapa.py'}]
 with open(os.path.join(SAIDA, 'mapa.json'), 'w', encoding='utf-8') as f:
-    json.dump({'rows': rows, 'meta': meta}, f, ensure_ascii=False, allow_nan=False)
+    json.dump({'rows': rows, 'meta': meta}, f, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
 print('campos', campos, '| bairros', len(rows), '| area', LARGURA, ALTURA)

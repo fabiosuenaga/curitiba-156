@@ -6,7 +6,8 @@ Usa só dados públicos. Não há endereços nem dados pessoais nos arquivos des
 
 ## O que o painel mostra
 
-- Pedidos por bairro, no total e por mil habitantes.
+- Pedidos por regional e por bairro, no total e por mil habitantes, no ano inteiro, por semestre ou por mês.
+- Pontos de atenção: sinais de deficiência e oportunidades de melhoria em cada local, gerados por regras fixas.
 - Tempo mediano até a resposta e parcela de pedidos sem conclusão.
 - Os assuntos mais pedidos, separados em solicitações de serviço e em reclamações e denúncias.
 - A evolução mês a mês, comparada com 2025, e os canais por onde os pedidos chegam.
@@ -35,10 +36,10 @@ curl -O http://dadosabertos.c3sl.ufpr.br/curitiba/156/2025-12-31_156_-_Base_de_D
 # 2. Gere os arquivos agregados em dados/
 BASE=2026-12-28_156_-_Base_de_Dados.csv
 ANTERIOR=2025-12-31_156_-_Base_de_Dados.csv
-CENSO=dados/ibge_censo2022_bairros_basico_BR.csv
-python3 agrega.py   "$BASE" "$CENSO" dados "$ANTERIOR"
-python3 gargalos.py "$BASE" "$CENSO" dados
-python3 mapa.py     dados/ippuc/DIVISA_DE_BAIRROS.shp "$CENSO" dados
+python3 agrega.py   "$BASE" dados "$ANTERIOR"
+python3 gargalos.py "$BASE" dados
+python3 mapa.py     dados/ippuc/DIVISA_DE_BAIRROS.shp "$BASE" dados
+python3 insights.py dados                  # depois dos outros: lê o que eles geraram
 ```
 
 Cada arquivo da base traz os pedidos do ano até a data do nome. O ano anterior é opcional: sem ele, o painel fica sem a comparação entre os anos. Os scripts usam a data do nome do arquivo como referência, então mantenha o nome original.
@@ -47,8 +48,10 @@ Cada arquivo da base traz os pedidos do ano até a data do nome. O ano anterior 
 
 | Caminho | Conteúdo |
 |---|---|
-| `agrega.py` | Totais por bairro, assuntos por tipo de pedido, meses dos dois anos e canais (`bairros.json`, `assuntos.json`, `meses.json`, `canais.json`) |
-| `gargalos.py` | Pedidos parados por serviço e por órgão, em cada bairro (`gargalos_*.json`) |
+| `comum.py` | Funções usadas pelos outros scripts: leitura da base, população do Censo e regional de cada bairro |
+| `agrega.py` | Totais da cidade, das regionais e dos bairros, assuntos e canais, um arquivo por período (`bairros_ano.json`, `assuntos_S1.json`, `canais_M03.json`...), e os meses dos dois anos (`meses.json`) |
+| `gargalos.py` | Pedidos parados por serviço e por órgão, em cada local (`gargalos_*.json`) |
+| `insights.py` | Pontos de atenção de cada local (`insights.json`) |
 | `mapa.py` | Contornos simplificados dos bairros, prontos para desenho (`mapa.json`) |
 | `dados/` | Arquivos gerados e as fontes do IBGE e do IPPUC |
 | `painel/index.html` | Página do painel |
@@ -66,7 +69,7 @@ python3 -m http.server 8000 -d site        # confira em http://localhost:8000
 
 Rode o `monta_site.py` de novo sempre que mudar `painel/index.html` ou os arquivos de `dados/`. Abrir `site/index.html` direto do disco não funciona, porque o navegador bloqueia a leitura dos dados; use um servidor local.
 
-O bairro escolhido fica no endereço (`#bairro=Centro`), então dá para compartilhar o link de um bairro.
+Os filtros ficam no endereço (`#regional=Regional Matriz&bairro=Centro&periodo=M03`), então dá para compartilhar o link de uma regional, de um bairro ou de um período. As pastas `site/dados/` e `site/index.html` são geradas e ficam fora do git: o workflow do GitHub Pages roda o `monta_site.py` a cada push.
 
 `painel/index.html` é a fonte da página. `site/dash.js` entrega os dados a ela, `site/base.css` define cores e tipos (tema claro por padrão, com botão para o escuro), `site/lib/inter-latin-wght-normal.woff2` é a fonte Inter (licença OFL), `site/logo.svg` e `site/favicon.svg` são o logo (desenho próprio, um punho erguido com a frase "Poder para o povo"), e `site/lib/d3.min.js` é a biblioteca d3 7.9.0 (licença ISC).
 
@@ -78,4 +81,6 @@ O bairro escolhido fica no endereço (`#bairro=Centro`), então dá para compart
 - **Tempo mediano até a resposta** só conta pedidos já respondidos, então serviços com muito atraso parecem mais rápidos do que são.
 - **Pedidos por mil habitantes** usa quem mora no bairro, não quem circula por ele. Bairros centrais ou com poucos moradores ficam com taxas altas.
 - "Concluído" é a situação registrada pela prefeitura. A base não diz se o problema foi resolvido.
+- **Regional** vem da divisa de bairros do IPPUC. Campo Comprido, dividido entre duas, conta na Regional Portão, onde está a maioria dos seus pedidos.
+- **Pontos de atenção** e **gargalos** usam sempre o ano inteiro, qualquer que seja o período escolhido. São indícios para investigar, não conclusões.
 - Os nomes dos bairros seguem a grafia do IBGE.
