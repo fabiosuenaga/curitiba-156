@@ -214,9 +214,9 @@
     </section>
 
     <section class="c156-card c156-s8" id="sec-meses" data-embeddable>
-      <h2 class="c156-h2">Pedidos por mês em <span data-draw="nome">—</span>: 2026 e 2025</h2>
+      <h2 class="c156-h2">Pedidos por mês em <span data-draw="nome">—</span>: <span data-draw="t-ano">—</span> e <span data-draw="t-ano-ant">—</span></h2>
       <div class="c156-chart dash-skeleton" data-wait="meses" data-draw="g-meses" data-source="meses"></div>
-      <p class="c156-note">O gráfico mostra sempre o ano inteiro; a faixa marca o período escolhido. Dezembro de 2026 vai só até o dia 28; o de 2025 está completo.</p>
+      <p class="c156-note">O gráfico mostra sempre o ano inteiro; a faixa marca o período escolhido. Os números de <span data-draw="t-ano">—</span> vão só até <span data-draw="t-dia">—</span>; o ano de <span data-draw="t-ano-ant">—</span> está completo.</p>
     </section>
 
     <section class="c156-card c156-s4" id="sec-canais" data-embeddable>
@@ -305,20 +305,20 @@
   <details class="c156-details" id="notas">
     <summary>Como ler estes números e de onde eles vêm</summary>
     <ul class="c156-note">
-      <li>Fonte: base “156” do Portal de Dados Abertos da Prefeitura de Curitiba, arquivo de 28/12/2026, com todos os pedidos criados em 2026. A comparação usa o arquivo de 31/12/2025.</li>
+      <li>Fonte: base “156” do Portal de Dados Abertos da Prefeitura de Curitiba, arquivo de <span data-draw="t-data">—</span>, com todos os pedidos criados em <span data-draw="t-ano">—</span>. A comparação usa o arquivo do fim de <span data-draw="t-ano-ant">—</span>. O painel é refeito toda semana com o arquivo mais recente; em janeiro, mostra o ano anterior fechado.</li>
       <li>População: IBGE, Censo 2022, agregados por bairro. A da cidade é a soma dos 75 bairros.</li>
-      <li>Pedidos por mil habitantes: pedidos de 2026 divididos pela população do bairro, vezes mil. A posição vai da maior taxa para a menor.</li>
+      <li>Pedidos por mil habitantes: pedidos de <span data-draw="t-ano">—</span> divididos pela população do bairro, vezes mil. A posição vai da maior taxa para a menor.</li>
       <li>Mapa: divisa de bairros do IPPUC, com os contornos simplificados para o desenho.</li>
       <li>Regional: cada bairro pertence a uma das dez regionais, pela divisa do IPPUC. Os números de uma regional são a soma dos seus bairros. Campo Comprido, que o IPPUC divide entre duas, conta na Regional Portão, onde está a maioria dos seus pedidos.</li>
       <li>Período: ano inteiro, semestre ou mês em que o pedido foi criado. Vale para os indicadores, os assuntos, o mapa, os canais e a tabela de bairros. Pontos de atenção e gargalos usam sempre o ano inteiro.</li>
       <li>Pontos de atenção: gerados por regras fixas, como o serviço com mais pedidos parados, o órgão que concentra os parados e os assuntos que mais cresceram. Uma alta de um ano para o outro também pode vir de mudança na forma de classificar os pedidos.</li>
       <li>Pedido é qualquer registro na Central 156: solicitação, reclamação, denúncia, elogio, sugestão ou pedido de informação.</li>
       <li>Nas abas de assuntos, “Solicitações de serviço” reúne os pedidos do tipo solicitação, e “Reclamações e denúncias” reúne esses dois tipos. “Parte da lista” é a parcela do assunto dentro da aba escolhida.</li>
-      <li>Comparação com 2025: pedidos criados até 28/12 de cada ano. Em um semestre ou mês, compara o mesmo intervalo do ano anterior.</li>
+      <li>Comparação com <span data-draw="t-ano-ant">—</span>: pedidos criados até <span data-draw="t-dia">—</span> de cada ano. Em um semestre ou mês, compara o mesmo intervalo do ano anterior.</li>
       <li>Canal é a origem registrada no pedido: telefone, aplicativo, portal ou chat.</li>
       <li>Tempo mediano até a resposta: metade dos pedidos que já têm data de resposta foi respondida em até esse número de dias. Pedidos ainda sem resposta não entram na conta.</li>
       <li>Sem conclusão: pedidos cuja situação não é “Concluído” nem “Respondido” (abertos, em andamento, em avaliação ou com falta de dados).</li>
-      <li>Parado há mais de 90 dias: pedido sem conclusão criado mais de 90 dias antes de 28/12/2026, a data do arquivo.</li>
+      <li>Parado há mais de 90 dias: pedido sem conclusão criado mais de 90 dias antes de <span data-draw="t-data">—</span>, a data do arquivo.</li>
       <li>Serviço é o assunto do pedido seguido da subdivisão, como aparecem na base.</li>
       <li>Os nomes dos bairros seguem a grafia do IBGE.</li>
       <li>Pedidos sem bairro informado entram no total da cidade, mas não na lista de bairros.</li>
@@ -425,6 +425,10 @@
   figura('c-pend', 'pendentes', fInt);
   figura('c-mediana-cidade', 'mediana_dias', fInt, true);
   figura('c-pct-pend-cidade', 'pct_pendentes', fPct, true);
+  dash.draw('t-ano', (el) => { el.textContent = anoRef() || '—'; });
+  dash.draw('t-ano-ant', (el) => { el.textContent = anoRef() ? anoRef() - 1 : '—'; });
+  dash.draw('t-dia', (el) => { el.textContent = diaRef() || '—'; });
+  dash.draw('t-data', (el) => { el.textContent = anoRef() ? diaRef() + '/' + anoRef() : '—'; });
   figura('atualizado', 'data_referencia', (v) => String(v).split('-').reverse().join('/'), true);
 
   dash.draw('nome', (el) => { el.textContent = atual(); });

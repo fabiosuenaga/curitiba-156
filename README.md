@@ -1,6 +1,6 @@
 # De Olho no 156
 
-O que Curitiba pede à prefeitura, e o que fica sem resposta. Painel independente com os pedidos feitos à Central 156 da Prefeitura de Curitiba em 2026, vistos por regional e por bairro: quantos pedidos, sobre o quê, quanto tempo levam para ter resposta e onde ficam parados.
+O que Curitiba pede à prefeitura, e o que fica sem resposta. Painel independente com os pedidos feitos à Central 156 da Prefeitura de Curitiba no ano, vistos por regional e por bairro: quantos pedidos, sobre o quê, quanto tempo levam para ter resposta e onde ficam parados.
 
 Usa só dados públicos. Não há endereços nem dados pessoais nos arquivos deste repositório.
 
@@ -22,9 +22,22 @@ Usa só dados públicos. Não há endereços nem dados pessoais nos arquivos des
 | População por bairro | IBGE, Censo 2022, agregados por bairro (básico) | `dados/ibge_censo2022_bairros_basico_BR.csv` |
 | Divisa de bairros | IPPUC, geodownloads (SIRGAS 2000 / UTM 22S) | `dados/ippuc/` |
 
-Os números atuais vêm do arquivo `2026-12-28_156_-_Base_de_Dados.csv`, com os 778.615 pedidos criados de 01/01 a 28/12/2026.
+Os dados são refeitos toda segunda-feira por `atualiza.py`, rodado pelo GitHub Actions (`.github/workflows/atualizar.yml`). A data do arquivo em uso aparece no alto de cada página.
 
-## Como gerar os dados de novo
+## Atualização automática
+
+```sh
+python3 atualiza.py PASTA_PARA_OS_ARQUIVOS_BRUTOS    # baixa o que falta, recalcula e confere
+```
+
+O script olha a listagem do espelho do C3SL/UFPR e escolhe sozinho o que usar:
+
+- 156: o arquivo mais recente do ano. Em janeiro, enquanto o ano novo tem poucos dias, fica o último arquivo do ano anterior.
+- Ônibus: a última semana completa de segunda a sexta. Dias com tabela reduzida (feriado) saem da conta; se sobrarem menos de 3 dias ou faltar arquivo, vale a semana anterior.
+
+Se a entrada for a mesma da última vez, aquela parte não é refeita. No fim, confere se os números fazem sentido (volume de pedidos e de partidas, parte encontrada no GPS) e para com erro se não fizerem, sem publicar nada. No GitHub, a rotina grava os arquivos novos em `dados/` e dispara a publicação do site; também pode ser rodada à mão na aba Actions.
+
+## Como gerar os dados à mão
 
 Precisa só de Python 3, sem bibliotecas extras.
 
@@ -66,6 +79,7 @@ O método e os limites estão no alto de `onibus.py` e nas notas da página. Par
 | `gargalos.py` | Pedidos parados por serviço e por órgão, em cada local (`gargalos_*.json`) |
 | `onibus.py` | Pontualidade dos ônibus por linha, hora, dia, bairro e regional (`onibus_*.json`) |
 | `insights.py` | Pontos de atenção de cada local (`insights.json`) |
+| `atualiza.py` | Baixa os arquivos mais recentes e roda todos os scripts acima, com conferência no fim |
 | `mapa.py` | Contornos simplificados dos bairros, prontos para desenho (`mapa.json`) |
 | `dados/` | Arquivos gerados e as fontes do IBGE e do IPPUC |
 | `painel/index.html` | Página do painel |

@@ -9,11 +9,11 @@ AQUI = os.path.dirname(os.path.abspath(__file__))
 DADOS = sorted(glob.glob(os.path.join(AQUI, 'dados', '*.json')))
 PAGINAS = [
     ('index.html', './', 'Central 156', 'De Olho no 156 · Curitiba',
-     'De Olho no 156: painel independente dos pedidos feitos à Central 156 de Curitiba em 2026, por regional e por bairro: '
+     'De Olho no 156: painel independente dos pedidos feitos à Central 156 de Curitiba, por regional e por bairro: '
      'volume, assuntos, tempo de resposta e pedidos parados. Dados abertos da prefeitura, do IBGE e do IPPUC.'),
     ('onibus.html', 'onibus.html', 'Ônibus', 'De Olho no Ônibus · Curitiba',
-     'Pontualidade dos ônibus de Curitiba: o que a tabela de horários promete e o que o GPS registra, por linha e por hora '
-     'do dia. Painel independente com dados abertos da URBS.'),
+     'Pontualidade dos ônibus de Curitiba: o que a tabela de horários promete e o que o GPS registra, por linha, por hora '
+     'do dia, por bairro e por regional. Painel independente com dados abertos da URBS.'),
 ]
 MOLDE = '''<!doctype html>
 <html lang="pt-BR">
