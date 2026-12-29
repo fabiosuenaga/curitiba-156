@@ -190,7 +190,7 @@
     <section class="c156-card c156-s7" id="sec-semanas" data-embeddable>
       <h2 class="c156-h2">Semana a semana</h2>
       <div class="c156-chart ln-grafico dash-skeleton" data-wait="onibus_semanas_linhas" data-draw="g-semanas" data-source="onibus_semanas_linhas onibus_semanas"></div>
-      <p class="c156-note">Parte das partidas encontradas no GPS que saiu no horário, de segunda a sexta. A linha tracejada é a rede inteira. Círculo vazado: semana com menos de 4 dias úteis analisados. Um salto de uma semana para a outra pode ser troca da tabela de horários, não mudança na operação.</p>
+      <p class="c156-note">Parte das partidas encontradas no GPS que saiu no horário, de segunda a sexta. A linha tracejada é a rede inteira. Círculo vazado: semana com menos de 4 dias úteis analisados. <span data-draw="nota-tabela"></span></p>
     </section>
 
     <section class="c156-card c156-s5" id="sec-horas" data-embeddable>
@@ -347,6 +347,18 @@
     }));
   });
 
+  // Semanas a marcar no gráfico: aquela em que o tamanho da tabela de horários mudou TROCA% ou mais sobre a semana
+  // anterior, e aquelas em que PARCIAL% ou mais das partidas estavam sem veículo na tabela e ficaram fora da conta.
+  // Tamanho da tabela: partidas programadas mais as sem veículo, por dia. Só rede e linhas guardam esse número.
+  const TROCA = 10, PARCIAL = 20;
+  const avisosDaTabela = (rows) => rows.map((r, i) => {
+    if (r.sem_veiculo == null) return null;
+    const porDia = (q) => (q.programadas + q.sem_veiculo) / q.dias, ant = rows[i - 1], a = {semana: r.semana};
+    if (ant && ant.sem_veiculo != null && Math.abs(porDia(r) / porDia(ant) - 1) * 100 >= TROCA) a.troca = [Math.round(porDia(ant)), Math.round(porDia(r))];
+    const sem = 100 * r.sem_veiculo / (r.programadas + r.sem_veiculo);
+    if (sem >= PARCIAL) a.parcial = sem;
+    return a.troca || a.parcial ? a : null;
+  }).filter(Boolean);
   dash.draw('g-semanas', (el) => {
     const dl = dash.data('onibus_semanas_linhas'), dr = dash.data('onibus_semanas');
     if (dl.status === 'error' || dr.status === 'error') { el.textContent = 'Não foi possível carregar estes dados.'; return; }
@@ -355,7 +367,7 @@
     const rows = ordena(dl.data.filter((r) => r.escopo === cod())), ref = ordena(dr.data.filter((r) => r.escopo === REDE));
     if (!rows.length) { el.textContent = 'Sem semanas com partidas suficientes para esta linha.'; return; }
     const semanas = ref.map((r) => r.semana);
-    const w = el.clientWidth || 600, h = 240, m = {top: 18, right: 22, bottom: 28, left: 44};
+    const w = el.clientWidth || 600, h = 256, m = {top: 40, right: 22, bottom: 28, left: 44};
     const x = d3.scalePoint().domain(semanas).range([m.left, w - m.right]).padding(0.3);
     const todos = [...rows, ...ref].map((r) => r.pct_no_horario);
     const y = d3.scaleLinear().domain([Math.max(0, Math.floor((d3.min(todos) - 3) / 5) * 5), Math.min(100, Math.ceil((d3.max(todos) + 3) / 5) * 5)]).range([h - m.bottom, m.top]);
@@ -366,11 +378,27 @@
     const dm = (s) => s.slice(8) + '/' + s.slice(5, 7);
     const passo = Math.ceil(semanas.length / Math.max(2, Math.floor((w - m.left - m.right) / 56)));
     rotulo(svg.append('g').selectAll('text').data(semanas.filter((s, i) => (semanas.length - 1 - i) % passo === 0)).join('text').attr('x', (s) => x(s)).attr('y', h - 8).attr('text-anchor', 'middle').text(dm));
+    // Marcas de tabela nova e de medição parcial, antes das linhas para ficarem por baixo.
+    const avisos = avisosDaTabela(rows);
+    let ultimoX = -99, andar = 0;
+    avisos.forEach((a) => {
+      const px = x(a.semana);
+      andar = px - ultimoX < 46 ? 1 - andar : 0; ultimoX = px;
+      svg.append('line').attr('x1', px).attr('x2', px).attr('y1', 16 + 12 * andar).attr('y2', h - m.bottom).style('stroke', 'var(--color-warn)').style('stroke-width', 1.5).style('stroke-dasharray', '2 3');
+      svg.append('text').attr('x', Math.max(m.left, Math.min(w - m.right, px))).attr('y', 11 + 12 * andar).attr('text-anchor', px > w - m.right - 20 ? 'end' : 'middle')
+        .style('fill', 'var(--color-warn)').style('font-size', 'var(--cds-font-size-caption)').style('font-weight', 600).text(a.troca ? 'tabela' : 'parcial');
+    });
+    const tipAvisos = (r) => {
+      const a = avisos.find((q) => q.semana === r.semana);
+      return !a ? [] : [...(a.troca ? [linhaTip('Tabela de horários', 'de ' + fInt(a.troca[0]) + ' para ' + fInt(a.troca[1]) + ' partidas por dia')] : []),
+        ...(a.parcial ? [linhaTip('Sem veículo na tabela', fPct(a.parcial) + ' das partidas, fora da conta')] : [])];
+    };
     const traco = d3.line().x((r) => x(r.semana)).y((r) => y(r.pct_no_horario));
     svg.append('path').attr('d', traco(ref)).style('fill', 'none').style('stroke', 'var(--cds-text-secondary)').style('stroke-width', 1.5).style('stroke-dasharray', '4 4');
     // O nome da linha tracejada vai onde sobra mais espaço: acima ou abaixo de um trecho dela, longe da série principal.
     let melhor = null;
     ref.forEach((u, i) => {
+      if (avisos.some((q) => q.semana === u.semana)) return;   // não disputa lugar com a marca da tabela
       const viz = [ref[i - 1], u, ref[i + 1]].filter(Boolean).map((r) => y(r.pct_no_horario));
       const ys = rows.filter((r) => Math.abs(x(r.semana) - x(u.semana)) < 40).map((r) => y(r.pct_no_horario));
       [Math.min(...viz) - 7, Math.max(...viz) + 15].forEach((py) => {
@@ -387,7 +415,7 @@
       .on('pointerenter pointermove', (event, r) => {
         const q = ref.find((z) => z.semana === r.semana);
         tip.replaceChildren(cria('div', 'c156-tip-t', 'Semana de ' + dm(r.semana) + '/' + r.semana.slice(0, 4)), linhaTip('No horário', fPct(r.pct_no_horario)), ...(q ? [linhaTip('Na rede', fPct(q.pct_no_horario))] : []),
-          linhaTip('Atrasadas', fPct(r.pct_atrasadas)), linhaTip('Adiantadas', fPct(r.pct_adiantadas)), linhaTip('Partidas programadas', fInt(r.programadas)), linhaTip('Dias analisados', fInt(r.dias)));
+          linhaTip('Atrasadas', fPct(r.pct_atrasadas)), linhaTip('Adiantadas', fPct(r.pct_adiantadas)), linhaTip('Partidas programadas', fInt(r.programadas)), linhaTip('Dias analisados', fInt(r.dias)), ...tipAvisos(r));
         poeTip(tip, el, event);
       }).on('pointerleave', () => { tip.hidden = true; });
     const ult = rows[rows.length - 1];
@@ -396,6 +424,15 @@
     el.replaceChildren(svg.node(), tip);
   });
 
+  dash.draw('nota-tabela', (el) => {
+    const dl = linhas('onibus_semanas_linhas');
+    const av = dl ? avisosDaTabela(dl.filter((r) => r.escopo === cod() && r.pct_no_horario != null).sort((a, b) => a.semana.localeCompare(b.semana))) : [];
+    const dm = (s) => s.slice(8) + '/' + s.slice(5, 7);
+    const trocas = av.filter((a) => a.troca), parciais = av.filter((a) => a.parcial);
+    el.textContent = (trocas.length ? '“Tabela”: a tabela de horários da linha mudou de tamanho (' + trocas.map((a) => 'semana de ' + dm(a.semana) + ', de ' + fInt(a.troca[0]) + ' para ' + fInt(a.troca[1]) + ' partidas por dia').join('; ') + '); um salto nessa semana pode vir da tabela, não da operação. ' : '')
+      + (parciais.length ? '“Parcial”: ' + (parciais.length === 1 ? 'na semana de ' + dm(parciais[0].semana) + ', ' + fPct(parciais[0].parcial) : 'nas semanas de ' + parciais.map((a) => dm(a.semana)).join(', ') + ', 20% ou mais') + ' das partidas estavam sem veículo na tabela e ficaram fora da conta. ' : '')
+      + (!av.length ? 'Nenhuma semana com mudança de 10% ou mais no tamanho da tabela de horários desta linha.' : '');
+  });
   const horasDaLinha = () => (linhas('onibus_horas') || []).filter((r) => r.escopo === cod() && r.observadas > 0).sort((a, b) => a.hora - b.hora);
   dash.draw('nota-horas', (el) => {
     const rows = horasDaLinha().filter((r) => r.observadas >= 20);

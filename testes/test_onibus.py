@@ -194,6 +194,11 @@ class Historico(unittest.TestCase):
         self.assertEqual(rede[SEMANA_ANTIGA]['programadas'], 999)
         self.assertEqual((rede[SEMANA]['programadas'], rede[SEMANA]['dias'], rede[SEMANA]['pct_no_horario']), (15, 1, 75.0))
 
+    def test_semana_guarda_as_partidas_sem_veiculo(self):
+        # Programadas mais sem veículo dão o tamanho da tabela, usado para marcar a semana em que ela muda.
+        rede = next(r for r in le('onibus_semanas')['rows'] if r['tipo'] == 'rede' and r['semana'] == SEMANA)
+        self.assertEqual(rede['sem_veiculo'], 1)
+
     def test_linha_com_poucas_partidas_na_semana_fica_fora(self):
         self.assertEqual(le('onibus_semanas_linhas')['rows'], [])
 

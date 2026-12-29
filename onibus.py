@@ -92,6 +92,7 @@ def processa(dia):
             continue
         if not t['VEICULO'].strip():
             sem_veiculo[t['COD_LINHA']] += 1
+            sem_veiculo_dia[(dia.isoformat(), t['COD_LINHA'])] += 1
             incompletos.add((t['COD_LINHA'], t['COD_PONTO']))
         elif t['COD_PONTO'] in pontos:
             programadas[(t['COD_LINHA'], t['COD_PONTO'])].append(segundos(t['HORARIO']))
@@ -296,6 +297,7 @@ categoria = lambda cod: (cadastro.get(cod, {}).get('CATEGORIA_SERVICO') or 'Sem 
 de_servico = collections.Counter()                       # linha -> partidas de linhas que não levam passageiro
 coordenadas = {}                                         # ponto -> (lat, lon), de todos os dias
 sem_veiculo = collections.Counter()                      # linha -> partidas da tabela sem veículo
+sem_veiculo_dia = collections.Counter()                  # (dia, linha) -> o mesmo, por dia, para o histórico
 contaminados = collections.Counter()                     # linha -> partidas frequentes em ponto que não serve para intervalo
 intervalos = collections.defaultdict(lambda: [0] * 9)    # (escopo, hora ou None) -> somas, ver mede_intervalos
 tudo = []                                                # (dia, linha, hora, atraso, ponto)
@@ -421,11 +423,19 @@ for dia, linha, hora, atraso, ponto in tudo:
     for a in areas(ponto):
         por_semana[(s, a, 'regional' if a in regionais else 'bairro')].append(atraso)
 campos = ('programadas', 'observadas', 'pct_observadas', 'pct_no_horario', 'pct_atrasadas', 'pct_adiantadas')
+# Partidas sem veículo por semana, na rede e em cada linha: com as programadas, dão o tamanho da tabela
+# de horários, e é por ele que os painéis marcam a semana em que a tabela mudou.
+sem_veiculo_semana = collections.Counter()
+for (dia, linha), n in sem_veiculo_dia.items():
+    sem_veiculo_semana[(segunda[dia], linha)] += n
+    sem_veiculo_semana[(segunda[dia], REDE)] += n
 semanas = []
 for (s, escopo, tipo), v in por_semana.items():
     if len(v) >= MIN_SEMANA or tipo == 'rede':
         r = resume(v)
         semanas.append(dict(semana=s, escopo=escopo, tipo=tipo, dias=len(dias_semana[s]), **{c: r[c] for c in campos}))
+        if tipo in ('rede', 'linha'):
+            semanas[-1]['sem_veiculo'] = sem_veiculo_semana[(s, escopo)]
 meta_semanas = [m for m in meta if m['label'] != 'Dias']
 for arquivo, tipos in (('onibus_semanas', ('rede', 'regional', 'bairro')), ('onibus_semanas_linhas', ('linha',))):
     try:

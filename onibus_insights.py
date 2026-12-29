@@ -49,6 +49,27 @@ except OSError:
     semanas = {}
 
 
+TROCA, PARCIAL = 10, 20   # as mesmas marcas do gráfico semanal: % de mudança na tabela e % de partidas sem veículo
+
+
+def aviso_tabela(s):
+    """Frase de cautela se, nas semanas comparadas, a tabela de horários mudou de tamanho ou muita partida ficou sem veículo."""
+    por_dia = lambda r: (r['programadas'] + r['sem_veiculo']) / r['dias']
+    dm = lambda r: '/'.join(reversed(r['semana'].split('-')[1:]))
+    conhecidas = [r for r in s if r.get('sem_veiculo') is not None]
+    trocas = [(a, b) for a, b in zip(conhecidas, conhecidas[1:]) if abs(por_dia(b) / por_dia(a) - 1) * 100 >= TROCA]
+    parciais = [r for r in conhecidas if 100 * r['sem_veiculo'] / (r['programadas'] + r['sem_veiculo']) >= PARCIAL]
+    if trocas:
+        a, b = trocas[-1]
+        return (f" Atenção: a tabela de horários mudou na semana de {dm(b)} (de {round(por_dia(a))} para {round(por_dia(b))} partidas por dia); "
+                'parte da diferença pode vir da tabela, não da operação.')
+    if parciais:
+        r = parciais[-1]
+        return (f" Atenção: na semana de {dm(r)}, {n(100 * r['sem_veiculo'] / (r['programadas'] + r['sem_veiculo']))}% das partidas estavam sem veículo "
+                'na tabela e ficaram fora da conta; a comparação fica menos firme.')
+    return ''
+
+
 def tendencia(escopo, limite=MUDANCA):
     """A última semana cheia contra a média das anteriores; None se faltam semanas ou a diferença é pequena."""
     s = semanas.get(escopo, [])
@@ -64,7 +85,7 @@ def tendencia(escopo, limite=MUDANCA):
     dia = '/'.join(reversed(ultima['semana'].split('-')[1:]))
     return ('Deficiência' if dif < 0 else 'Oportunidade', 'Piorou nas últimas semanas' if dif < 0 else 'Melhorou nas últimas semanas',
             f"Na semana de {dia}, {n(ultima['pct_no_horario'])}% das partidas saíram no horário; nas {len(antes)} semanas cheias anteriores, "
-            f"a média foi de {n(media)}%. São {n(abs(dif))} pontos {'a menos' if dif < 0 else 'a mais'}.")
+            f"a média foi de {n(media)}%. São {n(abs(dif))} pontos {'a menos' if dif < 0 else 'a mais'}." + aviso_tabela(antes + [ultima]))
 
 
 # Reclamações de horário no 156, de onibus_156.py; sem o arquivo, as regras que usam o 156 não rodam.
