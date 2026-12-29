@@ -115,6 +115,10 @@
   .mb-acoes { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); }
   .mb-acoes a { text-decoration: none; }
   .mb-assuntos { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+  .mb-outro { margin: 2px 0 0; padding-top: 6px; border-top: 1px dashed var(--color-border-line); font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg-muted); }
+  .mb-outro b { font-size: var(--cds-font-size-body); color: var(--color-fg); }
+  .c156-filter [hidden] { display: none; }
+  .c156-mapa path.mb-par { stroke: var(--color-fg); stroke-width: 2; stroke-dasharray: 5 3; }
   .mb-sub { margin: 0; font-size: var(--cds-font-size-body); font-weight: 600; }
   .c156-insights.mb-curto { min-height: 0; }
   .mb-fatos.dash-skeleton { min-height: 96px; }
@@ -137,7 +141,10 @@
       <div class="c156-filter" id="filtro">
         <span class="c156-filter-label">Bairro</span>
         <select class="dash-select" data-draw="sel-bairro" aria-label="Bairro"></select>
-        <button type="button" class="c156-btn" data-acao="copiar" hidden>Copiar link deste bairro</button>
+        <span class="c156-filter-label" data-so-ficha hidden>Comparar com</span>
+        <select class="dash-select" data-draw="sel-comparar" aria-label="Comparar com outro bairro" data-so-ficha hidden></select>
+        <button type="button" class="c156-btn" data-acao="trocar" hidden>Trocar a ordem</button>
+        <button type="button" class="c156-btn" data-acao="copiar" hidden>Copiar link</button>
       </div>
       <!--site:tema-->
     </div>
@@ -149,13 +156,13 @@
     <section class="c156-card c156-s4" id="sec-mapa" data-embeddable>
       <h2 class="c156-h2">Onde fica</h2>
       <div class="c156-chart c156-mapa dash-skeleton" data-wait="mapa" data-draw="g-mapa" data-source="mapa"></div>
-      <p class="c156-note">Clique em um bairro para trocar a ficha. Em destaque mais claro, os outros bairros da mesma regional.</p>
+      <p class="c156-note">Clique em um bairro para trocar a ficha. Em destaque mais claro, os outros bairros da mesma regional; com contorno tracejado, o bairro da comparação.</p>
     </section>
 
     <section class="c156-card c156-s8" id="sec-156" data-embeddable data-ficha hidden>
       <h2 class="c156-h2">Central 156: o que o bairro pede à prefeitura</h2>
       <div class="mb-fatos dash-skeleton" data-wait="bairros" data-draw="f-156" data-source="bairros gargalos_resumo"></div>
-      <p class="mb-sub">Assuntos mais pedidos</p>
+      <p class="mb-sub">Assuntos mais pedidos<span data-draw="so-principal"></span></p>
       <ol class="mb-assuntos" data-draw="l-assuntos" data-source="assuntos"></ol>
       <div class="c156-insights mb-curto" data-draw="i-156" data-source="insights"></div>
       <div class="mb-acoes"><a class="c156-btn" data-draw="link-156" href="156.html">Ver tudo no painel do 156</a></div>
@@ -174,7 +181,7 @@
       <p class="c156-note">Distância em linha reta da casa até a unidade mais próxima, mesmo que ela fique em outro bairro. Longe não é o mesmo que carente: em bairros de renda alta há poucas unidades municipais e muita gente usa serviço privado.</p>
       <div class="c156-table-wrap">
         <table class="c156-table" data-source="acesso" data-row-key="local,servico">
-          <thead><tr><th data-field="servico_nome">Serviço</th><th class="c156-num" data-field="limite_m">Longe é mais de</th><th class="c156-num" data-field="moradores_longe">Moradores longe</th><th>Parte dos moradores</th><th class="c156-num" data-field="pct_longe">No bairro</th><th class="c156-num">Na cidade</th><th class="c156-num" data-field="distancia_mediana_m">Distância típica</th><th class="c156-num" data-field="unidades">Unidades no bairro</th></tr></thead>
+          <thead><tr><th data-field="servico_nome">Serviço</th><th class="c156-num" data-field="limite_m">Longe é mais de</th><th class="c156-num" data-field="moradores_longe">Moradores longe</th><th>Parte dos moradores</th><th class="c156-num" data-field="pct_longe">No bairro</th><th class="c156-num">Na cidade</th><th class="c156-num" data-field="distancia_mediana_m">Distância típica</th><th class="c156-num" data-field="unidades">Unidades no bairro</th><th class="c156-num" data-draw="th-outro" hidden></th></tr></thead>
           <tbody class="dash-skeleton" data-wait="acesso" data-draw="t-acesso"></tbody>
         </table>
       </div>
@@ -186,6 +193,7 @@
   <details class="c156-details" id="notas">
     <summary>De onde vêm estes números</summary>
     <ul>
+      <li>Comparar: o segundo bairro aparece logo abaixo de cada número e em uma coluna a mais na tabela de acesso. Assuntos e pontos de atenção continuam sendo só do primeiro; use “Trocar a ordem” para ver os do outro.</li>
       <li>Esta página junta, para um bairro, os números dos três painéis. O método e os limites de cada um estão nas notas do painel correspondente.</li>
       <li>Central 156: pedidos registrados no ano, da base do Portal de Dados Abertos de Curitiba. “Por mil moradores” usa a população do Censo 2022. Sem conclusão: pedidos que ainda não foram concluídos nem respondidos.</li>
       <li>Ônibus: dias úteis das últimas quatro semanas completas. Conta só as partidas que saem de pontos dentro do bairro com horário na tabela da URBS, quase sempre terminais e pontos finais; não é a pontualidade de todos os ônibus que passam por ali. Bairros sem ponto desse tipo ficam sem número.</li>
@@ -205,6 +213,8 @@
   const fPct = (v) => nf1.format(v) + '%';
   const fDist = (m) => (m >= 1000 ? nf1.format(m / 1000) + ' km' : nf.format(Math.round(m / 10) * 10) + ' m');
   const bairro = () => dash.params().bairro || '';
+  // Segundo bairro, para comparar; só vale com um bairro principal diferente dele.
+  const outro = () => { const o = dash.params().comparar || ''; return bairro() && o !== bairro() ? o : ''; };
   const cria = (tag, classe, texto) => {
     const e = document.createElement(tag);
     if (classe) e.className = classe;
@@ -214,11 +224,14 @@
   const linhas = (id) => { const d = dash.data(id); return d.status === 'ok' ? d.data : null; };
   const acha = (id, teste) => { const r = linhas(id); return r ? r.find(teste) || null : null; };
   const regionalDe = (b) => { const r = acha('mapa', (x) => x.bairro === b); return r ? r.regional : ''; };
-  const fato = (rotulo, valor, sub, classe) => {
+  const fato = (rotulo, valor, sub, classe, valorOutro) => {
     const f = cria('div', 'mb-fato');
     f.append(cria('p', 'c156-card-label', rotulo), cria('p', 'c156-card-value' + (classe ? ' ' + classe : ''), valor), cria('p', 'c156-card-sub', sub));
+    if (outro() && valorOutro != null) { const p = cria('p', 'mb-outro', outro() + ': '); p.append(cria('b', null, valorOutro)); f.append(p); }
     return f;
   };
+  const dias = (v) => (v == null ? '—' : fInt(v) + (v === 1 ? ' dia' : ' dias'));
+  dash.draw('so-principal', (el) => { el.textContent = outro() ? ' em ' + bairro() : ''; });
   // Cor só quando a diferença para a referência é clara; "maior é pior" na maior parte das medidas.
   const tom = (v, ref, folga, maiorPior = true) => (v == null || ref == null || Math.abs(v - ref) < folga ? '' : (v > ref) === maiorPior ? 'mb-pior' : 'mb-melhor');
   const cartoes = (el, rows, chaveClasse) => {
@@ -242,6 +255,12 @@
     sel.value = bairro();
     sel.onchange = () => dash.setParams({bairro: sel.value || null});
   });
+  dash.draw('sel-comparar', (sel) => {
+    const m = linhas('mapa') || [];
+    sel.replaceChildren(new Option('Nenhum', ''), ...m.map((r) => r.bairro).filter((n) => n !== bairro()).sort((a, b) => a.localeCompare(b, 'pt-BR')).map((n) => new Option(n, n)));
+    sel.value = outro();
+    sel.onchange = () => dash.setParams({comparar: sel.value || null});
+  });
   dash.draw('lede', (el) => {
     const b = bairro();
     const r = b ? acha('bairros', (x) => x.local === b) : null;
@@ -251,21 +270,25 @@
     const nome = cria('b', null, r.local);
     el.replaceChildren(nome, document.createTextNode(' fica na Regional ' + r.regional + ' e tem '), cria('b', null, fInt(r.populacao) + ' moradores'),
       document.createTextNode(' (Censo 2022). Abaixo, o que os dados públicos dizem sobre o bairro em três frentes, sempre ao lado do número da cidade.'));
+    const r2 = outro() ? acha('bairros', (x) => x.local === outro()) : null;
+    if (r2) el.append(document.createTextNode(' Em cada quadro, logo abaixo, o número de '), cria('b', null, r2.local),
+      document.createTextNode(' (Regional ' + r2.regional + ', ' + fInt(r2.populacao) + ' moradores). Assuntos e pontos de atenção são só de ' + r.local + '.'));
   });
 
   dash.draw('f-156', (el) => {
     const b = bairro();
     const r = acha('bairros', (x) => x.local === b), c = acha('bairros', (x) => x.local === CIDADE);
     const g = acha('gargalos_resumo', (x) => x.local === b);
+    const r2 = acha('bairros', (x) => x.local === outro()) || {}, g2 = acha('gargalos_resumo', (x) => x.local === outro()) || {};
     if (!r || !c) { el.replaceChildren(); return; }
     const total = (linhas('bairros') || []).filter((x) => x.tipo === 'bairro').length;
     const fatos = [
-      fato('Pedidos no ano', fInt(r.pedidos), r.var_ano_pct == null ? fPct(r.pct_da_cidade) + ' dos pedidos da cidade' : (r.var_ano_pct > 0 ? '+' : '') + fPct(r.var_ano_pct) + ' sobre o mesmo período do ano anterior'),
-      fato('Pedidos por mil moradores', nf1.format(r.por_mil), r.posicao_por_mil + 'º de ' + total + ' bairros · na cidade: ' + nf1.format(c.por_mil)),
-      fato('Sem conclusão', fPct(r.pct_pendentes), fInt(r.pendentes) + ' pedidos · na cidade: ' + fPct(c.pct_pendentes), tom(r.pct_pendentes, c.pct_pendentes, 3)),
-      fato('Tempo típico de resposta', r.mediana_dias == null ? '—' : fInt(r.mediana_dias) + (r.mediana_dias === 1 ? ' dia' : ' dias'), 'Metade dos pedidos fechou até esse prazo · na cidade: ' + fInt(c.mediana_dias), tom(r.mediana_dias, c.mediana_dias, 2)),
+      fato('Pedidos no ano', fInt(r.pedidos), r.var_ano_pct == null ? fPct(r.pct_da_cidade) + ' dos pedidos da cidade' : (r.var_ano_pct > 0 ? '+' : '') + fPct(r.var_ano_pct) + ' sobre o mesmo período do ano anterior', '', r2.pedidos == null ? null : fInt(r2.pedidos)),
+      fato('Pedidos por mil moradores', nf1.format(r.por_mil), r.posicao_por_mil + 'º de ' + total + ' bairros · na cidade: ' + nf1.format(c.por_mil), '', r2.por_mil == null ? null : nf1.format(r2.por_mil)),
+      fato('Sem conclusão', fPct(r.pct_pendentes), fInt(r.pendentes) + ' pedidos · na cidade: ' + fPct(c.pct_pendentes), tom(r.pct_pendentes, c.pct_pendentes, 3), r2.pct_pendentes == null ? null : fPct(r2.pct_pendentes)),
+      fato('Tempo típico de resposta', dias(r.mediana_dias), 'Metade dos pedidos fechou até esse prazo · na cidade: ' + fInt(c.mediana_dias), tom(r.mediana_dias, c.mediana_dias, 2), r2.local ? dias(r2.mediana_dias) : null),
     ];
-    if (g && g.parados_90 != null) fatos.push(fato('Parados há mais de 90 dias', fInt(g.parados_90), fPct(g.pct_parados_90) + ' dos pedidos sem conclusão'));
+    if (g && g.parados_90 != null) fatos.push(fato('Parados há mais de 90 dias', fInt(g.parados_90), fPct(g.pct_parados_90) + ' dos pedidos sem conclusão', '', g2.parados_90 == null ? null : fInt(g2.parados_90)));
     el.replaceChildren(...fatos);
   });
   dash.draw('l-assuntos', (el) => {
@@ -286,15 +309,17 @@
     const b = bairro();
     const a = acha('onibus_areas', (x) => x.area === b), rede = acha('onibus_resumo', (x) => x.escopo === REDE);
     const q = acha('onibus_reclamacoes', (x) => x.area === b), qc = acha('onibus_reclamacoes', (x) => x.area === REDE);
+    const a2 = acha('onibus_areas', (x) => x.area === outro()), q2 = acha('onibus_reclamacoes', (x) => x.area === outro());
+    const de2 = (campo, fmt) => (!outro() ? null : a2 && a2[campo] != null ? fmt(a2[campo]) : 'sem medida');
     const fatos = [];
     if (a && rede && a.pct_no_horario != null) {
-      fatos.push(fato('Partidas no horário', fPct(a.pct_no_horario), 'De 1 min antes a 5 min depois · na rede: ' + fPct(rede.pct_no_horario), tom(a.pct_no_horario, rede.pct_no_horario, 3, false)),
-        fato('Partidas atrasadas', fPct(a.pct_atrasadas), 'Mais de 5 min depois · na rede: ' + fPct(rede.pct_atrasadas), tom(a.pct_atrasadas, rede.pct_atrasadas, 3)),
-        fato('Partidas adiantadas', fPct(a.pct_adiantadas), 'Mais de 1 min antes · na rede: ' + fPct(rede.pct_adiantadas), tom(a.pct_adiantadas, rede.pct_adiantadas, 3)),
-        fato('Partidas programadas', fInt(a.programadas), fInt(a.linhas) + (a.linhas === 1 ? ' linha em ' : ' linhas em ') + fInt(a.pontos) + (a.pontos === 1 ? ' ponto' : ' pontos')));
+      fatos.push(fato('Partidas no horário', fPct(a.pct_no_horario), 'De 1 min antes a 5 min depois · na rede: ' + fPct(rede.pct_no_horario), tom(a.pct_no_horario, rede.pct_no_horario, 3, false), de2('pct_no_horario', fPct)),
+        fato('Partidas atrasadas', fPct(a.pct_atrasadas), 'Mais de 5 min depois · na rede: ' + fPct(rede.pct_atrasadas), tom(a.pct_atrasadas, rede.pct_atrasadas, 3), de2('pct_atrasadas', fPct)),
+        fato('Partidas adiantadas', fPct(a.pct_adiantadas), 'Mais de 1 min antes · na rede: ' + fPct(rede.pct_adiantadas), tom(a.pct_adiantadas, rede.pct_adiantadas, 3), de2('pct_adiantadas', fPct)),
+        fato('Partidas programadas', fInt(a.programadas), fInt(a.linhas) + (a.linhas === 1 ? ' linha em ' : ' linhas em ') + fInt(a.pontos) + (a.pontos === 1 ? ' ponto' : ' pontos'), '', de2('programadas', fInt)));
     }
     if (q && qc) fatos.push(fato('Reclamações de horário no 156', fInt(q.horario), nf1.format(q.horario_por_10_mil) + ' por 10 mil moradores · na cidade: ' + nf1.format(qc.horario_por_10_mil)
-      + (q.quadro ? ' · ' + q.quadro : '')));   // sem cor: pouca reclamação não quer dizer serviço bom
+      + (q.quadro ? ' · ' + q.quadro : ''), '', q2 ? fInt(q2.horario) + ' (' + nf1.format(q2.horario_por_10_mil) + ' por 10 mil)' : null));   // sem cor: pouca reclamação não quer dizer serviço bom
     el.replaceChildren(...fatos);
   });
 
@@ -302,6 +327,7 @@
     const r = linhas('acesso');
     if (!r) { tb.replaceChildren(); return; }
     const cidade = new Map(r.filter((x) => x.local === CIDADE).map((x) => [x.servico, x]));
+    const par = new Map(r.filter((x) => outro() && x.local === outro()).map((x) => [x.servico, x]));
     tb.replaceChildren(...r.filter((x) => x.local === bairro()).map((x) => {
       const tr = cria('tr'); tr.dataset.key = encodeURIComponent(x.local) + ',' + x.servico;
       const c = cidade.get(x.servico);
@@ -311,6 +337,7 @@
       const num = (v, classe) => cria('td', 'c156-num' + (classe ? ' ' + classe : ''), v);
       tr.append(cria('td', null, x.servico_nome), num(fDist(x.limite_m)), num(fInt(x.moradores_longe)), tdBarra,
         num(fPct(x.pct_longe), tom(x.pct_longe, c ? c.pct_longe : null, 10)), num(c ? fPct(c.pct_longe) : '—'), num(fDist(x.distancia_mediana_m)), num(fInt(x.unidades)));
+      if (outro()) tr.append(num(par.get(x.servico) ? fPct(par.get(x.servico).pct_longe) : '—'));
       return tr;
     }));
   });
@@ -321,6 +348,7 @@
     if (b) { q.set('bairro', b); if (regionalDe(b)) q.set('regional', regionalDe(b)); }
     el.setAttribute('href', pagina + (b ? '#' + q.toString() : ''));
   };
+  dash.draw('th-outro', (th) => { th.textContent = outro() ? 'Em ' + outro() : ''; });
   dash.draw('link-156', destino('156.html'));
   dash.draw('link-onibus', destino('onibus.html'));
   dash.draw('link-acesso', destino('acesso.html'));
@@ -336,11 +364,11 @@
     const svg = d3.create('svg').attr('viewBox', `0 0 1000 ${Math.ceil(altura) || 1600}`).attr('role', 'img')
       .attr('aria-label', b ? 'Mapa de Curitiba com o bairro ' + b + ' em destaque' : 'Mapa dos bairros de Curitiba');
     const tip = cria('div', 'c156-tip'); tip.hidden = true;
-    const peso = (x) => (x.bairro === b ? 2 : reg && x.regional === reg ? 1 : 0);
-    const cor = (r) => `color-mix(in srgb, ${dash.colors[0]} ${r.bairro === b ? 100 : reg && r.regional === reg ? 35 : 12}%, var(--color-panel))`;
+    const peso = (x) => (x.bairro === b ? 3 : x.bairro === outro() ? 2 : reg && x.regional === reg ? 1 : 0);
+    const cor = (r) => `color-mix(in srgb, ${dash.colors[0]} ${r.bairro === b ? 100 : r.bairro === outro() ? 55 : reg && r.regional === reg ? 35 : 12}%, var(--color-panel))`;
     svg.append('g').selectAll('path').data([...m.data].sort((x, y) => peso(x) - peso(y))).join('path')
-      .attr('d', (r) => r.caminho).attr('class', (r) => (r.bairro === b ? 'c156-sel' : null))
-      .style('fill', cor).style('stroke', (r) => (r.bairro === b ? null : 'var(--color-fg-muted)')).style('stroke-width', (r) => (r.bairro === b ? null : 0.6))
+      .attr('d', (r) => r.caminho).attr('class', (r) => (r.bairro === b ? 'c156-sel' : r.bairro === outro() ? 'mb-par' : null))
+      .style('fill', cor).style('stroke', (r) => (r.bairro === b || r.bairro === outro() ? null : 'var(--color-fg-muted)')).style('stroke-width', (r) => (r.bairro === b || r.bairro === outro() ? null : 0.6))
       .attr('tabindex', 0).attr('aria-label', (r) => r.bairro)
       .on('pointerenter pointermove', (event, r) => {
         tip.replaceChildren(cria('div', 'c156-tip-t', r.bairro), cria('div', 'c156-tip-k', r.regional || ''));
@@ -363,6 +391,9 @@
       else pronto(false);
     });
   });
+  document.querySelectorAll('[data-acao="trocar"]').forEach((btn) => {
+    btn.addEventListener('click', () => { if (outro()) dash.setParams({bairro: outro(), comparar: bairro()}); });
+  });
   dash.onData(() => {
     document.querySelectorAll('[data-wait]').forEach((el) => {
       if (dash.data(el.dataset.wait).status !== 'loading') el.classList.remove('dash-skeleton');
@@ -370,7 +401,9 @@
     // A ficha some sem bairro escolhido; quem está escondido não é redesenhado.
     const tem = !!bairro();
     document.querySelectorAll('[data-ficha]').forEach((sec) => { sec.hidden = !tem; });
-    document.querySelectorAll('[data-acao="copiar"]').forEach((btn) => { btn.hidden = !tem; });
+    document.querySelectorAll('[data-acao="copiar"], [data-so-ficha]').forEach((e) => { e.hidden = !tem; });
+    document.querySelectorAll('[data-acao="trocar"]').forEach((btn) => { btn.hidden = !outro(); });
+    document.querySelectorAll('[data-draw="th-outro"]').forEach((th) => { th.hidden = !outro(); });
     document.querySelectorAll('#sec-mapa').forEach((sec) => { sec.className = 'c156-card ' + (tem ? 'c156-s4' : 'c156-s12'); });
   });
 })();

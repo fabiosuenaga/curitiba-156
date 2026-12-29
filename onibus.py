@@ -14,6 +14,14 @@
 # minutos antes e TARDE minutos depois. Vale para partidas programadas a partir de INICIO horas:
 # as da madrugada aparecem na tabela com horário que pode ser do dia seguinte.
 #
+# Pontos vizinhos: o GPS não separa plataformas do mesmo terminal. Pontos da mesma linha a até JUNTA
+# metros um do outro viram um lugar só: as partidas programadas neles são casadas juntas com as
+# passagens observadas ali. Entre lugares mais afastados que isso, mas ainda próximos (estação-tubo
+# nos dois sentidos), cada registro de GPS só conta como presença no mais próximo. Sem as duas regras,
+# a mesma passagem era contada em mais de um ponto.
+#
+# Linhas da categoria "serviço aos operadores" (circuitos internos, sem passageiro) ficam fora da conta.
+#
 # Partidas sem veículo na tabela ficam fora da conta: são viagens de operadores cujos ônibus não
 # estão no registro de GPS (linhas metropolitanas, quase todas), e contavam como "sem registro".
 #
@@ -27,12 +35,14 @@
 # Pontos fora de Curitiba contam na rede, mas não em bairro nem regional.
 #
 # Histórico: onibus_semanas.json guarda um resumo por semana (segunda a sexta) da rede, de cada
-# regional, bairro e linha. As semanas dos dias processados são refeitas; as que já estavam no
-# arquivo e não entram nesta rodada ficam como estão. É o único arquivo que não é apagado a cada rodada.
+# regional e bairro; onibus_semanas_linhas.json, o de cada linha. As semanas dos dias processados
+# são refeitas; as que já estavam nos arquivos e não entram nesta rodada ficam como estão. São os
+# únicos arquivos que não são apagados a cada rodada.
 import collections, datetime, json, lzma, math, os, sys
 from comum import bairros_dos_pontos
 
 RAIO = 100          # metros do ponto para contar que o ônibus está nele
+JUNTA = 60          # metros entre pontos da mesma linha para eles contarem como um lugar só
 AFASTA = 150        # metros do ponto a partir dos quais o ônibus saiu dele
 VISTA = 250         # metros do ponto até onde os registros são guardados, para ver o afastamento
 PAUSA = 300         # segundos sem registro por perto que encerram uma passagem
@@ -44,6 +54,8 @@ CEDO, TARDE = 10, 30  # janela de casamento, em minutos
 INICIO = 5          # primeira hora do dia considerada
 ADIANTADO, ATRASADO = -1, 5   # no horário: de 1 min antes a 5 min depois
 MIN_LINHA_AREA = 20  # partidas programadas para uma linha aparecer em um bairro ou regional
+FORA_DE_SERVICO = {'Serviço aos operadores'}   # categorias que não levam passageiro
+POUCO_POR_DIA = 50   # partidas programadas por dia abaixo das quais o bairro é marcado como amostra pequena
 MIN_SEMANA = 50      # partidas programadas na semana para uma linha ou área entrar no histórico
 
 BRUTA, SAIDA, DIAS = sys.argv[1], sys.argv[2], sys.argv[3:]
@@ -75,6 +87,9 @@ def processa(dia):
     for t in json.load(abre(dia, 'tabelaVeiculo')):
         if int(t['HORARIO'][:2]) < INICIO:
             continue
+        if categoria(t['COD_LINHA']) in FORA_DE_SERVICO:
+            de_servico[t['COD_LINHA']] += 1
+            continue
         if not t['VEICULO'].strip():
             sem_veiculo[t['COD_LINHA']] += 1
             incompletos.add((t['COD_LINHA'], t['COD_PONTO']))
@@ -82,14 +97,31 @@ def processa(dia):
             programadas[(t['COD_LINHA'], t['COD_PONTO'])].append(segundos(t['HORARIO']))
         else:
             sem_ponto += 1
-    alvo = collections.defaultdict(list)                 # linha -> [(ponto, lat, lon)]
+    kx = 111320 * math.cos(math.radians(-25.43))
+    ky = 110540
+    # Lugares: pontos da mesma linha a até JUNTA metros um do outro, juntos sob o menor código.
+    por_linha_pontos = collections.defaultdict(list)
     for (linha, ponto) in programadas:
-        alvo[linha].append((ponto,) + pontos[ponto])
+        por_linha_pontos[linha].append(ponto)
+    lugar = {}                                           # (linha, ponto) -> ponto que representa o lugar
+    alvo = collections.defaultdict(list)                 # linha -> [(lugar, [(lat, lon), ...])]
+    for linha, ps in por_linha_pontos.items():
+        grupos = []
+        for p in sorted(ps):
+            perto_de = [g for g in grupos if any(math.hypot((pontos[p][1] - pontos[q][1]) * kx, (pontos[p][0] - pontos[q][0]) * ky) <= JUNTA for q in g)]
+            novo = [p] + [q for g in perto_de for q in g]
+            grupos = [g for g in grupos if g not in perto_de] + [novo]
+        for g in grupos:
+            for p in g:
+                lugar[(linha, p)] = min(g)
+            alvo[linha].append((min(g), [pontos[p] for p in g]))
+    agrupadas = collections.defaultdict(list)            # (linha, lugar) -> [(segundos, ponto)]
+    for (linha, ponto), horarios in programadas.items():
+        agrupadas[(linha, lugar[(linha, ponto)])] += [(h, ponto) for h in horarios]
+    incompletos = {(linha, lugar[(linha, ponto)]) for linha, ponto in incompletos if (linha, ponto) in lugar}
 
     # Registros de GPS perto de cada ponto, por (linha, ponto, veículo)
     perto = collections.defaultdict(list)
-    kx = 111320 * math.cos(math.radians(-25.43))
-    ky = 110540
     prefixo = dia.strftime('%d/%m/%Y')
     n = 0
     with abre(dia + datetime.timedelta(days=1), 'veiculos') as f:
@@ -102,12 +134,17 @@ def processa(dia):
                 continue
             n += 1
             lat, lon = num(g['LAT']), num(g['LON'])
-            for ponto, plat, plon in alvo[linha]:
-                dx, dy = (lon - plon) * kx, (lat - plat) * ky
-                d2 = dx * dx + dy * dy
+            vistos = []
+            for ponto, membros in alvo[linha]:
+                d2 = min(((lon - plon) * kx) ** 2 + ((lat - plat) * ky) ** 2 for plat, plon in membros)
                 if d2 <= VISTA * VISTA:
-                    hh, mm, ss = g['DTHR'][11:19].split(':')
-                    perto[(linha, ponto, g['VEIC'])].append((int(hh) * 3600 + int(mm) * 60 + int(ss), d2))
+                    vistos.append((d2, ponto))
+            if vistos:
+                hh, mm, ss = g['DTHR'][11:19].split(':')
+                t = int(hh) * 3600 + int(mm) * 60 + int(ss)
+                mais_perto = min(vistos)[1]
+                for d2, ponto in vistos:      # todos veem o registro, mas só o lugar mais próximo conta presença
+                    perto[(linha, ponto, g['VEIC'])].append((t, d2, ponto == mais_perto))
 
     # Partidas observadas: último registro dentro do raio em cada passagem. A passagem acaba
     # quando o ônibus se afasta mais de AFASTA metros ou fica PAUSA segundos sem registro por perto.
@@ -115,12 +152,12 @@ def processa(dia):
     for (linha, ponto, veic), registros in perto.items():
         registros.sort()
         saida = anterior = None
-        for t, d2 in registros:
+        for t, d2, aqui in registros:
             longe = d2 > AFASTA * AFASTA
             if saida is not None and (longe or t - anterior > PAUSA):
                 observadas[(linha, ponto)].append(saida)
                 saida = None
-            if d2 <= RAIO * RAIO:
+            if d2 <= RAIO * RAIO and aqui:
                 saida = t
             if not longe:
                 anterior = t
@@ -128,14 +165,16 @@ def processa(dia):
             observadas[(linha, ponto)].append(saida)
 
     partidas = []
-    for chave, prog in programadas.items():
-        prog.sort()
+    for chave, com_ponto in agrupadas.items():
+        com_ponto.sort()
+        prog = [h for h, _ in com_ponto]
         obs = sorted(observadas.get(chave, []))
-        if chave not in incompletos:
+        # Intervalo só onde o lugar é um ponto só: juntar sentidos ou variantes embaralha o intervalo prometido.
+        if chave not in incompletos and len({p for _, p in com_ponto}) == 1:
             mede_intervalos(chave[0], prog, obs)
         pares = casa(prog, obs)
-        for t, o in zip(prog, pares):
-            partidas.append((chave[0], t // 3600, None if o is None else (o - t) / 60, chave[1]))
+        for (t, ponto), o in zip(com_ponto, pares):
+            partidas.append((chave[0], t // 3600, None if o is None else (o - t) / 60, ponto))
     print(dia, 'registros de GPS usados:', n, '| partidas programadas:', len(partidas),
           '| sem coordenada do ponto:', sem_ponto, file=sys.stderr)
     return partidas
@@ -231,6 +270,8 @@ def grava(nome, linhas, meta):
 
 dias = [datetime.date.fromisoformat(d) for d in DIAS]
 cadastro = {l['COD']: l for l in json.load(abre(dias[-1], 'linhas'))}
+categoria = lambda cod: (cadastro.get(cod, {}).get('CATEGORIA_SERVICO') or 'Sem categoria').capitalize()
+de_servico = collections.Counter()                       # linha -> partidas de linhas que não levam passageiro
 coordenadas = {}                                         # ponto -> (lat, lon), de todos os dias
 sem_veiculo = collections.Counter()                      # linha -> partidas da tabela sem veículo
 contaminados = collections.Counter()                     # linha -> partidas frequentes em ponto que não serve para intervalo
@@ -251,16 +292,16 @@ def areas(ponto):
     b = bairro_do_ponto.get(ponto)
     return [b, regional_de[b]] if b else []
 
-categoria = lambda cod: (cadastro.get(cod, {}).get('CATEGORIA_SERVICO') or 'Sem categoria').capitalize()
 meta = [
     {'label': 'Dias', 'value': ', '.join(d.strftime('%d/%m/%Y') for d in dias)},
     {'label': 'Origem', 'value': 'URBS, tabela de horários e registro de GPS dos ônibus (espelho C3SL/UFPR)'},
     {'label': 'Método', 'value': f'Partida observada: último registro de GPS a até {RAIO} m do ponto, antes de o ônibus se afastar mais de {AFASTA} m. '
+                                 f'Pontos da mesma linha a até {JUNTA} m contam como um lugar só; entre lugares vizinhos, vale o mais próximo. '
                                  f'Casada uma a uma com a programada, entre {CEDO} min antes e {TARDE} min depois. '
                                  f'Partidas programadas a partir das {INICIO}h. '
                                  f'No horário: de {-ADIANTADO} min antes a {ATRASADO} min depois.'},
     {'label': 'Fora da conta', 'value': f'{sum(sem_veiculo.values())} partidas sem veículo na tabela, de operadores cujos ônibus '
-                                        'não estão no registro de GPS.'},
+                                        f'não estão no registro de GPS, e {sum(de_servico.values())} de linhas de serviço aos operadores, sem passageiro.'},
     {'label': 'Script', 'value': 'onibus.py'},
 ]
 
@@ -333,7 +374,8 @@ linhas_area = [dict(area=a, linha=cod, nome=cadastro.get(cod, {}).get('NOME', co
 linhas_area.sort(key=lambda r: (r['area'], -r['programadas']))
 n_linhas = collections.Counter(a for a, _ in por_area_linha)
 lista_areas = [dict(area=a, tipo='regional' if a in regionais else 'bairro', regional=a if a in regionais else regional_de[a],
-                    pontos=len(pontos_area[a]), linhas=n_linhas[a], **resume(v)) for a, v in por_area.items()]
+                    pontos=len(pontos_area[a]), linhas=n_linhas[a],
+                    amostra_pequena=len(pontos_area[a]) == 1 or len(v) < POUCO_POR_DIA * len(dias), **resume(v)) for a, v in por_area.items()]
 lista_areas.sort(key=lambda r: (r['tipo'] != 'regional', r['area']))
 meta_area = meta + [{'label': 'Bairro e regional', 'value': 'Do ponto de onde a partida sai, pela divisa de bairros do IPPUC. '
                      f'Partidas de pontos fora de Curitiba ({fora} de {len(tudo)}) não entram.'}]
@@ -362,14 +404,15 @@ for (s, escopo, tipo), v in por_semana.items():
     if len(v) >= MIN_SEMANA or tipo == 'rede':
         r = resume(v)
         semanas.append(dict(semana=s, escopo=escopo, tipo=tipo, dias=len(dias_semana[s]), **{c: r[c] for c in campos}))
-try:
-    antigas = json.load(open(os.path.join(SAIDA, 'onibus_semanas.json'), encoding='utf-8'))['rows']
-except (OSError, ValueError):
-    antigas = []
-semanas += [r for r in antigas if r['semana'] not in dias_semana]
-ordem_tipo = ['rede', 'regional', 'bairro', 'linha']
-semanas.sort(key=lambda r: (r['semana'], ordem_tipo.index(r['tipo']), r['escopo']))
-grava('onibus_semanas', semanas, [m for m in meta if m['label'] != 'Dias'] + [
-    {'label': 'Semanas', 'value': f"{len({r['semana'] for r in semanas})}, de {semanas[0]['semana']} a {semanas[-1]['semana']} (data da segunda-feira)"},
-    {'label': 'Histórico', 'value': f'Dias úteis de cada semana, sem feriados e dias de tabela reduzida. Linhas, bairros e regionais com pelo menos {MIN_SEMANA} '
-                                    'partidas programadas na semana. Semanas antigas ficam como foram calculadas.'}])
+meta_semanas = [m for m in meta if m['label'] != 'Dias']
+for arquivo, tipos in (('onibus_semanas', ('rede', 'regional', 'bairro')), ('onibus_semanas_linhas', ('linha',))):
+    try:
+        antigas = json.load(open(os.path.join(SAIDA, arquivo + '.json'), encoding='utf-8'))['rows']
+    except (OSError, ValueError):
+        antigas = []
+    rows = [r for r in semanas if r['tipo'] in tipos] + [r for r in antigas if r['semana'] not in dias_semana and r['tipo'] in tipos]
+    rows.sort(key=lambda r: (r['semana'], tipos.index(r['tipo']), r['escopo']))
+    grava(arquivo, rows, meta_semanas + [
+        {'label': 'Semanas', 'value': f"{len({r['semana'] for r in rows})}, de {rows[0]['semana']} a {rows[-1]['semana']} (data da segunda-feira)"},
+        {'label': 'Histórico', 'value': f'Dias úteis de cada semana, sem feriados e dias de tabela reduzida. Linhas, bairros e regionais com pelo menos {MIN_SEMANA} '
+                                        'partidas programadas na semana. Semanas antigas ficam como foram calculadas.'}])

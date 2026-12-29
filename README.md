@@ -22,7 +22,7 @@ Usa só dados públicos. Não há endereços nem dados pessoais nos arquivos des
 | População por bairro | IBGE, Censo 2022, agregados por bairro (básico) | `dados/ibge_censo2022_bairros_basico_BR.csv` |
 | Divisa de bairros | IPPUC, geodownloads (SIRGAS 2000 / UTM 22S) | `dados/ippuc/` |
 
-Os dados são refeitos toda segunda-feira por `atualiza.py`, rodado pelo GitHub Actions (`.github/workflows/atualizar.yml`). A data do arquivo em uso aparece no alto de cada página.
+Os dados são refeitos toda segunda-feira por `atualiza.py`, rodado pelo GitHub Actions (`.github/workflows/atualizar.yml`). Se a rotina falhar, ela abre uma issue no repositório (ou comenta na que já estiver aberta) com o link da execução, e o site segue com os dados anteriores. A data do arquivo em uso aparece no alto de cada página.
 
 ## Atualização automática
 
@@ -71,7 +71,7 @@ python3 onibus_insights.py dados           # pontos de atenção, depois dos doi
 
 O método e os limites estão no alto de `onibus.py` e nas notas da página. Partidas que aparecem na tabela sem veículo (operadores fora do registro de GPS, quase sempre em linhas metropolitanas) ficam fora da conta. O recorte por bairro e regional usa o bairro onde fica o ponto de partida (divisa do IPPUC em `dados/ippuc`) e precisa de `dados/mapa.json`, gerado antes por `mapa.py`; ele fala dos pontos com horário na tabela, quase sempre terminais e pontos finais, não de todos os ônibus que passam pelo bairro. Em resumo: cada partida programada é procurada no GPS dos ônibus da mesma linha, a até 100 metros do ponto, e conta como "no horário" se saiu de 1 minuto antes a 5 minutos depois.
 
-O histórico fica em `dados/onibus_semanas.json`: um resumo por semana da rede, de cada regional, bairro e linha. A cada rodada, `onibus.py` refaz as semanas dos dias processados e mantém as mais antigas como estavam; por isso esse arquivo não pode ser apagado. As primeiras semanas (de outubro de 2026 em diante) foram preenchidas à mão, rodando `onibus.py` para os dias úteis de cada uma.
+O histórico fica em `dados/onibus_semanas.json` (um resumo por semana da rede, de cada regional e bairro) e em `dados/onibus_semanas_linhas.json` (de cada linha, baixado pela página só quando uma linha é escolhida). A cada rodada, `onibus.py` refaz as semanas dos dias processados e mantém as mais antigas como estavam; por isso esses dois arquivos não podem ser apagados. As primeiras semanas (de outubro de 2026 em diante) foram preenchidas à mão, rodando `onibus.py` para os dias úteis de cada uma.
 
 `onibus_156.py` cruza as reclamações de ônibus da Central 156 (atraso, adianto, ônibus que não parou e pedidos de mais viagens) com a pontualidade medida, por bairro e regional, em `onibus_reclamacoes.json`. A base 156 não traz a linha, então o cruzamento para no bairro; as reclamações são do ano inteiro e a pontualidade, das últimas quatro semanas. Os limites de cada leitura ("pouco pontual e reclama", "pouco pontual e quase não reclama") estão no alto do script.
 
@@ -90,7 +90,7 @@ python3 acesso.py dados PASTA/AAAA_MM_DD_pontosLinha.json.xz   # o arquivo de po
 
 ## Página Meu bairro
 
-`painel/bairro.html` junta, para um bairro, os números dos três painéis (156, ônibus e acesso), sempre ao lado do número da cidade, com link próprio para compartilhar (`bairro.html#bairro=Portão`). Não tem script de dados: lê os mesmos arquivos de `dados/`.
+`painel/bairro.html` junta, para um bairro, os números dos três painéis (156, ônibus e acesso), sempre ao lado do número da cidade, com link próprio para compartilhar (`bairro.html#bairro=Portão`). Dá para pôr um segundo bairro ao lado (`bairro.html#bairro=Portão&comparar=Batel`). Não tem script de dados: lê os mesmos arquivos de `dados/`.
 
 ## Estrutura
 
@@ -126,6 +126,10 @@ Rode o `monta_site.py` de novo sempre que mudar `painel/index.html` ou os arquiv
 Os filtros ficam no endereço (`156.html#regional=Regional Matriz&bairro=Centro&periodo=M03`), então dá para compartilhar o link de uma regional, de um bairro ou de um período. As pastas `site/dados/` e `site/index.html` são geradas e ficam fora do git: o workflow do GitHub Pages roda o `monta_site.py` a cada push.
 
 `painel/index.html` é a fonte da página. `site/dash.js` entrega os dados a ela, `site/base.css` define cores e tipos (tema claro por padrão, com botão para o escuro), `site/lib/inter-latin-wght-normal.woff2` é a fonte Inter (licença OFL), `site/logo.svg` e `site/favicon.svg` são o logo (desenho próprio, um punho erguido com a frase "Poder para o povo"), e `site/lib/d3.min.js` é a biblioteca d3 7.9.0 (licença ISC).
+
+## Licença
+
+O código está sob a licença MIT (arquivo `LICENSE`). Os dados em `dados/` vêm de bases públicas da Prefeitura de Curitiba, da URBS, do IPPUC e do IBGE e seguem os termos de cada fonte.
 
 ## Como ler os números
 

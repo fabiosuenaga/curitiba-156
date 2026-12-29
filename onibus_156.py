@@ -3,8 +3,9 @@
 #   BASE: "AAAA-MM-DD_156_-_Base_de_Dados.csv" do portal de dados abertos.
 # Gera onibus_reclamacoes.json, uma linha para a rede, cada regional e cada bairro:
 #   area, tipo, regional, moradores, horario (atraso + adianto), atraso, adianto, parada, oferta,
-#   horario_por_10_mil, programadas, pct_no_horario, pct_atrasadas, quadro e, só na rede, correlacao_bairros.
-import collections as C, json, os, sys
+#   horario_por_10_mil, programadas, pct_no_horario, pct_atrasadas, amostra_pequena, quadro e, só na rede, correlacao_bairros.
+# E onibus_reclamacoes_semanas.json: registros de horário por semana (segunda a domingo) na rede, em cada regional e bairro.
+import collections as C, datetime, json, os, sys
 from comum import *
 
 ENTRADA, SAIDA = sys.argv[1], sys.argv[2]
@@ -28,12 +29,17 @@ def le(nome):
 
 
 conta = C.defaultdict(C.Counter)
+por_semana = C.Counter()                 # (segunda-feira, local) -> registros de atraso ou adianto
 for d in ler_pedidos(ENTRADA):
     tema = TEMAS.get(d['Subdivisao'].strip())
-    if not tema or d['Orgao'].strip() != ORGAO or d['Tipo'].strip() in FORA or not data(d['DataCriacao']):
+    dia = data(d['DataCriacao'])
+    if not tema or d['Orgao'].strip() != ORGAO or d['Tipo'].strip() in FORA or not dia:
         continue
+    segunda = dia - datetime.timedelta(days=dia.weekday())
     for k in locais(d):
         conta[k][tema] += 1
+        if tema in ('atraso', 'adianto'):
+            por_semana[(segunda, k)] += 1
 
 areas = le('onibus_areas')
 medido = {r['area']: r for r in areas['rows']}
@@ -89,6 +95,7 @@ for k in [CIDADE] + REGIONAIS + bairros:
                  'programadas': m['programadas'] if m else None,
                  'pct_no_horario': m['pct_no_horario'] if m else None,
                  'pct_atrasadas': m['pct_atrasadas'] if m else None,
+                 'amostra_pequena': bool(m.get('amostra_pequena')) if m else False,
                  'quadro': '' if k == CIDADE else quadro(k, m),
                  'correlacao_bairros': rho if k == CIDADE else None,
                  'bairros_comparados': len(comparaveis) if k == CIDADE else None})
@@ -107,5 +114,14 @@ meta = [{'label': 'Entrada', 'value': os.path.basename(ENTRADA)},
         {'label': 'Script', 'value': 'onibus_156.py'}]
 with open(os.path.join(SAIDA, 'onibus_reclamacoes.json'), 'w', encoding='utf-8') as f:
     json.dump({'rows': rows, 'meta': meta}, f, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
+# Semanas inteiras dentro da base: a que começa antes de 1º de janeiro e a que ainda não acabou ficam de fora.
+um = datetime.timedelta(days=1)
+segundas = sorted({s for s, _ in por_semana if s.year == REF.year and s + 6 * um <= REF})
+semanais = [{'semana': s.isoformat(), 'area': REDE if k == CIDADE else k, 'horario': por_semana.get((s, k), 0)}
+            for s in segundas for k in [CIDADE] + REGIONAIS + bairros]
+with open(os.path.join(SAIDA, 'onibus_reclamacoes_semanas.json'), 'w', encoding='utf-8') as f:
+    json.dump({'rows': semanais, 'meta': [m for m in meta if m['label'] in ('Entrada', 'Origem', 'O que conta', 'Script')]
+               + [{'label': 'Semanas', 'value': f'{len(segundas)} semanas inteiras, de segunda a domingo, só registros de atraso e de adianto.'}]},
+              f, ensure_ascii=False, allow_nan=False, separators=(',', ':'))
 print('reclamações de horário:', rows[0]['horario'], '| por 10 mil:', taxa_cidade, '| bairros comparados:', len(comparaveis),
       '| correlação:', rho, '| quadros:', dict(C.Counter(r['quadro'] for r in rows if r['quadro'])))

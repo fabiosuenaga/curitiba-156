@@ -10,6 +10,7 @@ on:
 permissions:
   contents: write
   actions: write
+  issues: write
 
 concurrency:
   group: atualizar
@@ -38,3 +39,18 @@ jobs:
           git push
           # Um push feito pela própria rotina não dispara a publicação; por isso o pedido explícito.
           gh workflow run pages.yml --ref main
+      - name: Avisar se algo falhou
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EXECUCAO: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          # Uma issue aberta por vez: se já existe, só ganha um comentário novo.
+          TITULO="Atualização automática dos dados falhou"
+          TEXTO="A rotina semanal falhou em $(date -u +%d/%m/%Y). O site segue com os dados anteriores. Registro da execução: $EXECUCAO"
+          ABERTA=$(gh issue list --state open --search "\"$TITULO\" in:title" --json number --jq '.[0].number // empty')
+          if [ -n "$ABERTA" ]; then
+            gh issue comment "$ABERTA" --body "$TEXTO"
+          else
+            gh issue create --title "$TITULO" --body "$TEXTO"
+          fi

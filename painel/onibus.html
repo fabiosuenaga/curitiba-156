@@ -104,6 +104,7 @@
   .bus-dias { max-height: 300px; }
   .bus-156 { position: relative; min-height: 340px; }
   .bus-semanas { position: relative; min-height: 240px; }
+  .bus-pequena { margin-left: 6px; }
   .bus-156 circle { cursor: pointer; }
   .c156-card[hidden], .c156-lede[hidden] { display: none; }
   tr[data-key].bus-clicavel { cursor: pointer; }
@@ -191,8 +192,8 @@
 
     <section class="c156-card c156-s12" id="sec-semanas" data-embeddable>
       <h2 class="c156-h2">Semana a semana: <span data-draw="nome">—</span></h2>
-      <div class="c156-chart bus-semanas dash-skeleton" data-wait="onibus_semanas" data-draw="g-semanas" data-source="onibus_semanas"></div>
-      <p class="c156-note">Parte das partidas encontradas no GPS que saiu no horário, em cada semana de segunda a sexta. <span data-draw="nota-semanas"></span> Círculo vazado: semana com menos de 4 dias úteis analisados, por feriado ou tabela reduzida. Os outros números da página continuam valendo só para as últimas quatro semanas.</p>
+      <div class="c156-chart bus-semanas dash-skeleton" data-wait="onibus_semanas" data-draw="g-semanas" data-source="onibus_semanas onibus_semanas_linhas onibus_reclamacoes_semanas"></div>
+      <p class="c156-note">Parte das partidas encontradas no GPS que saiu no horário, em cada semana de segunda a sexta. <span data-draw="nota-semanas"></span> Círculo vazado: semana com menos de 4 dias úteis analisados, por feriado ou tabela reduzida. As barras, quando aparecem, contam os registros de ônibus atrasado ou adiantado na Central 156 em cada semana, de segunda a domingo; o 156 não informa a linha. Os outros números da página continuam valendo só para as últimas quatro semanas.</p>
     </section>
 
     <section class="c156-card c156-s5" id="sec-mapa" data-embeddable>
@@ -223,7 +224,7 @@
 
     <section class="c156-card c156-s12" id="sec-bairros" data-embeddable>
       <h2 class="c156-h2">Bairros<span data-draw="titulo-bairros"></span></h2>
-      <p class="c156-note">Só bairros com pelo menos 200 partidas programadas nos dias analisados, do menos pontual para o mais pontual. O bairro é o do ponto, não o do nome do terminal: o Terminal Pinheirinho, por exemplo, fica no Capão Raso, e o Terminal Capão Raso, no Novo Mundo. Poucos pontos e poucas linhas deixam o número de um bairro sensível a uma linha só.</p>
+      <p class="c156-note">Só bairros com pelo menos 200 partidas programadas nos dias analisados, do menos pontual para o mais pontual. O bairro é o do ponto, não o do nome do terminal: o Terminal Pinheirinho, por exemplo, fica no Capão Raso, e o Terminal Capão Raso, no Novo Mundo. “Amostra pequena” marca os bairros com um ponto só ou menos de 50 partidas programadas por dia: neles o número depende de uma linha ou duas.</p>
       <div class="c156-table-wrap bus-rolagem">
         <table class="c156-table" data-source="onibus_areas" data-row-key="area">
           <thead><tr><th data-field="area">Bairro</th><th data-field="regional">Regional</th><th class="c156-num" data-field="pontos">Pontos</th><th class="c156-num" data-field="linhas">Linhas</th><th class="c156-num" data-field="programadas">Partidas</th><th>Como saíram</th><th class="c156-num" data-field="pct_no_horario">No horário</th><th class="c156-num" data-field="pct_atrasadas">Atrasadas</th><th class="c156-num" data-field="pct_adiantadas">Adiantadas</th><th class="c156-num" data-field="pct_observadas">Com registro</th></tr></thead>
@@ -310,7 +311,8 @@
       <li>Fonte: tabela de horários e registro de posição dos ônibus publicados pela URBS, lidos do espelho público do C3SL/UFPR. O registro traz a posição de cada ônibus a cada poucos segundos.</li>
       <li>Partida programada: cada horário da tabela em que um ônibus de uma linha deve sair de um ponto (em geral, um terminal ou ponto final).</li>
       <li>Partida observada: o último registro de GPS de um ônibus da linha a até 100 metros do ponto, antes de ele se afastar mais de 150 metros ou ficar 5 minutos sem registro por perto. O limite de 150 metros evita contar como parado o ônibus que sai, contorna o quarteirão e passa de novo perto do ponto.</li>
-      <li>Fora da conta: partidas que aparecem na tabela sem veículo. São viagens de operadores cujos ônibus não estão no registro de GPS, quase todas em linhas metropolitanas; antes de saírem da conta, apareciam como “sem registro”.</li>
+      <li>Pontos vizinhos: o GPS não separa plataformas do mesmo terminal. Pontos da mesma linha a até 60 metros um do outro contam como um lugar só, e as partidas deles são casadas juntas; entre lugares um pouco mais afastados, como estações-tubo nos dois sentidos, o registro vale para o mais próximo. Antes dessa regra, a mesma passagem podia ser contada em dois pontos.</li>
+      <li>Fora da conta: partidas que aparecem na tabela sem veículo. São viagens de operadores cujos ônibus não estão no registro de GPS, quase todas em linhas metropolitanas; antes de saírem da conta, apareciam como “sem registro”. Também ficam de fora as linhas de serviço aos operadores (os “circuitos”), que não levam passageiro.</li>
       <li>Intervalo nas linhas frequentes: vale para as horas em que a tabela promete pelo menos 6 partidas da linha em um ponto. A espera média é a soma dos intervalos ao quadrado dividida por duas vezes a soma dos intervalos, calculada para a tabela e para o GPS. Ficam de fora os pontos com mais de 1,25 passagem observada por partida programada e os que têm partidas sem veículo.</li>
       <li>As partidas programadas e observadas de cada linha e ponto foram casadas uma a uma, na ordem, do jeito que deixa a soma das diferenças menor. Só casa quem está entre 10 minutos antes e 30 minutos depois do horário. Esse critério favorece a pontualidade: na dúvida, a partida conta como mais perto do horário.</li>
       <li>No horário: de 1 minuto antes a 5 minutos depois. Atrasada: mais de 5 minutos depois. Adiantada: mais de 1 minuto antes.</li>
@@ -319,7 +321,7 @@
       <li>Reclamações no 156: registros da URBS na Central 156, no ano, com as subdivisões “atrasar o horário”, “adiantar o horário”, “não atender sinal de parada”, “melhoria na oferta de veículos/viagens” e “alteração de horário”, sem elogios e sugestões. A leitura de cada bairro compara a pontualidade com a da rede (3 pontos acima ou abaixo) e a taxa de reclamações de horário com a da cidade (uma vez e meia ou mais, ou dois terços ou menos). Reclamar depende também de conhecer o canal e de achar que adianta: pouca reclamação não quer dizer serviço bom.</li>
       <li>Pontos de atenção: gerados por regras fixas, como a pior hora do dia, as linhas em que pelo menos 1 em cada 4 partidas atrasa e as que têm 1 em cada 5 partidas sem registro. Só entram linhas com pelo menos 200 partidas programadas.</li>
       <li>É uma amostra dos dias úteis das últimas quatro semanas completas, não o ano inteiro; o período aparece no alto da página. A cada segunda-feira entra a semana mais recente e sai a mais antiga. Dias de feriado ou de tabela reduzida ficam de fora. Chuva, obras ou um acidente em um desses dias pesam no resultado.</li>
-      <li>Semana a semana: cada semana é calculada uma vez, com o método em uso na época, e guardada; mudanças de método valem para as semanas seguintes. Linhas, bairros e regionais só entram em semanas com pelo menos 50 partidas programadas.</li>
+      <li>Semana a semana: cada semana é calculada uma vez, com o método em uso na época, e guardada; mudanças de método valem para as semanas seguintes. As semanas de outubro a dezembro de 2026 foram todas calculadas com o método atual. Linhas, bairros e regionais só entram em semanas com pelo menos 50 partidas programadas.</li>
       <li>O número mede a saída do ponto, não o tempo de viagem nem a lotação.</li>
     </ul>
   </details>
@@ -578,6 +580,12 @@
     tb.replaceChildren(...rows.map((r) => linhaDeLinha(r, encodeURIComponent(r.area) + ',' + encodeURIComponent(r.linha))));
   });
 
+  // Bairro com um ponto só ou poucas partidas: o número depende de uma linha ou duas.
+  const comSelo = (r) => {
+    const td = cria('td', null, r.area);
+    if (r.amostra_pequena) { const s = cria('span', 'c156-selo bus-pequena', 'amostra pequena'); s.title = 'Um ponto só ou menos de 50 partidas programadas por dia'; td.append(s); }
+    return td;
+  };
   // Reclamações de horário no 156 contra a pontualidade medida, bairro a bairro.
   const queixa = (a) => {
     const d = dash.data('onibus_reclamacoes');
@@ -615,7 +623,7 @@
     tb.replaceChildren(...bairrosCruzados().sort((x, y) => y.horario_por_10_mil - x.horario_por_10_mil).map((r) => {
       const tr = cria('tr', 'bus-clicavel' + (r.area === b ? ' bus-linha-sel' : '')); tr.dataset.key = encodeURIComponent(r.area);
       tr.tabIndex = 0;
-      tr.append(cria('td', null, r.area), cria('td', null, r.regional.replace('Regional ', '')), num(r.pct_no_horario, fPct), num(r.horario, fInt),
+      tr.append(comSelo(r), cria('td', null, r.regional.replace('Regional ', '')), num(r.pct_no_horario, fPct), num(r.horario, fInt),
         num(r.horario_por_10_mil, (v) => nf1.format(v)), num(r.parada, fInt), num(r.oferta, fInt), cria('td', null, r.quadro || '—'));
       tr.addEventListener('click', () => escolheBairro(r));
       tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') escolheBairro(r); });
@@ -706,7 +714,7 @@
     const b = param('bairro');
     tb.replaceChildren(...d.data.filter((r) => r.tipo === 'bairro' && (!reg || r.regional === reg) && (r.programadas >= MIN_PARTIDAS || r.area === b))
       .sort((x, y) => x.pct_no_horario - y.pct_no_horario)
-      .map((r) => linhaDeArea(r, [cria('td', null, r.area), cria('td', null, r.regional.replace('Regional ', '')), num(r.pontos, fInt), num(r.linhas, fInt)])));
+      .map((r) => linhaDeArea(r, [comSelo(r), cria('td', null, r.regional.replace('Regional ', '')), num(r.pontos, fInt), num(r.linhas, fInt)])));
   });
 
   // Mapa: cada bairro pintado pela medida escolhida, em classes de cerca de um quinto dos bairros.
@@ -793,19 +801,25 @@
   dash.draw('nota-semanas', (el) => { el.textContent = escopo().chaveHoras === REDE ? '' : 'A linha tracejada é a rede inteira.'; });
   dash.draw('g-semanas', (el) => {
     const d = dash.data('onibus_semanas');
-    if (d.status === 'error') { el.textContent = 'Não foi possível carregar estes dados.'; return; }
-    if (d.status !== 'ok') { el.replaceChildren(); return; }
+    // O histórico das linhas fica em outro arquivo, baixado só quando uma linha é escolhida.
+    const dl = param('linha') ? dash.data('onibus_semanas_linhas') : {status: 'ok', data: []};
+    if (d.status === 'error' || dl.status === 'error') { el.textContent = 'Não foi possível carregar estes dados.'; return; }
+    if (d.status !== 'ok' || dl.status !== 'ok') { el.replaceChildren(); return; }
     const chave = escopo().chaveHoras;
-    const serie = (k) => d.data.filter((r) => r.escopo === k && r.pct_no_horario != null).sort((a, b) => a.semana.localeCompare(b.semana));
+    const serie = (k) => (k === param('linha') ? dl.data : d.data).filter((r) => r.escopo === k && r.pct_no_horario != null).sort((a, b) => a.semana.localeCompare(b.semana));
     const rows = serie(chave), rede = chave === REDE ? [] : serie(REDE);
+    // Reclamações de horário no 156 nas mesmas semanas; o 156 não informa a linha.
+    const dq = dash.data('onibus_reclamacoes_semanas');
+    const queixas = param('linha') || dq.status !== 'ok' ? [] : dq.data.filter((r) => r.area === chave);
     if (!rows.length) { el.textContent = 'Sem semanas com partidas suficientes para este recorte.'; return; }
     const semanas = [...new Set(d.data.map((r) => r.semana))].sort();
+    const faixa156 = queixas.length ? 86 : 0;
     const w = el.clientWidth || 700, h = 240, m = {top: 18, right: 22, bottom: 28, left: 44};
     const x = d3.scalePoint().domain(semanas).range([m.left, w - m.right]).padding(0.3);
     const todos = [...rows, ...rede].map((r) => r.pct_no_horario);
     const y = d3.scaleLinear().domain([Math.max(0, Math.floor((d3.min(todos) - 3) / 5) * 5), Math.min(100, Math.ceil((d3.max(todos) + 3) / 5) * 5)]).range([h - m.bottom, m.top]);
-    const svg = d3.create('svg').attr('width', w).attr('height', h).attr('role', 'img')
-      .attr('aria-label', 'Parte das partidas no horário em cada semana, em ' + escopo().nome);
+    const svg = d3.create('svg').attr('width', w).attr('height', h + faixa156).attr('role', 'img')
+      .attr('aria-label', 'Parte das partidas no horário em cada semana, em ' + escopo().nome + (faixa156 ? ', e reclamações de horário no 156 nas mesmas semanas' : ''));
     const rotulo = (g) => g.style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)');
     svg.append('g').selectAll('line').data(y.ticks(4)).join('line')
       .attr('x1', m.left).attr('x2', w - m.right).attr('y1', (v) => y(v)).attr('y2', (v) => y(v)).style('stroke', 'var(--cds-chart-grid)');
@@ -832,7 +846,8 @@
         const ref = rede.find((q) => q.semana === r.semana);
         tip.replaceChildren(cria('div', 'c156-tip-t', 'Semana de ' + dm(r.semana) + '/' + r.semana.slice(0, 4)), linhaTip('No horário', fPct(r.pct_no_horario)),
           ...(ref ? [linhaTip('Na rede', fPct(ref.pct_no_horario))] : []), linhaTip('Atrasadas', fPct(r.pct_atrasadas)), linhaTip('Adiantadas', fPct(r.pct_adiantadas)),
-          linhaTip('Partidas programadas', fInt(r.programadas)), linhaTip('Dias analisados', fInt(r.dias)));
+          linhaTip('Partidas programadas', fInt(r.programadas)), linhaTip('Dias analisados', fInt(r.dias)),
+          ...(queixas.find((q) => q.semana === r.semana) ? [linhaTip('Reclamações de horário no 156', fInt(queixas.find((q) => q.semana === r.semana).horario))] : []));
         tip.hidden = false;
         const [px, py] = d3.pointer(event, el);
         tip.style.left = Math.max(0, Math.min(px + 12, el.clientWidth - tip.offsetWidth)) + 'px';
@@ -842,6 +857,18 @@
     const ult = rows[rows.length - 1];
     svg.append('text').attr('x', x(ult.semana)).attr('y', y(ult.pct_no_horario) - 10).attr('text-anchor', 'middle')
       .style('fill', 'var(--color-fg)').style('font-size', 'var(--cds-font-size-caption)').style('font-weight', 600).text(fPct(ult.pct_no_horario));
+    if (faixa156) {
+      const naJanela = queixas.filter((q) => semanas.includes(q.semana));
+      const topo = h + 22, base = h + faixa156 - 4;
+      const yq = d3.scaleLinear().domain([0, d3.max(naJanela, (q) => q.horario) || 1]).range([base, topo]);
+      const larg = Math.max(6, Math.min(34, x.step() * 0.55));
+      rotulo(svg.append('text').attr('x', m.left).attr('y', h + 12).text('Reclamações de horário no 156, por semana'));
+      svg.append('g').selectAll('rect').data(naJanela).join('rect')
+        .attr('x', (q) => x(q.semana) - larg / 2).attr('width', larg).attr('y', (q) => yq(q.horario)).attr('height', (q) => base - yq(q.horario))
+        .attr('rx', 2).style('fill', 'var(--color-warn)');
+      if (x.step() >= 34) rotulo(svg.append('g').selectAll('text').data(naJanela).join('text')
+        .attr('x', (q) => x(q.semana)).attr('y', (q) => yq(q.horario) - 3).attr('text-anchor', 'middle').text((q) => fInt(q.horario)));
+    }
     el.replaceChildren(svg.node(), tip);
   });
 

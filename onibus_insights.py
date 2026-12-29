@@ -42,7 +42,7 @@ rede = next(r for r in resumo if r['escopo'] == REDE)
 # Histórico semanal, de onibus.py: só semanas cheias, da mais antiga para a mais nova.
 try:
     semanas = {}
-    for r in sorted(le('onibus_semanas'), key=lambda r: r['semana']):
+    for r in sorted(le('onibus_semanas') + le('onibus_semanas_linhas'), key=lambda r: r['semana']):
         if r['dias'] >= DIAS_CHEIA and r['pct_no_horario'] is not None:
             semanas.setdefault(r['escopo'], []).append(r)
 except OSError:
@@ -112,7 +112,7 @@ if tendencia(REDE, 3):
 
 if queixas:
     q = queixas[REDE]
-    calados = sorted([r for r in queixas.values() if r['tipo'] == 'bairro' and r['quadro'] == 'Pouco pontual e quase não reclama'],
+    calados = sorted([r for r in queixas.values() if r['tipo'] == 'bairro' and r['quadro'] == 'Pouco pontual e quase não reclama' and not r.get('amostra_pequena')],
                      key=lambda r: r['pct_no_horario'])
     forca = 'fraca' if abs(q['correlacao_bairros']) < 0.3 else 'moderada' if abs(q['correlacao_bairros']) < 0.6 else 'forte'
     sentido = 'onde o ônibus é menos pontual, reclama-se mais' if q['correlacao_bairros'] < 0 else 'a reclamação não acompanha a pontualidade medida'
