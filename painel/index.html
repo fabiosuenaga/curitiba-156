@@ -435,7 +435,7 @@
   dash.draw('t-data', (el) => { el.textContent = anoRef() ? diaRef() + '/' + anoRef() : '—'; });
   figura('atualizado', 'data_referencia', (v) => String(v).split('-').reverse().join('/'), true);
 
-  dash.draw('nome', (el) => { el.textContent = atual(); });
+  dash.draw('nome', (el) => { el.textContent = atual() === CIDADE ? 'toda a cidade' : atual(); });   // no meio da frase, sem maiúscula
   dash.draw('nome-escopo', (el) => { el.textContent = param('regional') || CIDADE; });
   // "Em 2026", "No 1º semestre de 2026", "Em março de 2026".
   dash.draw('rotulo-periodo', (el) => {

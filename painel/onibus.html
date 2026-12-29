@@ -427,7 +427,7 @@
     el.replaceChildren(cria('b', null, 'Medição parcial. '), document.createTextNode(fPct(parteSemVeiculo(r)) + ' das partidas da tabela ' + onde + ' (' + fInt(r.sem_veiculo) + ' de ' + fInt(r.programadas + r.sem_veiculo)
       + ') estavam sem veículo informado e ficaram fora da conta. A pontualidade mostrada vale só para as outras partidas; a do conjunto pode ser diferente.'));
   };
-  dash.draw('aviso-parcial', (el) => { const e = escopo(); avisoParcial(el, e.linha, e.fonte === 'onibus_areas' ? 'em pontos de ' + e.nome : param('linha') ? 'desta linha' : 'da rede'); });
+  dash.draw('aviso-parcial', (el) => { const e = escopo(); avisoParcial(el, e.linha, e.fonte === 'onibus_areas' ? e.frase.charAt(0).toLowerCase() + e.frase.slice(1) : param('linha') ? 'desta linha' : 'da rede'); });
   dash.draw('nota-fora', (el) => {
     const e = escopo();
     const n = e.linha ? e.linha.sem_veiculo : 0;

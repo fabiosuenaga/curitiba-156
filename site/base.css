@@ -84,6 +84,10 @@ body { margin: 0; background-color: var(--color-bg); color: var(--color-fg); fon
 @media (max-width: 520px) { .pagina { padding: 12px 14px 40px; } }
 @media print { #botao-tema { display: none; } }
 
+/* Tabela mais larga que o cartão rola dentro dele, em vez de alargar a página inteira. */
+.pagina .c156-card { min-width: 0; }
+.pagina .c156-table-wrap { overflow-x: auto; max-width: 100%; }
+
 /* Celular: filtros do topo em duas colunas (rótulo e campo) e tabelas mais justas. */
 @media (max-width: 600px) {
   .pagina .c156-filter { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; width: 100%; }
