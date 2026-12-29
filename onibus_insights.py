@@ -11,6 +11,7 @@ MIN_AREA = 200       # partidas programadas para um bairro entrar nas comparaç�
 MIN_HORA_AREA = 50   # partidas observadas para uma hora do bairro ou da regional contar
 MIN_LINHA_AREA = 100 # partidas programadas da linha no bairro ou na regional para ela ser citada
 MAXIMO = 6
+MIN_INTERVALO = 100  # partidas em horas frequentes para a linha entrar nas regras de intervalo
 
 
 def le(nome):
@@ -32,6 +33,7 @@ def lista(nomes):
 
 resumo, linhas, horas, dias = le('onibus_resumo'), le('onibus_linhas'), le('onibus_horas'), le('onibus_dias')
 areas, linhas_area = le('onibus_areas'), le('onibus_linhas_area')
+intervalos = {r['escopo']: r for r in le('onibus_intervalos') if r['hora'] == 'dia'}
 rede = next(r for r in resumo if r['escopo'] == REDE)
 grandes = [l for l in linhas if l['programadas'] >= MIN_LINHA]
 rotulo = lambda l: f"{l['nome']} ({l['linha']})"
@@ -58,6 +60,15 @@ pr, mr = min(regs, key=lambda a: a['pct_no_horario']), max(regs, key=lambda a: a
 itens.append(('Deficiência', f"Regional menos pontual: {pr['area'].replace('Regional ', '')}",
               f"{n(pr['pct_no_horario'])}% das partidas que saem de pontos da regional estão no horário, contra "
               f"{n(mr['pct_no_horario'])}% na {mr['area']}. São {i(pr['programadas'])} partidas programadas em {i(pr['pontos'])} pontos."))
+
+ir = intervalos.get(REDE)
+if ir:
+    piores = sorted([r for e, r in intervalos.items() if e != REDE and r['partidas'] >= MIN_INTERVALO and r['espera_a_mais_min'] >= 1.5],
+                    key=lambda r: -r['espera_a_mais_min'])
+    itens.append(('Deficiência', 'Linhas frequentes: espera maior que a prometida',
+                  f"Onde a tabela promete ônibus a cada 10 minutos ou menos, quem chega ao ponto espera em média {n(ir['espera_observada_min'])} "
+                  f"minutos, contra {n(ir['espera_prometida_min'])} prometidos. {n(ir['pct_buracos'])}% dos intervalos têm o dobro do prometido ou mais"
+                  + (f". As piores: " + '; '.join(f"{r['nome']} ({r['escopo']}): {n(r['espera_a_mais_min'])} min a mais" for r in piores[:3]) if piores else '') + '.'))
 
 cronicas = sorted([l for l in grandes if l['pct_atrasadas'] >= 25], key=lambda l: -l['pct_atrasadas'])
 if cronicas:
@@ -91,7 +102,7 @@ if boas:
                   f"Têm pelo menos 95% das partidas no horário e quase nenhuma sem registro, como "
                   + lista([rotulo(l) for l in sorted(boas, key=lambda l: -l['pct_no_horario'])[:3]])
                   + '. Vale estudar o que elas têm em comum: trajeto, folga na tabela ou operação.'))
-junta(REDE, itens, MAXIMO + 1)
+junta(REDE, itens, MAXIMO + 2)
 
 # ---------- Cada linha ----------
 for l in grandes:
@@ -106,8 +117,23 @@ for l in grandes:
     if l['atraso_p90_min'] >= 10:
         itens.append(('Deficiência', 'Atrasos longos',
                       f"1 em cada 10 partidas sai com {n(l['atraso_p90_min'])} minutos ou mais de atraso; na rede, {n(rede['atraso_p90_min'])}."))
+    il = intervalos.get(l['linha'])
+    if il and il['partidas'] < MIN_INTERVALO:
+        il = None
+    if il and il['espera_a_mais_min'] >= 1.5:
+        itens.append(('Deficiência', 'Espera maior que a prometida',
+                      f"Nas horas com ônibus a cada 10 minutos ou menos, quem chega ao ponto espera em média {n(il['espera_observada_min'])} minutos; "
+                      f"pela tabela seriam {n(il['espera_prometida_min'])}."))
+    if il and il['pct_buracos'] >= 10:
+        itens.append(('Deficiência', 'Buracos entre um ônibus e outro',
+                      f"{n(il['pct_buracos'])}% dos intervalos observados têm o dobro do prometido ou mais. O intervalo médio prometido é de "
+                      f"{n(il['intervalo_prometido_min'])} minutos."))
+    if il and il['pct_comboios'] >= 15:
+        itens.append(('Oportunidade', 'Ônibus andando em comboio',
+                      f"{n(il['pct_comboios'])}% dos intervalos observados são de menos de um quarto do prometido: dois ônibus quase juntos e um buraco "
+                      f"depois. Segurar o ônibus de trás no terminal espalha a frota sem custo."))
     if l['pct_adiantadas'] >= 20:
-        nota = ' Em linha de ônibus a cada poucos minutos, isso pesa menos.' if l['categoria'] in ('Expresso', 'Ligeirão') else ' Quem chega na hora perde o ônibus.'
+        nota = ' Em linha de ônibus a cada poucos minutos, isso pesa menos: veja o intervalo.' if il or l['categoria'] in ('Expresso', 'Ligeirão') else ' Quem chega na hora perde o ônibus.'
         itens.append(('Deficiência', 'Sai adiantada com frequência',
                       f"{n(l['pct_adiantadas'])}% das partidas saem mais de 1 minuto antes do horário; na rede, {n(rede['pct_adiantadas'])}%." + nota))
     if sem(l) >= 15:

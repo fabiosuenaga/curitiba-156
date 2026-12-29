@@ -7,10 +7,20 @@
 #
 # Método: cada linha da tabela é uma partida programada (linha, ponto, horário). Uma partida
 # observada é o último registro de GPS de um ônibus da linha a até RAIO metros do ponto, antes
-# de ele se afastar. Em cada (linha, ponto), programadas e observadas são casadas uma a uma,
+# de ele se afastar mais de AFASTA metros ou ficar PAUSA segundos sem registro por perto. (Sem
+# o limite de AFASTA, um ônibus que sai, contorna o quarteirão e passa de novo perto do ponto
+# contava como parado até a última passagem.) Em cada (linha, ponto), programadas e observadas são casadas uma a uma,
 # sem cruzar a ordem, de modo a minimizar a soma das diferenças; só casa quem está entre CEDO
 # minutos antes e TARDE minutos depois. Vale para partidas programadas a partir de INICIO horas:
 # as da madrugada aparecem na tabela com horário que pode ser do dia seguinte.
+#
+# Partidas sem veículo na tabela ficam fora da conta: são viagens de operadores cujos ônibus não
+# estão no registro de GPS (linhas metropolitanas, quase todas), e contavam como "sem registro".
+#
+# Intervalo: nas horas em que a tabela promete pelo menos FREQUENTE partidas de uma linha em um
+# ponto (um ônibus a cada 10 minutos ou menos), o que pesa é o intervalo entre um ônibus e outro.
+# Ali o script compara os intervalos prometidos com os observados e calcula a espera média de
+# quem chega ao ponto sem olhar a tabela: soma dos intervalos ao quadrado / (2 x soma).
 #
 # Bairro e regional: cada partida fica no bairro onde está o ponto de onde ela sai, pela divisa
 # de bairros do IPPUC (dados/ippuc). A regional de cada bairro vem de SAIDA/mapa.json (mapa.py).
@@ -19,7 +29,13 @@ import collections, datetime, json, lzma, math, os, sys
 from comum import DIVISA, ler_dbf, ler_shp, nome
 
 RAIO = 100          # metros do ponto para contar que o ônibus está nele
-PAUSA = 300         # segundos fora do raio (ou sem sinal) que encerram uma passagem
+AFASTA = 150        # metros do ponto a partir dos quais o ônibus saiu dele
+VISTA = 250         # metros do ponto até onde os registros são guardados, para ver o afastamento
+PAUSA = 300         # segundos sem registro por perto que encerram uma passagem
+FREQUENTE = 6       # partidas programadas por hora, em um ponto, para a hora contar como frequente
+SOBRA = 1.25        # passagens observadas por partida programada acima das quais o ponto não serve
+                    # para medir intervalo (ônibus do sentido contrário ou de volta pelo ponto)
+BURACO, COMBOIO = 2, 0.25   # intervalo observado, em vezes o prometido, que conta como buraco ou comboio
 CEDO, TARDE = 10, 30  # janela de casamento, em minutos
 INICIO = 5          # primeira hora do dia considerada
 ADIANTADO, ATRASADO = -1, 5   # no horário: de 1 min antes a 5 min depois
@@ -50,10 +66,14 @@ def processa(dia):
     coordenadas.update(pontos)
     programadas = collections.defaultdict(list)          # (linha, ponto) -> [segundos]
     sem_ponto = 0
+    incompletos = set()                                  # (linha, ponto) com partida sem veículo
     for t in json.load(abre(dia, 'tabelaVeiculo')):
         if int(t['HORARIO'][:2]) < INICIO:
             continue
-        if t['COD_PONTO'] in pontos:
+        if not t['VEICULO'].strip():
+            sem_veiculo[t['COD_LINHA']] += 1
+            incompletos.add((t['COD_LINHA'], t['COD_PONTO']))
+        elif t['COD_PONTO'] in pontos:
             programadas[(t['COD_LINHA'], t['COD_PONTO'])].append(segundos(t['HORARIO']))
         else:
             sem_ponto += 1
@@ -79,27 +99,64 @@ def processa(dia):
             lat, lon = num(g['LAT']), num(g['LON'])
             for ponto, plat, plon in alvo[linha]:
                 dx, dy = (lon - plon) * kx, (lat - plat) * ky
-                if dx * dx + dy * dy <= RAIO * RAIO:
+                d2 = dx * dx + dy * dy
+                if d2 <= VISTA * VISTA:
                     hh, mm, ss = g['DTHR'][11:19].split(':')
-                    perto[(linha, ponto, g['VEIC'])].append(int(hh) * 3600 + int(mm) * 60 + int(ss))
+                    perto[(linha, ponto, g['VEIC'])].append((int(hh) * 3600 + int(mm) * 60 + int(ss), d2))
 
-    # Partidas observadas: fim de cada passagem
+    # Partidas observadas: último registro dentro do raio em cada passagem. A passagem acaba
+    # quando o ônibus se afasta mais de AFASTA metros ou fica PAUSA segundos sem registro por perto.
     observadas = collections.defaultdict(list)           # (linha, ponto) -> [segundos]
-    for (linha, ponto, veic), ts in perto.items():
-        ts.sort()
-        for i, t in enumerate(ts):
-            if i + 1 == len(ts) or ts[i + 1] - t > PAUSA:
-                observadas[(linha, ponto)].append(t)
+    for (linha, ponto, veic), registros in perto.items():
+        registros.sort()
+        saida = anterior = None
+        for t, d2 in registros:
+            longe = d2 > AFASTA * AFASTA
+            if saida is not None and (longe or t - anterior > PAUSA):
+                observadas[(linha, ponto)].append(saida)
+                saida = None
+            if d2 <= RAIO * RAIO:
+                saida = t
+            if not longe:
+                anterior = t
+        if saida is not None:
+            observadas[(linha, ponto)].append(saida)
 
     partidas = []
     for chave, prog in programadas.items():
         prog.sort()
-        pares = casa(prog, sorted(observadas.get(chave, [])))
+        obs = sorted(observadas.get(chave, []))
+        if chave not in incompletos:
+            mede_intervalos(chave[0], prog, obs)
+        pares = casa(prog, obs)
         for t, o in zip(prog, pares):
             partidas.append((chave[0], t // 3600, None if o is None else (o - t) / 60, chave[1]))
     print(dia, 'registros de GPS usados:', n, '| partidas programadas:', len(partidas),
           '| sem coordenada do ponto:', sem_ponto, file=sys.stderr)
     return partidas
+
+
+def mede_intervalos(linha, prog, obs):
+    """Junta em `intervalos` os intervalos prometidos e observados das horas frequentes de um ponto."""
+    por_hora = collections.Counter(t // 3600 for t in prog)
+    horas = {h for h, n in por_hora.items() if n >= FREQUENTE}
+    if not horas:
+        return
+    if len(obs) > SOBRA * len(prog):
+        contaminados[linha] += sum(por_hora[h] for h in horas)
+        return
+    for h in horas:
+        p = [b - a for a, b in zip(prog, prog[1:]) if b // 3600 == h]
+        o = [b - a for a, b in zip(obs, obs[1:]) if b // 3600 == h and b - a <= 3600]
+        if not p or not o:
+            continue
+        media = sum(p) / len(p)
+        for chave in ((linha, None), (linha, h), (REDE, None), (REDE, h)):
+            v = intervalos[chave]
+            v[0] += len(p); v[1] += sum(p); v[2] += sum(x * x for x in p)
+            v[3] += len(o); v[4] += sum(o); v[5] += sum(x * x for x in o)
+            v[6] += sum(x > BURACO * media for x in o); v[7] += sum(x < COMBOIO * media for x in o)
+            v[8] += por_hora[h]
 
 
 def casa(prog, obs):
@@ -215,12 +272,16 @@ def grava(nome, linhas, meta):
 dias = [datetime.date.fromisoformat(d) for d in DIAS]
 cadastro = {l['COD']: l for l in json.load(abre(dias[-1], 'linhas'))}
 coordenadas = {}                                         # ponto -> (lat, lon), de todos os dias
+sem_veiculo = collections.Counter()                      # linha -> partidas da tabela sem veículo
+contaminados = collections.Counter()                     # linha -> partidas frequentes em ponto que não serve para intervalo
+intervalos = collections.defaultdict(lambda: [0] * 9)    # (escopo, hora ou None) -> somas, ver mede_intervalos
 tudo = []                                                # (dia, linha, hora, atraso, ponto)
 for d in dias:
     tudo += [(d.isoformat(),) + p for p in processa(d)]
 bairro_do_ponto = bairros_dos_pontos({p: coordenadas[p] for p in {t[4] for t in tudo}})
 regional_de = {r['bairro']: r['regional'] for r in json.load(open(os.path.join(SAIDA, 'mapa.json'), encoding='utf-8'))['rows']}
 fora = sum(t[4] not in bairro_do_ponto for t in tudo)
+print('partidas sem veículo na tabela, fora da conta:', sum(sem_veiculo.values()), file=sys.stderr)
 print('pontos de partida:', len({t[4] for t in tudo}), '| em bairros de Curitiba:', len(bairro_do_ponto),
       '| partidas fora de Curitiba:', fora, file=sys.stderr)
 
@@ -234,10 +295,12 @@ categoria = lambda cod: (cadastro.get(cod, {}).get('CATEGORIA_SERVICO') or 'Sem 
 meta = [
     {'label': 'Dias', 'value': ', '.join(d.strftime('%d/%m/%Y') for d in dias)},
     {'label': 'Origem', 'value': 'URBS, tabela de horários e registro de GPS dos ônibus (espelho C3SL/UFPR)'},
-    {'label': 'Método', 'value': f'Partida observada: último registro de GPS a até {RAIO} m do ponto. '
+    {'label': 'Método', 'value': f'Partida observada: último registro de GPS a até {RAIO} m do ponto, antes de o ônibus se afastar mais de {AFASTA} m. '
                                  f'Casada uma a uma com a programada, entre {CEDO} min antes e {TARDE} min depois. '
                                  f'Partidas programadas a partir das {INICIO}h. '
                                  f'No horário: de {-ADIANTADO} min antes a {ATRASADO} min depois.'},
+    {'label': 'Fora da conta', 'value': f'{sum(sem_veiculo.values())} partidas sem veículo na tabela, de operadores cujos ônibus '
+                                        'não estão no registro de GPS.'},
     {'label': 'Script', 'value': 'onibus.py'},
 ]
 
@@ -246,7 +309,10 @@ grupos = collections.defaultdict(list)
 for dia, linha, hora, atraso, ponto in tudo:
     grupos[REDE].append(atraso)
     grupos[categoria(linha)].append(atraso)
-resumo = [dict(escopo=k, tipo='rede' if k == REDE else 'categoria', **resume(v)) for k, v in grupos.items()]
+fora_da_conta = collections.Counter({REDE: sum(sem_veiculo.values())})
+for cod, n in sem_veiculo.items():
+    fora_da_conta[categoria(cod)] += n
+resumo = [dict(escopo=k, tipo='rede' if k == REDE else 'categoria', sem_veiculo=fora_da_conta[k], **resume(v)) for k, v in grupos.items()]
 resumo.sort(key=lambda r: (r['tipo'] != 'rede', -r['programadas']))
 grava('onibus_resumo', resumo, meta)
 
@@ -256,7 +322,7 @@ for dia, linha, hora, atraso, ponto in tudo:
     por_linha[linha].append(atraso)
 linhas = []
 for cod, v in por_linha.items():
-    linhas.append(dict(linha=cod, nome=cadastro.get(cod, {}).get('NOME', cod).title(), categoria=categoria(cod), **resume(v)))
+    linhas.append(dict(linha=cod, nome=cadastro.get(cod, {}).get('NOME', cod).title(), categoria=categoria(cod), sem_veiculo=sem_veiculo[cod], **resume(v)))
 linhas.sort(key=lambda r: -r['programadas'])
 grava('onibus_linhas', linhas, meta)
 
@@ -270,6 +336,29 @@ for dia, linha, hora, atraso, ponto in tudo:
 assert not set(por_linha) & (set(regional_de) | set(regional_de.values())), 'código de linha igual a nome de bairro'
 horas = [dict(escopo=k[0], hora=k[1], **resume(v)) for k, v in sorted(por_hora.items(), key=lambda kv: (kv[0][0] != REDE, kv[0]))]
 grava('onibus_horas', horas, meta)
+
+# Intervalo entre ônibus, nas horas frequentes: rede e cada linha, no dia inteiro e por hora
+def intervalo(escopo, hora, v):
+    minutos = lambda x: round(x / 60, 1)
+    espera_p, espera_o = v[2] / (2 * v[1]), v[5] / (2 * v[4])
+    return dict(escopo=escopo, hora='dia' if hora is None else hora, partidas=v[8],
+                intervalo_prometido_min=minutos(v[1] / v[0]), intervalo_observado_min=minutos(v[4] / v[3]),
+                espera_prometida_min=minutos(espera_p), espera_observada_min=minutos(espera_o),
+                espera_a_mais_min=round(minutos(espera_o) - minutos(espera_p), 1),
+                pct_buracos=pct(v[6], v[3]), pct_comboios=pct(v[7], v[3]))
+
+
+ordem_intervalo = lambda kv: (kv[0][0] != REDE, kv[0][0], kv[0][1] is not None, kv[0][1] or 0)
+lista_intervalos = [intervalo(e, h, v) for (e, h), v in sorted(intervalos.items(), key=ordem_intervalo)]
+for r in lista_intervalos:
+    if r['escopo'] != REDE:
+        r['nome'] = cadastro.get(r['escopo'], {}).get('NOME', r['escopo']).title()
+        r['categoria'] = categoria(r['escopo'])
+grava('onibus_intervalos', lista_intervalos, meta + [{'label': 'Intervalo', 'value':
+      f'Só horas em que a tabela promete pelo menos {FREQUENTE} partidas da linha no ponto. Espera média: soma dos intervalos '
+      f'ao quadrado / (2 x soma). Buraco: intervalo acima de {BURACO} vezes o prometido. Comboio: abaixo de {COMBOIO} do prometido. '
+      f'Ficam de fora pontos com mais de {SOBRA} passagem observada por partida programada '
+      f'({sum(contaminados.values())} partidas) e pontos com partidas sem veículo na tabela.'}])
 
 # Bairros e regionais: pelo ponto de onde a partida sai
 por_area, pontos_area, por_area_linha = collections.defaultdict(list), collections.defaultdict(set), collections.defaultdict(list)

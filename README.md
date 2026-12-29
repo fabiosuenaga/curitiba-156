@@ -46,7 +46,7 @@ Cada arquivo da base traz os pedidos do ano até a data do nome. O ano anterior 
 
 ## Painel dos ônibus (protótipo)
 
-A página `painel/onibus.html` compara a tabela de horários da URBS com o registro de GPS dos ônibus, por linha, por hora do dia, por bairro e por regional. Os dados vêm do espelho público do C3SL/UFPR (`http://dadosabertos.c3sl.ufpr.br/curitibaurbs/`); o serviço oficial da URBS exige chave de acesso.
+A página `painel/onibus.html` compara a tabela de horários da URBS com o registro de GPS dos ônibus, por linha, por hora do dia, por bairro e por regional. Nas linhas com ônibus a cada 10 minutos ou menos, mede também o intervalo entre um ônibus e outro e a espera média no ponto (`onibus_intervalos.json`). Os dados vêm do espelho público do C3SL/UFPR (`http://dadosabertos.c3sl.ufpr.br/curitibaurbs/`); o serviço oficial da URBS exige chave de acesso.
 
 ```sh
 # Para cada dia D: tabelaVeiculo, pontosLinha e linhas de D, e veiculos de D+1
@@ -55,7 +55,7 @@ python3 onibus.py PASTA_COM_OS_ARQUIVOS dados 2026-12-07 2026-12-08 2026-12-09 2
 python3 onibus_insights.py dados           # pontos de atenção, depois do onibus.py
 ```
 
-O método e os limites estão no alto de `onibus.py` e nas notas da página. O recorte por bairro e regional usa o bairro onde fica o ponto de partida (divisa do IPPUC em `dados/ippuc`) e precisa de `dados/mapa.json`, gerado antes por `mapa.py`; ele fala dos pontos com horário na tabela, quase sempre terminais e pontos finais, não de todos os ônibus que passam pelo bairro. Em resumo: cada partida programada é procurada no GPS dos ônibus da mesma linha, a até 100 metros do ponto, e conta como "no horário" se saiu de 1 minuto antes a 5 minutos depois.
+O método e os limites estão no alto de `onibus.py` e nas notas da página. Partidas que aparecem na tabela sem veículo (operadores fora do registro de GPS, quase sempre em linhas metropolitanas) ficam fora da conta. O recorte por bairro e regional usa o bairro onde fica o ponto de partida (divisa do IPPUC em `dados/ippuc`) e precisa de `dados/mapa.json`, gerado antes por `mapa.py`; ele fala dos pontos com horário na tabela, quase sempre terminais e pontos finais, não de todos os ônibus que passam pelo bairro. Em resumo: cada partida programada é procurada no GPS dos ônibus da mesma linha, a até 100 metros do ponto, e conta como "no horário" se saiu de 1 minuto antes a 5 minutos depois.
 
 ## Estrutura
 
