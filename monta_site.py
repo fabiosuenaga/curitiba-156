@@ -3,10 +3,12 @@
 # Gera site/index.html (capa, de painel/capa.html), site/156.html (de painel/index.html), site/onibus.html,
 # site/acesso.html e site/bairro.html e copia todos os JSON de dados/ para site/dados/
 # (as páginas e os dados são gerados e ficam fora do git). Os arquivos site/dash.js, site/base.css,
-# site/logo.svg, site/favicon.svg e site/lib/ são fixos e não são tocados.
+# site/logo.svg, site/favicon.svg, site/og.png (imagem da pré-visualização dos links) e site/lib/ são fixos
+# e não são tocados.
 import glob, os, re, shutil
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
+ENDERECO = 'https://fabiosuenaga.github.io/curitiba-156/'   # endereço público, para a pré-visualização dos links
 DADOS = sorted(glob.glob(os.path.join(AQUI, 'dados', '*.json')))
 # (fonte em painel/, arquivo em site/, endereço no menu, rótulo no menu, título, descrição)
 PAGINAS = [
@@ -33,6 +35,18 @@ MOLDE = '''<!doctype html>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>@TITULO@</title>
 <meta name="description" content="@DESCRICAO@">
+<link rel="canonical" href="@URL@">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="De Olho no 156">
+<meta property="og:locale" content="pt_BR">
+<meta property="og:title" content="@TITULO@">
+<meta property="og:description" content="@RESUMO@">
+<meta property="og:url" content="@URL@">
+<meta property="og:image" content="@IMAGEM@">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="De Olho no 156: como a cidade funciona no seu bairro? Mapa dos bairros de Curitiba.">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="preload" href="lib/inter-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="base.css">
@@ -55,7 +69,7 @@ MOLDE = '''<!doctype html>
 '''
 
 logo = open(os.path.join(AQUI, 'site', 'logo.svg'), encoding='utf-8').read().strip()
-for fonte, arquivo, _, _, titulo, descricao in PAGINAS:
+for fonte, arquivo, href, _, titulo, descricao in PAGINAS:
     pagina = open(os.path.join(AQUI, 'painel', fonte), encoding='utf-8').read()
     pagina = re.sub(r'<meta name="dash-[^>]*>\n', '', pagina)             # marcas só do artefato
     pagina = pagina.replace('--font-anthropic-sans', '--fonte-sans').replace('--font-anthropic-serif', '--fonte-serif')
@@ -66,7 +80,8 @@ for fonte, arquivo, _, _, titulo, descricao in PAGINAS:
     pagina = pagina.replace('<!--site:nav-->', nav)
     pagina = pagina.replace('<!--site:tema-->', '<button type="button" class="c156-btn" id="botao-tema" aria-pressed="false">Modo escuro</button>')
     corpo, script = re.match(r'(.*)<script>(.*)</script>\s*$', pagina, re.S).groups()
-    html = (MOLDE.replace('@TITULO@', titulo).replace('@DESCRICAO@', descricao)
+    html = (MOLDE.replace('@TITULO@', titulo).replace('@DESCRICAO@', descricao).replace('@RESUMO@', descricao)
+            .replace('@URL@', ENDERECO + ('' if href == './' else href)).replace('@IMAGEM@', ENDERECO + 'og.png')
             .replace('@CORPO@', corpo.strip()).replace('@SCRIPT@', script.strip()))
     open(os.path.join(AQUI, 'site', arquivo), 'w', encoding='utf-8').write(html)
 
