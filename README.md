@@ -71,6 +71,8 @@ python3 onibus_insights.py dados           # pontos de atenção, depois dos doi
 
 O método e os limites estão no alto de `onibus.py` e nas notas da página. Partidas que aparecem na tabela sem veículo (operadores fora do registro de GPS, quase sempre em linhas metropolitanas) ficam fora da conta. O recorte por bairro e regional usa o bairro onde fica o ponto de partida (divisa do IPPUC em `dados/ippuc`) e precisa de `dados/mapa.json`, gerado antes por `mapa.py`; ele fala dos pontos com horário na tabela, quase sempre terminais e pontos finais, não de todos os ônibus que passam pelo bairro. Em resumo: cada partida programada é procurada no GPS dos ônibus da mesma linha, a até 100 metros do ponto, e conta como "no horário" se saiu de 1 minuto antes a 5 minutos depois.
 
+O histórico fica em `dados/onibus_semanas.json`: um resumo por semana da rede, de cada regional, bairro e linha. A cada rodada, `onibus.py` refaz as semanas dos dias processados e mantém as mais antigas como estavam; por isso esse arquivo não pode ser apagado. As primeiras semanas (de outubro de 2026 em diante) foram preenchidas à mão, rodando `onibus.py` para os dias úteis de cada uma.
+
 `onibus_156.py` cruza as reclamações de ônibus da Central 156 (atraso, adianto, ônibus que não parou e pedidos de mais viagens) com a pontualidade medida, por bairro e regional, em `onibus_reclamacoes.json`. A base 156 não traz a linha, então o cruzamento para no bairro; as reclamações são do ano inteiro e a pontualidade, das últimas quatro semanas. Os limites de cada leitura ("pouco pontual e reclama", "pouco pontual e quase não reclama") estão no alto do script.
 
 ## Painel de acesso a serviços
@@ -105,7 +107,8 @@ python3 acesso.py dados PASTA/AAAA_MM_DD_pontosLinha.json.xz   # o arquivo de po
 | `atualiza.py` | Baixa os arquivos mais recentes e roda todos os scripts acima, com conferência no fim |
 | `mapa.py` | Contornos simplificados dos bairros, prontos para desenho (`mapa.json`) |
 | `dados/` | Arquivos gerados e as fontes do IBGE e do IPPUC |
-| `painel/index.html` | Página do painel |
+| `painel/index.html` | Página do painel do 156 (vira `site/156.html`) |
+| `painel/capa.html` | Capa do site, com busca de bairro (vira `site/index.html`) |
 | `monta_site.py` | Monta o site estático em `site/` |
 | `site/` | Site pronto para hospedar: só arquivos estáticos |
 
@@ -114,13 +117,13 @@ python3 acesso.py dados PASTA/AAAA_MM_DD_pontosLinha.json.xz   # o arquivo de po
 A pasta `site/` roda em qualquer hospedagem de arquivos estáticos (GitHub Pages, Cloudflare Pages, Netlify ou um servidor próprio). Não há servidor de aplicação nem etapa de build além do script abaixo.
 
 ```sh
-python3 monta_site.py                      # gera site/index.html e copia os dados
+python3 monta_site.py                      # gera as páginas de site/ e copia os dados
 python3 -m http.server 8000 -d site        # confira em http://localhost:8000
 ```
 
 Rode o `monta_site.py` de novo sempre que mudar `painel/index.html` ou os arquivos de `dados/`. Abrir `site/index.html` direto do disco não funciona, porque o navegador bloqueia a leitura dos dados; use um servidor local.
 
-Os filtros ficam no endereço (`#regional=Regional Matriz&bairro=Centro&periodo=M03`), então dá para compartilhar o link de uma regional, de um bairro ou de um período. As pastas `site/dados/` e `site/index.html` são geradas e ficam fora do git: o workflow do GitHub Pages roda o `monta_site.py` a cada push.
+Os filtros ficam no endereço (`156.html#regional=Regional Matriz&bairro=Centro&periodo=M03`), então dá para compartilhar o link de uma regional, de um bairro ou de um período. As pastas `site/dados/` e `site/index.html` são geradas e ficam fora do git: o workflow do GitHub Pages roda o `monta_site.py` a cada push.
 
 `painel/index.html` é a fonte da página. `site/dash.js` entrega os dados a ela, `site/base.css` define cores e tipos (tema claro por padrão, com botão para o escuro), `site/lib/inter-latin-wght-normal.woff2` é a fonte Inter (licença OFL), `site/logo.svg` e `site/favicon.svg` são o logo (desenho próprio, um punho erguido com a frase "Poder para o povo"), e `site/lib/d3.min.js` é a biblioteca d3 7.9.0 (licença ISC).
 

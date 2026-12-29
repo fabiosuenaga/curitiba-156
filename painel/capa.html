@@ -1,0 +1,308 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .c156 { display: grid; gap: 20px; color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
+  .c156-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cds-gap-md) 20px; min-height: 64px; padding-bottom: var(--cds-pad-md); border-bottom: 1px solid var(--color-border-line); }
+  .c156-marca { display: flex; align-items: center; gap: var(--cds-gap-md); min-width: 0; }
+  .c156-sub { margin: 2px 0 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .c156-title { margin: 0; font-size: var(--cds-font-size-title); font-weight: 700; line-height: 1.2; color: var(--c156-primaria, var(--color-fg)); }
+  .c156-top-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm) var(--cds-gap-lg); }
+  .c156-updated { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: 500; white-space: nowrap; }
+  .c156-lede { margin: 0; max-width: 78ch; line-height: 1.55; }
+  .c156-lede b { font-weight: 600; }
+  .c156-filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); }
+  .c156-filter-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: 500; }
+  .c156-btn { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .c156-btn:focus-visible, .c156-link:focus-visible, .c156-tab:focus-visible { outline: 2px solid var(--c156-primaria, var(--color-fg)); outline-offset: 2px; }
+
+  .c156-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
+  .c156-s3 { grid-column: span 3; }
+  .c156-s4 { grid-column: span 4; }
+  .c156-s5 { grid-column: span 5; }
+  .c156-s7 { grid-column: span 7; }
+  .c156-s8 { grid-column: span 8; }
+  .c156-s12 { grid-column: span 12; }
+  @media (max-width: 1000px) {
+    .c156-s4, .c156-s5, .c156-s7, .c156-s8 { grid-column: span 12; }
+    .c156-s3 { grid-column: span 6; }
+  }
+  @media (max-width: 520px) {
+    .c156-s3 { grid-column: span 12; }
+  }
+
+  .c156-card { background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 20px; display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
+  .c156-kpi { gap: var(--cds-gap-xs); }
+  .c156-card-label { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: 500; }
+  .c156-card-value { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.2; }
+  .c156-card-unit { font-size: var(--cds-font-size-body); font-weight: 500; color: var(--color-fg-muted); }
+  .c156-card-sub { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: 500; }
+  .c156-note { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 90ch; line-height: 1.5; }
+  .c156-h2 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: 600; line-height: 1.3; }
+  .c156-h3 { margin: var(--cds-gap-md) 0 0; font-size: var(--cds-font-size-body); font-weight: 600; }
+  .c156-sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cds-gap-sm); }
+
+  .c156-selo { font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+  .c156-insights { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--cds-gap-md); min-height: 120px; }
+  .c156-insight { border: 1px solid var(--color-border-line); border-left: 4px solid var(--color-bad); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; }
+  .c156-insight-opo { border-left-color: var(--color-warn); }
+  .c156-insight-classe { font-size: var(--cds-font-size-caption); font-weight: 700; color: var(--color-bad); }
+  .c156-insight-opo .c156-insight-classe { color: var(--color-warn); }
+  .c156-insight-titulo { margin: 0; font-weight: 600; line-height: 1.35; }
+  .c156-insight-texto { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.5; }
+  .c156-mapa path.c156-fora { opacity: 0.25; }
+  .c156-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
+  .c156-tab { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg-muted); background-color: transparent; border: 1px solid var(--color-border-line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .c156-tab[aria-selected="true"] { background-color: var(--c156-primaria, var(--color-fg)); border-color: var(--c156-primaria, var(--color-fg)); color: var(--color-panel); }
+
+  .c156-chart { position: relative; min-height: 230px; }
+  .c156-chart svg { display: block; width: 100%; }
+  .c156-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-weight: 500; font-family: var(--font-anthropic-sans); font-variant-numeric: tabular-nums; }
+  .c156-mapa { max-width: 460px; width: 100%; margin: 0 auto; min-height: 300px; }
+  .c156-mapa svg { height: auto; overflow: visible; }
+  .c156-mapa path { cursor: pointer; stroke: var(--color-panel); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .c156-mapa path.c156-dentro { stroke: var(--color-fg-muted); stroke-width: 1.6; }
+  .c156-mapa path.c156-sel { stroke: var(--color-fg); stroke-width: 3; }
+  .c156-legenda { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); margin-top: var(--cds-gap-md); font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg-muted); }
+  .c156-legenda-cor { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .c156-rosca { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--cds-gap-lg); min-height: 200px; }
+  .c156-rosca svg { width: 180px; flex: none; }
+  .c156-rosca .c156-rosca-total { fill: var(--color-fg); font-size: 22px; font-weight: 700; }
+  .c156-rosca-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--cds-gap-sm); flex: 1 1 150px; font-size: var(--cds-font-size-caption); font-weight: 500; }
+  .c156-rosca-lista li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; }
+  .c156-rosca-pct { font-weight: 700; color: var(--color-fg); }
+  .c156-rosca-n { grid-column: 2 / 4; color: var(--color-fg-muted); margin-top: -4px; }
+  .c156-tip { position: absolute; z-index: 2; pointer-events: none; background-color: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 10px; padding: 8px 10px; font-size: var(--cds-font-size-caption); line-height: 1.5; white-space: nowrap; }
+  .c156-tip-t { font-weight: 700; color: var(--color-fg); }
+  .c156-tip-k { color: var(--cds-text-secondary); }
+
+  .c156-scroll { overflow: auto; min-height: 160px; }
+  .c156-scroll-tall { max-height: 520px; }
+  .c156-table { border-collapse: collapse; width: 100%; }
+  .c156-table th { position: sticky; top: 0; background-color: var(--color-panel); text-align: left; font-weight: 500; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .c156-table td { padding: 7px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: middle; }
+  .c156-table .c156-num { text-align: right; white-space: nowrap; }
+  .c156-barcell { width: 28%; min-width: 60px; }
+  .c156-hbar-alerta { background-color: var(--cds-chart-status-critical); }
+  .c156-hbar { height: 10px; border-radius: 5px; min-width: 2px; }
+  .c156-link { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; text-decoration: underline; text-decoration-color: var(--color-border-line); text-underline-offset: 3px; cursor: pointer; }
+  .c156-row-on td { font-weight: 700; }
+  .c156-details summary { cursor: pointer; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: 500; }
+  .c156-details ul { margin: var(--cds-gap-sm) 0 0; padding-left: 1.2em; display: grid; gap: var(--cds-gap-xs); }
+  @media print { .c156-scroll-tall { max-height: none; } .c156-filter, .c156-tabs { display: none; } }
+
+  .c156-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  .c156-nav a { font-size: var(--cds-font-size-caption); font-weight: 600; text-decoration: none; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 4px 12px; }
+  .c156-nav a[aria-current="page"] { background-color: var(--c156-primaria, var(--color-fg)); border-color: transparent; color: #fff; }
+  .bus-faixa { display: flex; height: 10px; min-width: 90px; border-radius: 5px; overflow: hidden; background-color: var(--color-border-line); }
+  .bus-faixa i { display: block; height: 100%; }
+  .bus-ok { background-color: var(--color-ok); } .bus-atr { background-color: var(--color-bad); } .bus-adi { background-color: var(--color-warn); }
+  .bus-legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 8px 0 0; padding: 0; list-style: none; }
+  .bus-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+  .bus-horas { position: relative; min-height: 280px; }
+  .bus-rolagem { overflow-x: auto; max-height: 560px; overflow-y: auto; }
+  .bus-linha-sel td { font-weight: 700; }
+  .bus-dias { max-height: 300px; }
+  .c156-card[hidden], .c156-lede[hidden] { display: none; }
+  tr[data-key].bus-clicavel { cursor: pointer; }
+  .ac-ponto { fill: var(--color-fg); stroke: var(--color-panel); stroke-width: 1; pointer-events: none; }
+  .ac-barra { display: flex; height: 10px; min-width: 90px; border-radius: 5px; overflow: hidden; background-color: var(--color-border-line); }
+  .ac-barra i { display: block; height: 100%; background-color: var(--color-bad); }
+  .capa-heroi { display: grid; gap: var(--cds-gap-md); max-width: 760px; }
+  .capa-h1 { margin: 0; font-size: clamp(26px, 4vw, 38px); font-weight: 700; line-height: 1.15; color: var(--c156-primaria, var(--color-fg)); }
+  .capa-busca { position: relative; max-width: 520px; }
+  .capa-busca label { display: block; font-weight: 600; margin-bottom: 6px; }
+  .capa-busca input { font: inherit; font-size: 18px; width: 100%; box-sizing: border-box; padding: 12px 16px; color: var(--color-fg); background-color: var(--color-panel); border: 2px solid var(--c156-primaria, var(--color-fg)); border-radius: 12px; }
+  .capa-busca input:focus-visible { outline: 3px solid color-mix(in srgb, var(--c156-primaria, var(--color-fg)) 35%, transparent); outline-offset: 1px; }
+  .capa-lista { list-style: none; margin: 6px 0 0; padding: 4px; position: absolute; z-index: 3; left: 0; right: 0; background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 12px; box-shadow: var(--cds-shadow-popover); max-height: 320px; overflow-y: auto; }
+  .capa-lista[hidden] { display: none; }
+  .capa-lista a { display: flex; justify-content: space-between; gap: 12px; padding: 9px 12px; border-radius: 8px; color: inherit; text-decoration: none; }
+  .capa-lista a span { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  .capa-lista a:hover, .capa-lista a[aria-selected="true"] { background-color: color-mix(in srgb, var(--c156-primaria, var(--color-fg)) 12%, transparent); }
+  .capa-vazio { padding: 9px 12px; color: var(--color-fg-muted); }
+  .capa-painel { text-decoration: none; color: inherit; transition: border-color .15s; }
+  .capa-painel:hover, .capa-painel:focus-visible { border-color: var(--c156-primaria, var(--color-fg)); }
+  .capa-painel .c156-card-value { color: var(--c156-primaria, var(--color-fg)); }
+  .capa-ir { margin: auto 0 0; font-weight: 600; color: var(--c156-primaria, var(--color-fg)); }
+  .capa-texto { margin: 0; line-height: 1.55; max-width: 78ch; }
+  .capa-texto a { color: inherit; }
+</style>
+<div class="c156">
+  <header class="c156-top" id="topo">
+    <div class="c156-marca">
+      <!--site:logo-->
+      <div>
+        <p class="c156-title" id="titulo">De Olho no 156</p>
+        <p class="c156-sub">Dados públicos de Curitiba, bairro por bairro</p>
+      </div>
+    </div>
+    <div class="c156-top-ctl">
+      <!--site:nav-->
+      <!--site:tema-->
+    </div>
+  </header>
+
+  <div class="capa-heroi">
+    <h1 class="capa-h1">Como a cidade funciona no seu bairro?</h1>
+    <p class="c156-lede">O que os moradores pedem à prefeitura, se o ônibus sai no horário e a que distância ficam o posto de saúde, a creche e a escola. Tudo com dados abertos, em uma ficha por bairro.</p>
+    <div class="capa-busca">
+      <label for="busca-bairro">Digite o nome do seu bairro</label>
+      <input id="busca-bairro" type="search" autocomplete="off" spellcheck="false" placeholder="Ex.: Portão, Sítio Cercado, Centro" role="combobox" aria-expanded="false" aria-controls="lista-bairros" aria-autocomplete="list">
+      <ul class="capa-lista" id="lista-bairros" role="listbox" hidden></ul>
+    </div>
+  </div>
+
+  <div class="c156-grid">
+    <section class="c156-card c156-s5" id="sec-mapa" data-embeddable>
+      <h2 class="c156-h2">Ou escolha no mapa</h2>
+      <div class="c156-chart c156-mapa dash-skeleton" data-wait="mapa" data-draw="g-mapa" data-source="mapa"></div>
+      <p class="c156-note">Clique em um bairro para abrir a ficha dele.</p>
+    </section>
+
+    <div class="c156-s7" style="display: grid; gap: 20px; align-content: start;">
+      <a class="c156-card c156-kpi capa-painel" id="card-156" href="156.html" data-embeddable>
+        <p class="c156-card-label">Central 156 · pedidos à prefeitura</p>
+        <p class="c156-card-value dash-skeleton" data-wait="bairros" data-draw="k-156">—</p>
+        <p class="c156-card-sub" data-draw="s-156">Volume, assuntos, tempo de resposta e pedidos parados, por regional e bairro.</p>
+        <p class="capa-ir">Abrir o painel do 156</p>
+      </a>
+      <a class="c156-card c156-kpi capa-painel" id="card-onibus" href="onibus.html" data-embeddable>
+        <p class="c156-card-label">Ônibus · a tabela de horários e o GPS</p>
+        <p class="c156-card-value dash-skeleton" data-wait="onibus_resumo" data-draw="k-onibus">—</p>
+        <p class="c156-card-sub" data-draw="s-onibus">Pontualidade por linha, hora do dia, bairro e regional.</p>
+        <p class="capa-ir">Abrir o painel dos ônibus</p>
+      </a>
+      <a class="c156-card c156-kpi capa-painel" id="card-acesso" href="acesso.html" data-embeddable>
+        <p class="c156-card-label">Acesso · distância até os serviços públicos</p>
+        <p class="c156-card-value dash-skeleton" data-wait="acesso" data-draw="k-acesso">—</p>
+        <p class="c156-card-sub" data-draw="s-acesso">Quem mora longe do posto de saúde, da creche, da escola, do CRAS e da UPA.</p>
+        <p class="capa-ir">Abrir o painel de acesso</p>
+      </a>
+    </div>
+
+    <section class="c156-card c156-s12" id="sec-sobre" data-embeddable>
+      <h2 class="c156-h2">O que é este site</h2>
+      <p class="capa-texto">Um projeto independente, sem vínculo com a Prefeitura de Curitiba nem com a URBS. Ele lê bases que o poder público já publica (Central 156, tabela de horários e GPS dos ônibus, cadastros do IPPUC e Censo 2022) e mostra os números por bairro, sempre ao lado do número da cidade. Os dados são refeitos toda segunda-feira. Cada página explica como os números foram calculados e o que eles não mostram; o código e os dados estão no <a href="https://github.com/fabiosuenaga/curitiba-156">GitHub</a>.</p>
+      <p class="capa-texto">O uso inteligente dos recursos públicos começa por olhar os dados. Os números aqui são indícios para investigar e cobrar, não conclusões.</p>
+    </section>
+  </div>
+</div>
+<script>
+(() => {
+  // Links antigos apontavam para o painel do 156 neste endereço: quem chega com filtro segue para ele.
+  if (/(^|[#&])(bairro|regional|periodo)=/.test(location.hash)) { location.replace('156.html' + location.hash); return; }
+  const CIDADE = 'Toda a cidade', REDE = 'Toda a rede', MAX_SUGESTOES = 8;
+  const nf = new Intl.NumberFormat('pt-BR');
+  const nf1 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+  const fPct = (v) => nf1.format(v) + '%';
+  const cria = (tag, classe, texto) => {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto != null) e.textContent = texto;
+    return e;
+  };
+  const linhas = (id) => { const d = dash.data(id); return d.status === 'ok' ? d.data : null; };
+  const ficha = (b) => 'bairro.html#' + new URLSearchParams({bairro: b}).toString();
+  const semAcento = (s) => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
+
+  // Busca: sem acento, primeiro quem começa com o texto, depois quem contém.
+  const entrada = document.querySelector('#busca-bairro');
+  const lista = document.querySelector('#lista-bairros');
+  let marcado = 0;
+  const achados = () => {
+    const q = semAcento(entrada.value);
+    const m = linhas('mapa') || [];
+    if (!q) return [];
+    const nomes = m.map((r) => ({nome: r.bairro, regional: (r.regional || '').replace('Regional ', ''), chave: semAcento(r.bairro)})).filter((r) => r.chave.includes(q));
+    return nomes.sort((a, b) => (b.chave.startsWith(q) - a.chave.startsWith(q)) || a.nome.localeCompare(b.nome, 'pt-BR')).slice(0, MAX_SUGESTOES);
+  };
+  const mostra = () => {
+    const rows = achados();
+    const aberto = !!semAcento(entrada.value);
+    marcado = Math.min(marcado, Math.max(0, rows.length - 1));
+    lista.hidden = !aberto;
+    entrada.setAttribute('aria-expanded', String(aberto));
+    if (!aberto) return;
+    if (!rows.length) { lista.replaceChildren(cria('li', 'capa-vazio', linhas('mapa') ? 'Nenhum bairro de Curitiba com esse nome.' : 'Carregando a lista de bairros…')); return; }
+    lista.replaceChildren(...rows.map((r, i) => {
+      const li = cria('li'); li.setAttribute('role', 'presentation');
+      const a = cria('a', null, r.nome); a.href = ficha(r.nome); a.setAttribute('role', 'option'); a.setAttribute('aria-selected', String(i === marcado));
+      a.append(cria('span', null, 'Regional ' + r.regional));
+      li.append(a); return li;
+    }));
+  };
+  entrada.addEventListener('input', () => { marcado = 0; mostra(); });
+  entrada.addEventListener('focus', mostra);
+  entrada.addEventListener('keydown', (ev) => {
+    const rows = achados();
+    if (ev.key === 'ArrowDown' || ev.key === 'ArrowUp') {
+      if (!rows.length) return;
+      ev.preventDefault();
+      marcado = (marcado + (ev.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length;
+      mostra();
+    } else if (ev.key === 'Enter' && rows.length) { location.href = ficha(rows[marcado].nome); }
+    else if (ev.key === 'Escape') { entrada.value = ''; mostra(); }
+  });
+  document.addEventListener('click', (ev) => { if (!ev.target.closest('.capa-busca')) { lista.hidden = true; entrada.setAttribute('aria-expanded', 'false'); } });
+
+  dash.draw('k-156', (el) => {
+    const r = (linhas('bairros') || []).find((x) => x.local === CIDADE);
+    el.textContent = r ? nf.format(r.pedidos) + ' pedidos' : '—';
+  });
+  dash.draw('s-156', (el) => {
+    const r = (linhas('bairros') || []).find((x) => x.local === CIDADE);
+    if (!r) return;
+    const [a, m, d] = r.data_referencia.split('-');
+    el.textContent = 'Registrados em ' + a + ', até ' + d + '/' + m + '. ' + fPct(r.pct_pendentes) + ' ainda sem conclusão; metade foi respondida em até ' + nf.format(r.mediana_dias) + ' dias.';
+  });
+  dash.draw('k-onibus', (el) => {
+    const r = (linhas('onibus_resumo') || []).find((x) => x.escopo === REDE);
+    el.textContent = r ? fPct(r.pct_no_horario) + ' no horário' : '—';
+  });
+  dash.draw('s-onibus', (el) => {
+    const r = (linhas('onibus_resumo') || []).find((x) => x.escopo === REDE);
+    const dias = linhas('onibus_dias');
+    if (!r || !dias || !dias.length) return;
+    const f = (s) => s.split('-').reverse().slice(0, 2).join('/');
+    el.textContent = 'Das partidas encontradas no GPS nos dias úteis de ' + f(dias[0].dia) + ' a ' + f(dias[dias.length - 1].dia) + '. ' + fPct(r.pct_atrasadas) + ' saíram atrasadas e ' + fPct(r.pct_adiantadas) + ' adiantadas.';
+  });
+  dash.draw('k-acesso', (el) => {
+    const r = (linhas('acesso') || []).find((x) => x.local === CIDADE && x.servico === 'saude');
+    el.textContent = r ? fPct(r.pct_longe) + ' longe do posto' : '—';
+  });
+  dash.draw('s-acesso', (el) => {
+    const r = (linhas('acesso') || []).find((x) => x.local === CIDADE && x.servico === 'saude');
+    if (!r) return;
+    el.textContent = nf.format(r.moradores_longe) + ' moradores ficam a mais de ' + nf.format(r.limite_m / 1000) + ' km de uma unidade de saúde, em linha reta. Longe não é o mesmo que carente: veja a explicação no painel.';
+  });
+
+  dash.draw('g-mapa', (el) => {
+    const m = dash.data('mapa');
+    if (m.status === 'error') { el.textContent = 'Não foi possível carregar o mapa.'; return; }
+    if (m.status !== 'ok') { el.replaceChildren(); return; }
+    let altura = 0;
+    m.data.forEach((r) => { for (const p of r.caminho.matchAll(/,(-?[\d.]+)/g)) altura = Math.max(altura, Number(p[1])); });
+    const svg = d3.create('svg').attr('viewBox', `0 0 1000 ${Math.ceil(altura) || 1600}`).attr('role', 'group').attr('aria-label', 'Mapa dos bairros de Curitiba');
+    const tip = cria('div', 'c156-tip'); tip.hidden = true;
+    const base = `color-mix(in srgb, ${dash.colors[0]} 14%, var(--color-panel))`, forte = `color-mix(in srgb, ${dash.colors[0]} 70%, var(--color-panel))`;
+    svg.append('g').selectAll('a').data(m.data).join('a').attr('href', (r) => ficha(r.bairro)).attr('aria-label', (r) => r.bairro)
+      .append('path').attr('d', (r) => r.caminho).style('fill', base).style('stroke', 'var(--color-fg-muted)').style('stroke-width', 0.6)
+      .on('pointerenter pointermove', function (event, r) {
+        d3.select(this).style('fill', forte);
+        tip.replaceChildren(cria('div', 'c156-tip-t', r.bairro), cria('div', 'c156-tip-k', r.regional || ''));
+        tip.hidden = false;
+        const [px, py] = d3.pointer(event, el);
+        tip.style.left = Math.max(0, Math.min(px + 12, el.clientWidth - tip.offsetWidth)) + 'px';
+        tip.style.top = Math.max(0, py - tip.offsetHeight - 8) + 'px';
+      })
+      .on('pointerleave', function () { d3.select(this).style('fill', base); tip.hidden = true; });
+    el.replaceChildren(svg.node(), tip);
+  });
+
+  dash.onData(() => {
+    document.querySelectorAll('[data-wait]').forEach((el) => {
+      if (dash.data(el.dataset.wait).status !== 'loading') el.classList.remove('dash-skeleton');
+    });
+    if (document.activeElement === entrada) mostra();
+  });
+})();
+</script>

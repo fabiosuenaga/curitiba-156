@@ -5,6 +5,7 @@ painel/docs/
 __pycache__/
 # Gerados pelo monta_site.py (o workflow do Pages monta de novo a cada push)
 site/index.html
+site/156.html
 site/dados/
 site/onibus.html
 site/acesso.html

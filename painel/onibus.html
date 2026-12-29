@@ -103,6 +103,7 @@
   .bus-linha-sel td { font-weight: 700; }
   .bus-dias { max-height: 300px; }
   .bus-156 { position: relative; min-height: 340px; }
+  .bus-semanas { position: relative; min-height: 240px; }
   .bus-156 circle { cursor: pointer; }
   .c156-card[hidden], .c156-lede[hidden] { display: none; }
   tr[data-key].bus-clicavel { cursor: pointer; }
@@ -182,6 +183,12 @@
         </table>
       </div>
       <p class="c156-note">Só dias úteis. A tabela de horários muda aos sábados, domingos e feriados, que não entraram nesta amostra.</p>
+    </section>
+
+    <section class="c156-card c156-s12" id="sec-semanas" data-embeddable>
+      <h2 class="c156-h2">Semana a semana: <span data-draw="nome">—</span></h2>
+      <div class="c156-chart bus-semanas dash-skeleton" data-wait="onibus_semanas" data-draw="g-semanas" data-source="onibus_semanas"></div>
+      <p class="c156-note">Parte das partidas encontradas no GPS que saiu no horário, em cada semana de segunda a sexta. <span data-draw="nota-semanas"></span> Círculo vazado: semana com menos de 4 dias úteis analisados, por feriado ou tabela reduzida. Os outros números da página continuam valendo só para as últimas quatro semanas.</p>
     </section>
 
     <section class="c156-card c156-s5" id="sec-mapa" data-embeddable>
@@ -308,6 +315,7 @@
       <li>Reclamações no 156: registros da URBS na Central 156, no ano, com as subdivisões “atrasar o horário”, “adiantar o horário”, “não atender sinal de parada”, “melhoria na oferta de veículos/viagens” e “alteração de horário”, sem elogios e sugestões. A leitura de cada bairro compara a pontualidade com a da rede (3 pontos acima ou abaixo) e a taxa de reclamações de horário com a da cidade (uma vez e meia ou mais, ou dois terços ou menos). Reclamar depende também de conhecer o canal e de achar que adianta: pouca reclamação não quer dizer serviço bom.</li>
       <li>Pontos de atenção: gerados por regras fixas, como a pior hora do dia, as linhas em que pelo menos 1 em cada 4 partidas atrasa e as que têm 1 em cada 5 partidas sem registro. Só entram linhas com pelo menos 200 partidas programadas.</li>
       <li>É uma amostra dos dias úteis das últimas quatro semanas completas, não o ano inteiro; o período aparece no alto da página. A cada segunda-feira entra a semana mais recente e sai a mais antiga. Dias de feriado ou de tabela reduzida ficam de fora. Chuva, obras ou um acidente em um desses dias pesam no resultado.</li>
+      <li>Semana a semana: cada semana é calculada uma vez, com o método em uso na época, e guardada; mudanças de método valem para as semanas seguintes. Linhas, bairros e regionais só entram em semanas com pelo menos 50 partidas programadas.</li>
       <li>O número mede a saída do ponto, não o tempo de viagem nem a lotação.</li>
     </ul>
   </details>
@@ -775,6 +783,61 @@
       legenda.append(item);
     });
     el.replaceChildren(svg.node(), tip, legenda);
+  });
+
+  // Linha do tempo: partidas no horário em cada semana, no recorte escolhido e na rede.
+  dash.draw('nota-semanas', (el) => { el.textContent = escopo().chaveHoras === REDE ? '' : 'A linha tracejada é a rede inteira.'; });
+  dash.draw('g-semanas', (el) => {
+    const d = dash.data('onibus_semanas');
+    if (d.status === 'error') { el.textContent = 'Não foi possível carregar estes dados.'; return; }
+    if (d.status !== 'ok') { el.replaceChildren(); return; }
+    const chave = escopo().chaveHoras;
+    const serie = (k) => d.data.filter((r) => r.escopo === k && r.pct_no_horario != null).sort((a, b) => a.semana.localeCompare(b.semana));
+    const rows = serie(chave), rede = chave === REDE ? [] : serie(REDE);
+    if (!rows.length) { el.textContent = 'Sem semanas com partidas suficientes para este recorte.'; return; }
+    const semanas = [...new Set(d.data.map((r) => r.semana))].sort();
+    const w = el.clientWidth || 700, h = 240, m = {top: 14, right: 46, bottom: 28, left: 44};
+    const x = d3.scalePoint().domain(semanas).range([m.left, w - m.right]).padding(0.3);
+    const todos = [...rows, ...rede].map((r) => r.pct_no_horario);
+    const y = d3.scaleLinear().domain([Math.max(0, Math.floor((d3.min(todos) - 3) / 5) * 5), Math.min(100, Math.ceil((d3.max(todos) + 3) / 5) * 5)]).range([h - m.bottom, m.top]);
+    const svg = d3.create('svg').attr('width', w).attr('height', h).attr('role', 'img')
+      .attr('aria-label', 'Parte das partidas no horário em cada semana, em ' + escopo().nome);
+    const rotulo = (g) => g.style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)');
+    svg.append('g').selectAll('line').data(y.ticks(4)).join('line')
+      .attr('x1', m.left).attr('x2', w - m.right).attr('y1', (v) => y(v)).attr('y2', (v) => y(v)).style('stroke', 'var(--cds-chart-grid)');
+    rotulo(svg.append('g').selectAll('text').data(y.ticks(4)).join('text')
+      .attr('x', m.left - 6).attr('y', (v) => y(v)).attr('dy', '0.32em').attr('text-anchor', 'end').text((v) => v + '%'));
+    const dm = (s) => s.slice(8) + '/' + s.slice(5, 7);
+    const passo = Math.ceil(semanas.length / Math.max(2, Math.floor((w - m.left - m.right) / 56)));
+    rotulo(svg.append('g').selectAll('text').data(semanas.filter((s, i) => (semanas.length - 1 - i) % passo === 0)).join('text')
+      .attr('x', (s) => x(s)).attr('y', h - 8).attr('text-anchor', 'middle').text(dm));
+    const traco = d3.line().x((r) => x(r.semana)).y((r) => y(r.pct_no_horario));
+    if (rede.length) {
+      svg.append('path').attr('d', traco(rede)).style('fill', 'none').style('stroke', 'var(--cds-text-secondary)').style('stroke-width', 1.5).style('stroke-dasharray', '4 4');
+      const u = rede[rede.length - 1];
+      rotulo(svg.append('text').attr('x', x(u.semana) + 8).attr('y', y(u.pct_no_horario)).attr('dy', '0.32em').text('rede'));
+    }
+    svg.append('path').attr('d', traco(rows)).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2.5);
+    const tip = cria('div', 'c156-tip'); tip.hidden = true;
+    const linhaTip = (k, v) => { const l = cria('div'); l.append(cria('span', 'c156-tip-k', k + ': '), document.createTextNode(v)); return l; };
+    svg.append('g').selectAll('circle').data(rows).join('circle')
+      .attr('cx', (r) => x(r.semana)).attr('cy', (r) => y(r.pct_no_horario)).attr('r', 5)
+      .style('fill', (r) => (r.dias < 4 ? 'var(--color-panel)' : dash.colors[0])).style('stroke', dash.colors[0]).style('stroke-width', 2)
+      .on('pointerenter pointermove', (event, r) => {
+        const ref = rede.find((q) => q.semana === r.semana);
+        tip.replaceChildren(cria('div', 'c156-tip-t', 'Semana de ' + dm(r.semana) + '/' + r.semana.slice(0, 4)), linhaTip('No horário', fPct(r.pct_no_horario)),
+          ...(ref ? [linhaTip('Na rede', fPct(ref.pct_no_horario))] : []), linhaTip('Atrasadas', fPct(r.pct_atrasadas)), linhaTip('Adiantadas', fPct(r.pct_adiantadas)),
+          linhaTip('Partidas programadas', fInt(r.programadas)), linhaTip('Dias analisados', fInt(r.dias)));
+        tip.hidden = false;
+        const [px, py] = d3.pointer(event, el);
+        tip.style.left = Math.max(0, Math.min(px + 12, el.clientWidth - tip.offsetWidth)) + 'px';
+        tip.style.top = Math.max(0, py - tip.offsetHeight - 8) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; });
+    const ult = rows[rows.length - 1];
+    svg.append('text').attr('x', x(ult.semana)).attr('y', y(ult.pct_no_horario) - 10).attr('text-anchor', 'middle')
+      .style('fill', 'var(--color-fg)').style('font-size', 'var(--cds-font-size-caption)').style('font-weight', 600).text(fPct(ult.pct_no_horario));
+    el.replaceChildren(svg.node(), tip);
   });
 
   // Barras empilhadas por hora programada: no horário, adiantadas e atrasadas.

@@ -25,6 +25,10 @@
 # Bairro e regional: cada partida fica no bairro onde está o ponto de onde ela sai, pela divisa
 # de bairros do IPPUC (dados/ippuc). A regional de cada bairro vem de SAIDA/mapa.json (mapa.py).
 # Pontos fora de Curitiba contam na rede, mas não em bairro nem regional.
+#
+# Histórico: onibus_semanas.json guarda um resumo por semana (segunda a sexta) da rede, de cada
+# regional, bairro e linha. As semanas dos dias processados são refeitas; as que já estavam no
+# arquivo e não entram nesta rodada ficam como estão. É o único arquivo que não é apagado a cada rodada.
 import collections, datetime, json, lzma, math, os, sys
 from comum import bairros_dos_pontos
 
@@ -40,6 +44,7 @@ CEDO, TARDE = 10, 30  # janela de casamento, em minutos
 INICIO = 5          # primeira hora do dia considerada
 ADIANTADO, ATRASADO = -1, 5   # no horário: de 1 min antes a 5 min depois
 MIN_LINHA_AREA = 20  # partidas programadas para uma linha aparecer em um bairro ou regional
+MIN_SEMANA = 50      # partidas programadas na semana para uma linha ou área entrar no histórico
 
 BRUTA, SAIDA, DIAS = sys.argv[1], sys.argv[2], sys.argv[3:]
 REDE = 'Toda a rede'
@@ -340,3 +345,31 @@ por_dia = collections.defaultdict(list)
 for dia, linha, hora, atraso, ponto in tudo:
     por_dia[dia].append(atraso)
 grava('onibus_dias', [dict(dia=k, **resume(v)) for k, v in sorted(por_dia.items())], meta)
+
+# Semanas: rede, regionais, bairros e linhas, somadas ao que já estava guardado
+por_semana, dias_semana = collections.defaultdict(list), collections.defaultdict(set)
+segunda = {d.isoformat(): (d - datetime.timedelta(days=d.weekday())).isoformat() for d in dias}
+for dia, linha, hora, atraso, ponto in tudo:
+    s = segunda[dia]
+    dias_semana[s].add(dia)
+    por_semana[(s, REDE, 'rede')].append(atraso)
+    por_semana[(s, linha, 'linha')].append(atraso)
+    for a in areas(ponto):
+        por_semana[(s, a, 'regional' if a in regionais else 'bairro')].append(atraso)
+campos = ('programadas', 'observadas', 'pct_observadas', 'pct_no_horario', 'pct_atrasadas', 'pct_adiantadas')
+semanas = []
+for (s, escopo, tipo), v in por_semana.items():
+    if len(v) >= MIN_SEMANA or tipo == 'rede':
+        r = resume(v)
+        semanas.append(dict(semana=s, escopo=escopo, tipo=tipo, dias=len(dias_semana[s]), **{c: r[c] for c in campos}))
+try:
+    antigas = json.load(open(os.path.join(SAIDA, 'onibus_semanas.json'), encoding='utf-8'))['rows']
+except (OSError, ValueError):
+    antigas = []
+semanas += [r for r in antigas if r['semana'] not in dias_semana]
+ordem_tipo = ['rede', 'regional', 'bairro', 'linha']
+semanas.sort(key=lambda r: (r['semana'], ordem_tipo.index(r['tipo']), r['escopo']))
+grava('onibus_semanas', semanas, [m for m in meta if m['label'] != 'Dias'] + [
+    {'label': 'Semanas', 'value': f"{len({r['semana'] for r in semanas})}, de {semanas[0]['semana']} a {semanas[-1]['semana']} (data da segunda-feira)"},
+    {'label': 'Histórico', 'value': f'Dias úteis de cada semana, sem feriados e dias de tabela reduzida. Linhas, bairros e regionais com pelo menos {MIN_SEMANA} '
+                                    'partidas programadas na semana. Semanas antigas ficam como foram calculadas.'}])

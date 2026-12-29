@@ -12,6 +12,10 @@ MIN_HORA_AREA = 50   # partidas observadas para uma hora do bairro ou da regiona
 MIN_LINHA_AREA = 100 # partidas programadas da linha no bairro ou na regional para ela ser citada
 MAXIMO = 6
 MIN_INTERVALO = 100  # partidas em horas frequentes para a linha entrar nas regras de intervalo
+MIN_SEMANAS = 4      # semanas cheias anteriores para comparar a mais recente com elas
+DIAS_CHEIA = 4       # dias úteis analisados para a semana contar como cheia
+MUDANCA = 8          # pontos de diferença para a média das semanas anteriores (3 na rede)
+MIN_SEMANA_TENDENCIA = 300   # partidas programadas na última semana para a regra valer
 
 
 def le(nome):
@@ -35,6 +39,34 @@ resumo, linhas, horas, dias = le('onibus_resumo'), le('onibus_linhas'), le('onib
 areas, linhas_area = le('onibus_areas'), le('onibus_linhas_area')
 intervalos = {r['escopo']: r for r in le('onibus_intervalos') if r['hora'] == 'dia'}
 rede = next(r for r in resumo if r['escopo'] == REDE)
+# Histórico semanal, de onibus.py: só semanas cheias, da mais antiga para a mais nova.
+try:
+    semanas = {}
+    for r in sorted(le('onibus_semanas'), key=lambda r: r['semana']):
+        if r['dias'] >= DIAS_CHEIA and r['pct_no_horario'] is not None:
+            semanas.setdefault(r['escopo'], []).append(r)
+except OSError:
+    semanas = {}
+
+
+def tendencia(escopo, limite=MUDANCA):
+    """A última semana cheia contra a média das anteriores; None se faltam semanas ou a diferença é pequena."""
+    s = semanas.get(escopo, [])
+    if len(s) < MIN_SEMANAS + 1:
+        return None
+    ultima, antes = s[-1], s[-1 - 8:-1]
+    if ultima['programadas'] < MIN_SEMANA_TENDENCIA:
+        return None
+    media = sum(r['pct_no_horario'] for r in antes) / len(antes)
+    dif = ultima['pct_no_horario'] - media
+    if abs(dif) < limite:
+        return None
+    dia = '/'.join(reversed(ultima['semana'].split('-')[1:]))
+    return ('Deficiência' if dif < 0 else 'Oportunidade', 'Piorou nas últimas semanas' if dif < 0 else 'Melhorou nas últimas semanas',
+            f"Na semana de {dia}, {n(ultima['pct_no_horario'])}% das partidas saíram no horário; nas {len(antes)} semanas cheias anteriores, "
+            f"a média foi de {n(media)}%. São {n(abs(dif))} pontos {'a menos' if dif < 0 else 'a mais'}.")
+
+
 # Reclamações de horário no 156, de onibus_156.py; sem o arquivo, as regras que usam o 156 não rodam.
 try:
     queixas = {r['area']: r for r in le('onibus_reclamacoes')}
@@ -74,6 +106,9 @@ if ir:
                   f"Onde a tabela promete ônibus a cada 10 minutos ou menos, quem chega ao ponto espera em média {n(ir['espera_observada_min'])} "
                   f"minutos, contra {n(ir['espera_prometida_min'])} prometidos. {n(ir['pct_buracos'])}% dos intervalos têm o dobro do prometido ou mais"
                   + (f". As piores: " + '; '.join(f"{r['nome']} ({r['escopo']}): {n(r['espera_a_mais_min'])} min a mais" for r in piores[:3]) if piores else '') + '.'))
+
+if tendencia(REDE, 3):
+    itens.append(tendencia(REDE, 3))
 
 if queixas:
     q = queixas[REDE]
@@ -119,7 +154,7 @@ if boas:
                   f"Têm pelo menos 95% das partidas no horário e quase nenhuma sem registro, como "
                   + lista([rotulo(l) for l in sorted(boas, key=lambda l: -l['pct_no_horario'])[:3]])
                   + '. Vale estudar o que elas têm em comum: trajeto, folga na tabela ou operação.'))
-junta(REDE, itens, MAXIMO + 3)
+junta(REDE, itens, MAXIMO + 4)
 
 # ---------- Cada linha ----------
 for l in grandes:
@@ -134,6 +169,8 @@ for l in grandes:
     if l['atraso_p90_min'] >= 10:
         itens.append(('Deficiência', 'Atrasos longos',
                       f"1 em cada 10 partidas sai com {n(l['atraso_p90_min'])} minutos ou mais de atraso; na rede, {n(rede['atraso_p90_min'])}."))
+    if tendencia(l['linha']):
+        itens.append(tendencia(l['linha']))
     il = intervalos.get(l['linha'])
     if il and il['partidas'] < MIN_INTERVALO:
         il = None
@@ -189,6 +226,8 @@ for a in regs + bairros:
         itens.append(('Deficiência', 'Mais partidas adiantadas que a rede',
                       f"{n(a['pct_adiantadas'])}% das partidas saem mais de 1 minuto antes do horário; na rede, {n(rede['pct_adiantadas'])}%. "
                       f"Em linhas com ônibus a cada poucos minutos, isso pesa menos."))
+    if tendencia(a['area']):
+        itens.append(tendencia(a['area']))
     q = queixas.get(a['area'])
     if q and q['quadro']:
         cidade = queixas[REDE]

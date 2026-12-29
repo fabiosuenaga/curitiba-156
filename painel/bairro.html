@@ -153,7 +153,7 @@
       <p class="mb-sub">Assuntos mais pedidos</p>
       <ol class="mb-assuntos" data-draw="l-assuntos" data-source="assuntos"></ol>
       <div class="c156-insights mb-curto" data-draw="i-156" data-source="insights"></div>
-      <div class="mb-acoes"><a class="c156-btn" data-draw="link-156" href="./">Ver tudo no painel do 156</a></div>
+      <div class="mb-acoes"><a class="c156-btn" data-draw="link-156" href="156.html">Ver tudo no painel do 156</a></div>
     </section>
 
     <section class="c156-card c156-s12" id="sec-onibus" data-embeddable data-ficha hidden>
@@ -316,7 +316,7 @@
     if (b) { q.set('bairro', b); if (regionalDe(b)) q.set('regional', regionalDe(b)); }
     el.setAttribute('href', pagina + (b ? '#' + q.toString() : ''));
   };
-  dash.draw('link-156', destino('./'));
+  dash.draw('link-156', destino('156.html'));
   dash.draw('link-onibus', destino('onibus.html'));
   dash.draw('link-acesso', destino('acesso.html'));
 

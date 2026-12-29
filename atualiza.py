@@ -132,6 +132,9 @@ def confere():
     saude = next(r for r in linhas('acesso') if r['local'] == 'Toda a cidade' and r['servico'] == 'saude')
     if saude['unidades'] < 50 or not 1500000 <= saude['moradores'] <= 2500000 or len({r['servico'] for r in linhas('acesso')}) != 6:
         erros.append(f"acesso: {saude['unidades']} unidades de saúde, {saude['moradores']} moradores")
+    historico = [r for r in linhas('onibus_semanas') if r['escopo'] == 'Toda a rede']
+    if len(historico) < 4 or len({r['semana'] for r in historico}) != len(historico):
+        erros.append(f'ônibus: histórico com {len(historico)} semanas da rede')
     cruzado = next(r for r in linhas('onibus_reclamacoes') if r['area'] == 'Toda a rede')
     if cruzado['horario'] < 100 or cruzado['bairros_comparados'] < 30 or meta('onibus_reclamacoes', 'Entrada') != meta('bairros_ano', 'Entrada'):
         erros.append(f"reclamações x pontualidade: {cruzado['horario']} registros, {cruzado['bairros_comparados']} bairros")
