@@ -102,9 +102,21 @@ A ficha do bairro também lista as linhas que saem dele (`onibus_linhas_area.jso
 
 O histórico semanal guarda, para a rede e para cada linha, as partidas sem veículo na tabela (`sem_veiculo`). Somadas às programadas, elas dão o tamanho da tabela de horários por dia. O gráfico semanal marca "tabela" na semana em que esse tamanho muda 10% ou mais sobre a semana anterior e "parcial" na semana em que 20% ou mais das partidas estavam sem veículo e ficaram fora da conta. O ponto de atenção de tendência avisa quando uma dessas semanas entra na comparação. A marca só enxerga mudança no número de partidas: uma tabela com os mesmos horários em outros minutos passa sem marca.
 
+## Refazer o histórico semanal
+
+Quando o método do `onibus.py` muda, as semanas antigas do histórico precisam ser refeitas, ou ficam calculadas de um jeito e as novas de outro:
+
+```
+python3 historico.py PASTA_BRUTA                          # todas as semanas do histórico, só compara
+python3 historico.py PASTA_BRUTA 2026-10-05 2026-11-23    # só essas semanas (datas de segundas-feiras)
+python3 historico.py PASTA_BRUTA --gravar                 # troca as semanas em dados/ e refaz os pontos de atenção
+```
+
+Sem `--gravar`, o script só mostra quantas linhas do histórico ficariam iguais, mudadas, novas ou sumidas, e a maior diferença de pontualidade. Cada semana leva uns 2 minutos e baixa perto de 100 MB do espelho da URBS; o que ele baixa, apaga ao fim da semana. Semana sem arquivos no espelho fica como estava.
+
 ## Testes
 
-`python3 -m unittest discover -s testes -v` roda os testes do cálculo de pontualidade, sem instalar nada. Eles montam um dia inventado, com cinco linhas e poucos registros de GPS, e conferem os números que o `onibus.py` grava: partida no horário, atrasada, adiantada e sem registro; partidas fora da conta; plataformas vizinhas; ônibus que contorna o quarteirão; espera, buraco e comboio nas linhas frequentes; bairro e regional; histórico semanal; e os nomes das linhas. O GitHub roda os mesmos testes a cada push (`.github/workflows/testes.yml`).
+`python3 -m unittest discover -s testes -v` roda os testes do cálculo de pontualidade, sem instalar nada. Eles montam um dia inventado, com cinco linhas e poucos registros de GPS, e conferem os números que o `onibus.py` grava: partida no horário, atrasada, adiantada e sem registro; partidas fora da conta; plataformas vizinhas; ônibus que contorna o quarteirão; espera, buraco e comboio nas linhas frequentes; bairro e regional; histórico semanal; e os nomes das linhas. `testes/test_historico.py` confere as contas do `historico.py`. O GitHub roda os mesmos testes a cada push (`.github/workflows/testes.yml`).
 
 ## Estrutura
 
