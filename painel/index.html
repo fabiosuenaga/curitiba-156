@@ -91,6 +91,10 @@
   .c156-row-on td { font-weight: 700; }
   .c156-details summary { cursor: pointer; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: 500; }
   .c156-details ul { margin: var(--cds-gap-sm) 0 0; padding-left: 1.2em; display: grid; gap: var(--cds-gap-xs); }
+  @media (max-width: 600px) {
+    #sec-bairros .c156-table th:nth-child(2), #sec-bairros .c156-table td:nth-child(2):not([colspan]), #sec-bairros .c156-table th:nth-child(3), #sec-bairros .c156-table td:nth-child(3):not([colspan]), #sec-bairros .c156-table th:nth-child(8), #sec-bairros .c156-table td:nth-child(8):not([colspan]), #gargalos-servicos + .c156-scroll .c156-table th:nth-child(3), #gargalos-servicos + .c156-scroll .c156-table td:nth-child(3):not([colspan]), #gargalos-servicos + .c156-scroll .c156-table th:nth-child(4), #gargalos-servicos + .c156-scroll .c156-table td:nth-child(4):not([colspan]), #gargalos-servicos + .c156-scroll .c156-table th:nth-child(6), #gargalos-servicos + .c156-scroll .c156-table td:nth-child(6):not([colspan]), #gargalos-orgaos + .c156-scroll .c156-table th:nth-child(3), #gargalos-orgaos + .c156-scroll .c156-table td:nth-child(3):not([colspan]), #gargalos-orgaos + .c156-scroll .c156-table th:nth-child(4), #gargalos-orgaos + .c156-scroll .c156-table td:nth-child(4):not([colspan]), #gargalos-orgaos + .c156-scroll .c156-table th:nth-child(6), #gargalos-orgaos + .c156-scroll .c156-table td:nth-child(6):not([colspan]) { display: none; }
+    #sec-bairros::after, #gargalos-servicos + .c156-scroll::after, #gargalos-orgaos + .c156-scroll::after { content: 'No celular, a tabela mostra as colunas principais. Vire o aparelho de lado para ver todas.'; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  }
   @media print { .c156-scroll-tall { max-height: none; } .c156-filter, .c156-tabs { display: none; } }
 </style>
 

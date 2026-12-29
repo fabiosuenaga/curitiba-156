@@ -107,6 +107,10 @@
   .bus-156 circle { cursor: pointer; }
   .c156-card[hidden], .c156-lede[hidden] { display: none; }
   tr[data-key].bus-clicavel { cursor: pointer; }
+  @media (max-width: 600px) {
+    #sec-regionais .c156-table th:nth-child(3), #sec-regionais .c156-table td:nth-child(3):not([colspan]), #sec-regionais .c156-table th:nth-child(7), #sec-regionais .c156-table td:nth-child(7):not([colspan]), #sec-bairros .c156-table th:nth-child(2), #sec-bairros .c156-table td:nth-child(2):not([colspan]), #sec-bairros .c156-table th:nth-child(3), #sec-bairros .c156-table td:nth-child(3):not([colspan]), #sec-bairros .c156-table th:nth-child(4), #sec-bairros .c156-table td:nth-child(4):not([colspan]), #sec-bairros .c156-table th:nth-child(6), #sec-bairros .c156-table td:nth-child(6):not([colspan]), #sec-bairros .c156-table th:nth-child(10), #sec-bairros .c156-table td:nth-child(10):not([colspan]), #sec-156 .c156-table th:nth-child(2), #sec-156 .c156-table td:nth-child(2):not([colspan]), #sec-156 .c156-table th:nth-child(6), #sec-156 .c156-table td:nth-child(6):not([colspan]), #sec-156 .c156-table th:nth-child(7), #sec-156 .c156-table td:nth-child(7):not([colspan]), #sec-categorias .c156-table th:nth-child(3), #sec-categorias .c156-table td:nth-child(3):not([colspan]), #sec-categorias .c156-table th:nth-child(7), #sec-categorias .c156-table td:nth-child(7):not([colspan]), #sec-intervalos .c156-table th:nth-child(2), #sec-intervalos .c156-table td:nth-child(2):not([colspan]), #sec-intervalos .c156-table th:nth-child(3), #sec-intervalos .c156-table td:nth-child(3):not([colspan]), #sec-intervalos .c156-table th:nth-child(4), #sec-intervalos .c156-table td:nth-child(4):not([colspan]), #sec-intervalos .c156-table th:nth-child(5), #sec-intervalos .c156-table td:nth-child(5):not([colspan]), #sec-linhas-area .c156-table th:nth-child(2), #sec-linhas-area .c156-table td:nth-child(2):not([colspan]), #sec-linhas-area .c156-table th:nth-child(4), #sec-linhas-area .c156-table td:nth-child(4):not([colspan]), #sec-linhas-area .c156-table th:nth-child(8), #sec-linhas-area .c156-table td:nth-child(8):not([colspan]), #sec-linhas-area .c156-table th:nth-child(9), #sec-linhas-area .c156-table td:nth-child(9):not([colspan]), #sec-linhas .c156-table th:nth-child(2), #sec-linhas .c156-table td:nth-child(2):not([colspan]), #sec-linhas .c156-table th:nth-child(4), #sec-linhas .c156-table td:nth-child(4):not([colspan]), #sec-linhas .c156-table th:nth-child(8), #sec-linhas .c156-table td:nth-child(8):not([colspan]), #sec-linhas .c156-table th:nth-child(9), #sec-linhas .c156-table td:nth-child(9):not([colspan]) { display: none; }
+    #sec-regionais::after, #sec-bairros::after, #sec-156::after, #sec-categorias::after, #sec-intervalos::after, #sec-linhas-area::after, #sec-linhas::after { content: 'No celular, a tabela mostra as colunas principais. Vire o aparelho de lado para ver todas.'; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  }
 </style>
 <div class="c156">
   <header class="c156-top" id="topo">
@@ -640,7 +644,7 @@
       .attr('x', m.left - 6).attr('y', (v) => y(v)).attr('dy', '0.32em').attr('text-anchor', 'end').text((v) => v + '%'));
     rotulo(svg.append('g').selectAll('text').data(x.ticks(w < 500 ? 4 : 7)).join('text')
       .attr('x', (v) => x(v)).attr('y', h - m.bottom + 16).attr('text-anchor', 'middle').text((v) => nf.format(v)));
-    rotulo(svg.append('text').attr('x', (m.left + w - m.right) / 2).attr('y', h - 4).attr('text-anchor', 'middle').text('Reclamações de horário no 156 por 10 mil moradores'));
+    rotulo(svg.append('text').attr('x', (m.left + w - m.right) / 2).attr('y', h - 4).attr('text-anchor', 'middle').text(w < 500 ? 'Reclamações no 156 por 10 mil moradores' : 'Reclamações de horário no 156 por 10 mil moradores'));
     rotulo(svg.append('text').attr('x', m.left).attr('y', m.top - 3).text('Partidas no horário (GPS)'));
     const guia = (g) => g.style('stroke', 'var(--cds-text-secondary)').style('stroke-dasharray', '4 4');
     guia(svg.append('line').attr('x1', m.left).attr('x2', w - m.right).attr('y1', y(cidade.pct_no_horario)).attr('y2', y(cidade.pct_no_horario)));
@@ -665,8 +669,8 @@
     // Nomes só nos bairros com leitura, para não poluir.
     rotulo(svg.append('g').selectAll('text').data(rows.filter((r) => r.quadro.startsWith('Pouco pontual') || r.area === b)).join('text')
       .attr('x', (r) => x(r.horario_por_10_mil) + raio(r.programadas) + 3).attr('y', (r) => y(r.pct_no_horario)).attr('dy', '0.32em')
-      .attr('text-anchor', (r) => (x(r.horario_por_10_mil) > w - 140 ? 'end' : 'start'))
-      .attr('dx', (r) => (x(r.horario_por_10_mil) > w - 140 ? -2 * raio(r.programadas) - 6 : 0)).text((r) => r.area));
+      .attr('text-anchor', (r) => (x(r.horario_por_10_mil) > (m.left + w) / 2 ? 'end' : 'start'))
+      .attr('dx', (r) => (x(r.horario_por_10_mil) > (m.left + w) / 2 ? -2 * raio(r.programadas) - 6 : 0)).text((r) => r.area));
     const legenda = cria('ul', 'bus-legenda');
     [['var(--color-bad)', 'Pouco pontual e reclama'], ['var(--color-warn)', 'Pouco pontual e quase não reclama'], [dash.colors[0], 'Demais bairros']].forEach(([c, t]) => {
       const li = cria('li'); const q = cria('i'); q.style.backgroundColor = c; li.append(q, document.createTextNode(t)); legenda.append(li);
@@ -796,7 +800,7 @@
     const rows = serie(chave), rede = chave === REDE ? [] : serie(REDE);
     if (!rows.length) { el.textContent = 'Sem semanas com partidas suficientes para este recorte.'; return; }
     const semanas = [...new Set(d.data.map((r) => r.semana))].sort();
-    const w = el.clientWidth || 700, h = 240, m = {top: 14, right: 46, bottom: 28, left: 44};
+    const w = el.clientWidth || 700, h = 240, m = {top: 18, right: 22, bottom: 28, left: 44};
     const x = d3.scalePoint().domain(semanas).range([m.left, w - m.right]).padding(0.3);
     const todos = [...rows, ...rede].map((r) => r.pct_no_horario);
     const y = d3.scaleLinear().domain([Math.max(0, Math.floor((d3.min(todos) - 3) / 5) * 5), Math.min(100, Math.ceil((d3.max(todos) + 3) / 5) * 5)]).range([h - m.bottom, m.top]);
@@ -814,8 +818,9 @@
     const traco = d3.line().x((r) => x(r.semana)).y((r) => y(r.pct_no_horario));
     if (rede.length) {
       svg.append('path').attr('d', traco(rede)).style('fill', 'none').style('stroke', 'var(--cds-text-secondary)').style('stroke-width', 1.5).style('stroke-dasharray', '4 4');
-      const u = rede[rede.length - 1];
-      rotulo(svg.append('text').attr('x', x(u.semana) + 8).attr('y', y(u.pct_no_horario)).attr('dy', '0.32em').text('rede'));
+      // O nome da linha tracejada fica no começo dela, do lado oposto ao da série principal.
+      const u = rede[0], p = rows.find((r) => r.semana === u.semana);
+      rotulo(svg.append('text').attr('x', x(u.semana)).attr('y', y(u.pct_no_horario) + (p && p.pct_no_horario > u.pct_no_horario ? 14 : -8)).attr('text-anchor', 'middle').text('rede'));
     }
     svg.append('path').attr('d', traco(rows)).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2.5);
     const tip = cria('div', 'c156-tip'); tip.hidden = true;

@@ -83,3 +83,13 @@ body { margin: 0; background-color: var(--color-bg); color: var(--color-fg); fon
 }
 @media (max-width: 520px) { .pagina { padding: 12px 14px 40px; } }
 @media print { #botao-tema { display: none; } }
+
+/* Celular: filtros do topo em duas colunas (rótulo e campo) e tabelas mais justas. */
+@media (max-width: 600px) {
+  .pagina .c156-filter { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; width: 100%; }
+  .pagina .c156-filter .dash-select { width: 100%; min-width: 0; }
+  .pagina .c156-filter > .c156-btn { grid-column: 1 / -1; justify-self: start; }
+  .pagina .c156-top-ctl { width: 100%; }
+  .pagina .c156-table th, .pagina .c156-table td { padding-left: 5px; padding-right: 5px; }
+  .pagina .c156-card { padding: 16px; }
+}

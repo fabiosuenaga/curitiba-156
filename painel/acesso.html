@@ -107,6 +107,10 @@
   .ac-ponto { fill: var(--color-fg); stroke: var(--color-panel); stroke-width: 1; pointer-events: none; }
   .ac-barra { display: flex; height: 10px; min-width: 90px; border-radius: 5px; overflow: hidden; background-color: var(--color-border-line); }
   .ac-barra i { display: block; height: 100%; background-color: var(--color-bad); }
+  @media (max-width: 600px) {
+    #sec-servicos .c156-table th:nth-child(3), #sec-servicos .c156-table td:nth-child(3):not([colspan]), #sec-servicos .c156-table th:nth-child(4), #sec-servicos .c156-table td:nth-child(4):not([colspan]), #sec-servicos .c156-table th:nth-child(5), #sec-servicos .c156-table td:nth-child(5):not([colspan]), #sec-regionais .c156-table th:nth-child(2), #sec-regionais .c156-table td:nth-child(2):not([colspan]), #sec-regionais .c156-table th:nth-child(3), #sec-regionais .c156-table td:nth-child(3):not([colspan]), #sec-bairros .c156-table th:nth-child(2), #sec-bairros .c156-table td:nth-child(2):not([colspan]), #sec-bairros .c156-table th:nth-child(3), #sec-bairros .c156-table td:nth-child(3):not([colspan]), #sec-bairros .c156-table th:nth-child(4), #sec-bairros .c156-table td:nth-child(4):not([colspan]), #sec-bairros .c156-table th:nth-child(5), #sec-bairros .c156-table td:nth-child(5):not([colspan]) { display: none; }
+    #sec-servicos::after, #sec-regionais::after, #sec-bairros::after { content: 'No celular, a tabela mostra as colunas principais. Vire o aparelho de lado para ver todas.'; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  }
 </style>
 <div class="c156">
   <header class="c156-top" id="topo">
@@ -177,7 +181,7 @@
 
     <section class="c156-card c156-s5" id="sec-mapa" data-embeddable>
       <h2 class="c156-h2">Mapa: <span data-draw="servico-nome">—</span></h2>
-      <p class="c156-note">Cor: parte dos moradores do bairro que ficam longe; quanto mais forte, maior. Cada ponto preto é uma unidade. Clique em um bairro para filtrar a página e clique de novo para desfazer.</p>
+      <p class="c156-note">Cor: parte dos moradores do bairro que ficam longe; quanto mais forte, maior. Cada ponto marca uma unidade. Clique em um bairro para filtrar a página e clique de novo para desfazer.</p>
       <div class="c156-chart c156-mapa dash-skeleton" data-wait="mapa" data-draw="g-mapa" data-source="mapa acesso acesso_unidades"></div>
     </section>
 

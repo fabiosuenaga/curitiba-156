@@ -117,6 +117,11 @@
   .mb-assuntos { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
   .mb-sub { margin: 0; font-size: var(--cds-font-size-body); font-weight: 600; }
   .c156-insights.mb-curto { min-height: 0; }
+  .mb-fatos.dash-skeleton { min-height: 96px; }
+  @media (max-width: 600px) {
+    #sec-acesso .c156-table th:nth-child(2), #sec-acesso .c156-table td:nth-child(2):not([colspan]), #sec-acesso .c156-table th:nth-child(4), #sec-acesso .c156-table td:nth-child(4):not([colspan]), #sec-acesso .c156-table th:nth-child(8), #sec-acesso .c156-table td:nth-child(8):not([colspan]) { display: none; }
+    #sec-acesso::after { content: 'No celular, a tabela mostra as colunas principais. Vire o aparelho de lado para ver todas.'; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
+  }
 </style>
 <div class="c156">
   <header class="c156-top" id="topo">
@@ -138,7 +143,7 @@
     </div>
   </header>
 
-  <p class="c156-lede" id="resumo" data-draw="lede">Escolha um bairro na lista ou no mapa para ver a ficha dele.</p>
+  <p class="c156-lede dash-skeleton" id="resumo" data-wait="bairros" data-draw="lede">Carregando os dados do bairro…</p>
 
   <div class="c156-grid">
     <section class="c156-card c156-s4" id="sec-mapa" data-embeddable>
@@ -159,7 +164,7 @@
     <section class="c156-card c156-s12" id="sec-onibus" data-embeddable data-ficha hidden>
       <h2 class="c156-h2">Ônibus: a tabela de horários e o GPS</h2>
       <p class="c156-note" data-draw="nota-onibus"></p>
-      <div class="mb-fatos" data-draw="f-onibus" data-source="onibus_areas onibus_reclamacoes onibus_resumo"></div>
+      <div class="mb-fatos dash-skeleton" data-wait="onibus_resumo" data-draw="f-onibus" data-source="onibus_areas onibus_reclamacoes onibus_resumo"></div>
       <div class="c156-insights mb-curto" data-draw="i-onibus" data-source="onibus_insights"></div>
       <div class="mb-acoes"><a class="c156-btn" data-draw="link-onibus" href="onibus.html">Ver tudo no painel dos ônibus</a></div>
     </section>
