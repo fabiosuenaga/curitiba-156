@@ -12,19 +12,6 @@ LARGURA = 1000
 TOLERANCIA_M = 20          # simplificação dos contornos, em metros
 resolver_regionais(BASE)
 
-def ler_shp(caminho):
-    b = open(caminho, 'rb').read(); p = 100; formas = []
-    while p < len(b):
-        tam = struct.unpack('>i', b[p + 4:p + 8])[0] * 2; r = b[p + 8:p + 8 + tam]; p += 8 + tam
-        tipo = struct.unpack('<i', r[:4])[0]
-        if tipo not in (5, 15, 25): formas.append([]); continue
-        nparts, npts = struct.unpack('<ii', r[36:44])
-        partes = list(struct.unpack(f'<{nparts}i', r[44:44 + 4 * nparts])) + [npts]
-        o = 44 + 4 * nparts
-        pts = [struct.unpack('<dd', r[o + 16 * i:o + 16 * i + 16]) for i in range(npts)]
-        formas.append([pts[partes[i]:partes[i + 1]] for i in range(nparts)])
-    return formas
-
 def simplifica(pts, tol):   # Douglas-Peucker, sem recursao
     if len(pts) < 4: return pts
     manter = [False] * len(pts); manter[0] = manter[-1] = True

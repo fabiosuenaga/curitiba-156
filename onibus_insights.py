@@ -1,12 +1,15 @@
 # Pontos de atenção do painel dos ônibus, por regras fixas sobre os arquivos de onibus.py.
 # Uso: python3 onibus_insights.py dados   (depois de onibus.py)
-# Gera onibus_insights.json: escopo ('Toda a rede' ou o código da linha), ordem, classe, titulo, texto.
+# Gera onibus_insights.json: escopo ('Toda a rede', o código da linha, o bairro ou a regional), ordem, classe, titulo, texto.
 import json, os, sys
 
 DADOS = sys.argv[1]
 REDE = 'Toda a rede'
 MIN_LINHA = 200      # partidas programadas para a linha entrar nas comparações
 MIN_HORA = 20        # partidas observadas para uma hora da linha contar
+MIN_AREA = 200       # partidas programadas para um bairro entrar nas comparações
+MIN_HORA_AREA = 50   # partidas observadas para uma hora do bairro ou da regional contar
+MIN_LINHA_AREA = 100 # partidas programadas da linha no bairro ou na regional para ela ser citada
 MAXIMO = 6
 
 
@@ -28,6 +31,7 @@ def lista(nomes):
 
 
 resumo, linhas, horas, dias = le('onibus_resumo'), le('onibus_linhas'), le('onibus_horas'), le('onibus_dias')
+areas, linhas_area = le('onibus_areas'), le('onibus_linhas_area')
 rede = next(r for r in resumo if r['escopo'] == REDE)
 grandes = [l for l in linhas if l['programadas'] >= MIN_LINHA]
 rotulo = lambda l: f"{l['nome']} ({l['linha']})"
@@ -35,8 +39,8 @@ sem = lambda r: round(100 - r['pct_observadas'], 1)
 saida = []
 
 
-def junta(escopo, itens):
-    for ordem, (classe, titulo, texto) in enumerate(itens[:MAXIMO], 1):
+def junta(escopo, itens, maximo=MAXIMO):
+    for ordem, (classe, titulo, texto) in enumerate(itens[:maximo], 1):
         saida.append({'escopo': escopo, 'ordem': ordem, 'classe': classe, 'titulo': titulo, 'texto': texto})
 
 
@@ -48,6 +52,12 @@ melhor = max(hr, key=lambda h: h['pct_no_horario'])
 itens.append(('Deficiência', f"Pior hora: das {pior['hora']}h às {pior['hora'] + 1}h",
               f"Só {n(pior['pct_no_horario'])}% das partidas saem no horário nessa faixa, contra {n(melhor['pct_no_horario'])}% "
               f"às {melhor['hora']}h. {n(pior['pct_atrasadas'])}% saem atrasadas e {n(pior['pct_adiantadas'])}% adiantadas."))
+
+regs = [a for a in areas if a['tipo'] == 'regional']
+pr, mr = min(regs, key=lambda a: a['pct_no_horario']), max(regs, key=lambda a: a['pct_no_horario'])
+itens.append(('Deficiência', f"Regional menos pontual: {pr['area'].replace('Regional ', '')}",
+              f"{n(pr['pct_no_horario'])}% das partidas que saem de pontos da regional estão no horário, contra "
+              f"{n(mr['pct_no_horario'])}% na {mr['area']}. São {i(pr['programadas'])} partidas programadas em {i(pr['pontos'])} pontos."))
 
 cronicas = sorted([l for l in grandes if l['pct_atrasadas'] >= 25], key=lambda l: -l['pct_atrasadas'])
 if cronicas:
@@ -81,7 +91,7 @@ if boas:
                   f"Têm pelo menos 95% das partidas no horário e quase nenhuma sem registro, como "
                   + lista([rotulo(l) for l in sorted(boas, key=lambda l: -l['pct_no_horario'])[:3]])
                   + '. Vale estudar o que elas têm em comum: trajeto, folga na tabela ou operação.'))
-junta(REDE, itens)
+junta(REDE, itens, MAXIMO + 1)
 
 # ---------- Cada linha ----------
 for l in grandes:
@@ -116,6 +126,57 @@ for l in grandes:
                       f"{n(l['pct_no_horario'])}% das partidas no horário e {n(l['pct_observadas'])}% encontradas no GPS. "
                       f"Serve de comparação para linhas parecidas."))
     junta(l['linha'], itens)
+
+# ---------- Cada bairro e cada regional ----------
+bairros = [a for a in areas if a['tipo'] == 'bairro' and a['programadas'] >= MIN_AREA]
+for a in regs + bairros:
+    itens = []
+    eh_regional = a['tipo'] == 'regional'
+    aqui = 'da regional' if eh_regional else 'do bairro'
+    dif = a['pct_no_horario'] - rede['pct_no_horario']
+    if dif <= -5:
+        itens.append(('Deficiência', 'Menos pontual que a rede',
+                      f"{n(a['pct_no_horario'])}% das partidas que saem de pontos {aqui} estão no horário, "
+                      f"{n(-dif)} pontos abaixo da rede ({n(rede['pct_no_horario'])}%)."))
+    if a['pct_atrasadas'] >= rede['pct_atrasadas'] + 5:
+        itens.append(('Deficiência', 'Mais atrasos que a rede',
+                      f"{n(a['pct_atrasadas'])}% das partidas saem mais de 5 minutos depois do horário; na rede, {n(rede['pct_atrasadas'])}%. "
+                      f"1 em cada 10 sai com {n(a['atraso_p90_min'])} minutos ou mais de atraso."))
+    if a['pct_adiantadas'] >= rede['pct_adiantadas'] + 5:
+        itens.append(('Deficiência', 'Mais partidas adiantadas que a rede',
+                      f"{n(a['pct_adiantadas'])}% das partidas saem mais de 1 minuto antes do horário; na rede, {n(rede['pct_adiantadas'])}%. "
+                      f"Em linhas com ônibus a cada poucos minutos, isso pesa menos."))
+    if sem(a) >= 10:
+        itens.append(('Deficiência', 'Muitas partidas sem registro',
+                      f"{n(sem(a))}% das {i(a['programadas'])} partidas programadas não apareceram no GPS: viagem não feita, "
+                      f"atraso acima de 30 minutos ou falha de sinal. Na rede, {n(sem(rede))}%."))
+    if eh_regional:
+        dentro = [b for b in bairros if b['regional'] == a['area']]
+        if len(dentro) > 1:
+            pb = min(dentro, key=lambda b: b['pct_no_horario'])
+            if pb['pct_no_horario'] <= a['pct_no_horario'] - 5:
+                itens.append(('Deficiência', f"Bairro menos pontual da regional: {pb['area']}",
+                              f"{n(pb['pct_no_horario'])}% das partidas no horário, contra {n(a['pct_no_horario'])}% na regional inteira. "
+                              f"São {i(pb['programadas'])} partidas programadas em {i(pb['pontos'])} pontos."))
+    la = [l for l in linhas_area if l['area'] == a['area'] and l['programadas'] >= MIN_LINHA_AREA]
+    if la:
+        pl = min(la, key=lambda l: l['pct_no_horario'])
+        if pl['pct_no_horario'] <= a['pct_no_horario'] - 15:
+            itens.append(('Deficiência', f"Linha menos pontual aqui: {rotulo(pl)}",
+                          f"Só {n(pl['pct_no_horario'])}% das {i(pl['programadas'])} partidas dela que saem de pontos {aqui} estão no horário; "
+                          f"{n(pl['pct_atrasadas'])}% saem atrasadas e {n(pl['pct_adiantadas'])}% adiantadas."))
+    ha = [h for h in horas if h['escopo'] == a['area'] and h['observadas'] >= MIN_HORA_AREA]
+    if ha:
+        ph = min(ha, key=lambda h: h['pct_no_horario'])
+        if ph['pct_no_horario'] <= a['pct_no_horario'] - 10:
+            itens.append(('Oportunidade', f"Hora crítica: das {ph['hora']}h às {ph['hora'] + 1}h",
+                          f"Nessa faixa só {n(ph['pct_no_horario'])}% das partidas saem no horário, contra {n(a['pct_no_horario'])}% "
+                          f"no dia inteiro. É o horário em que rever a tabela ou reforçar as linhas rende mais."))
+    if dif >= 5 and a['pct_observadas'] >= 95:
+        itens.append(('Oportunidade', 'Mais pontual que a rede',
+                      f"{n(a['pct_no_horario'])}% das partidas no horário, {n(dif)} pontos acima da rede, e {n(a['pct_observadas'])}% "
+                      f"encontradas no GPS. Serve de comparação para pontos parecidos."))
+    junta(a['area'], itens)
 
 meta = [{'label': 'Como é feito', 'value': 'Regras fixas aplicadas aos arquivos de onibus.py; veja onibus_insights.py'},
         {'label': 'Script', 'value': 'onibus_insights.py'}]

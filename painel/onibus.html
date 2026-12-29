@@ -101,6 +101,7 @@
   .bus-horas { position: relative; min-height: 280px; }
   .bus-rolagem { overflow-x: auto; max-height: 560px; overflow-y: auto; }
   .bus-linha-sel td { font-weight: 700; }
+  .c156-card[hidden] { display: none; }
   tr[data-key].bus-clicavel { cursor: pointer; }
 </style>
 <div class="c156">
@@ -115,6 +116,10 @@
     <div class="c156-top-ctl">
       <!--site:nav-->
       <div class="c156-filter" id="filtro">
+        <span class="c156-filter-label">Regional</span>
+        <select class="dash-select" data-draw="sel-regional" aria-label="Regional"></select>
+        <span class="c156-filter-label">Bairro</span>
+        <select class="dash-select" data-draw="sel-bairro" aria-label="Bairro"></select>
         <span class="c156-filter-label">Linha</span>
         <select class="dash-select" data-draw="sel-linha" aria-label="Linha"></select>
         <button type="button" class="c156-btn" data-acao="limpar" hidden>Ver toda a rede</button>
@@ -124,7 +129,7 @@
     </div>
   </header>
 
-  <p class="c156-lede" id="resumo">Em <b class="dash-skeleton" data-wait="onibus_resumo" data-draw="nome">—</b>, <b class="dash-skeleton" data-wait="onibus_resumo" data-draw="l-hor">—</b> das partidas encontradas no GPS saíram no horário, <b class="dash-skeleton" data-wait="onibus_resumo" data-draw="l-atr">—</b> saíram atrasadas e <b class="dash-skeleton" data-wait="onibus_resumo" data-draw="l-adi">—</b> adiantadas. Metade das partidas saiu até <b class="dash-skeleton" data-wait="onibus_resumo" data-draw="l-med">—</b> depois do horário da tabela.</p>
+  <p class="c156-lede" id="resumo"><b class="dash-skeleton" data-wait="onibus_resumo" data-draw="onde">—</b>, <b class="dash-skeleton" data-wait="onibus_resumo" data-draw="l-hor">—</b> das partidas encontradas no GPS saíram no horário, <b class="dash-skeleton" data-wait="onibus_resumo" data-draw="l-atr">—</b> saíram atrasadas e <b class="dash-skeleton" data-wait="onibus_resumo" data-draw="l-adi">—</b> adiantadas. Metade das partidas saiu até <b class="dash-skeleton" data-wait="onibus_resumo" data-draw="l-med">—</b> depois do horário da tabela.</p>
 
   <div class="c156-grid">
     <div class="c156-card c156-kpi c156-s3" id="card-horario" data-embeddable>
@@ -148,16 +153,16 @@
       <p class="c156-card-sub"><span data-draw="c-sem-n">—</span> de <span data-draw="c-prog">—</span> programadas não apareceram no GPS</p>
     </div>
 
-    <p class="c156-note c156-s12">Cada partida da tabela de horários foi procurada no registro de GPS dos ônibus da mesma linha, no ponto de onde ela deveria sair. “Sem registro” junta viagem que não aconteceu, ônibus mais de 30 minutos atrasado e falha de sinal: a base não separa os três casos.</p>
+    <p class="c156-note c156-s12">Cada partida da tabela de horários foi procurada no registro de GPS dos ônibus da mesma linha, no ponto de onde ela deveria sair. “Sem registro” junta viagem que não aconteceu, ônibus mais de 30 minutos atrasado e falha de sinal: a base não separa os três casos. <span data-draw="nota-area"></span></p>
 
     <section class="c156-card c156-s12" id="sec-insights" data-embeddable>
-      <h2 class="c156-h2">Pontos de atenção em <span data-draw="nome">—</span></h2>
+      <h2 class="c156-h2">Pontos de atenção: <span data-draw="nome">—</span></h2>
       <p class="c156-note">Sinais de deficiência e oportunidades de melhoria, tirados dos dados por regras fixas. São indícios para investigar, não conclusões: o GPS não diz por que um ônibus atrasou.</p>
       <div class="c156-insights dash-skeleton" data-wait="onibus_insights" data-draw="insights" data-source="onibus_insights"></div>
     </section>
 
     <section class="c156-card c156-s8" id="sec-horas" data-embeddable>
-      <h2 class="c156-h2">Pontualidade por hora do dia em <span data-draw="nome">—</span></h2>
+      <h2 class="c156-h2">Pontualidade por hora do dia: <span data-draw="nome">—</span></h2>
       <div class="c156-chart bus-horas dash-skeleton" data-wait="onibus_horas" data-draw="g-horas" data-source="onibus_horas"></div>
       <ul class="bus-legenda"><li><i class="bus-ok"></i>No horário</li><li><i class="bus-adi"></i>Adiantadas</li><li><i class="bus-atr"></i>Atrasadas</li></ul>
       <p class="c156-note">Parte de cada cor nas partidas encontradas no GPS, pela hora programada. A madrugada (antes das 5h) fica de fora.</p>
@@ -174,6 +179,43 @@
       <p class="c156-note">Só dias úteis. A tabela de horários muda aos sábados, domingos e feriados, que não entraram nesta amostra.</p>
     </section>
 
+    <section class="c156-card c156-s5" id="sec-mapa" data-embeddable>
+      <div class="c156-sec-head">
+        <h2 class="c156-h2">Mapa dos bairros</h2>
+        <select class="dash-select" data-acao="metrica" aria-label="Colorir o mapa por">
+          <option value="pct_no_horario">Partidas no horário</option>
+          <option value="pct_atrasadas">Partidas atrasadas</option>
+          <option value="pct_adiantadas">Partidas adiantadas</option>
+          <option value="pct_sem">Partidas sem registro</option>
+          <option value="programadas">Partidas programadas</option>
+        </select>
+      </div>
+      <p class="c156-note">Cada partida conta no bairro onde fica o ponto de onde ela sai. Quanto mais forte a cor, maior o valor. Em cinza, bairros com menos de 200 partidas programadas nos dias analisados. Clique em um bairro para filtrar a página e clique de novo para desfazer.</p>
+      <div class="c156-chart c156-mapa dash-skeleton" data-wait="mapa" data-draw="g-mapa" data-source="mapa onibus_areas"></div>
+    </section>
+
+    <section class="c156-card c156-s7" id="sec-regionais" data-embeddable>
+      <h2 class="c156-h2">Por regional</h2>
+      <div class="c156-table-wrap">
+        <table class="c156-table" data-source="onibus_areas" data-row-key="area">
+          <thead><tr><th data-field="area">Regional</th><th class="c156-num" data-field="programadas">Partidas</th><th>Como saíram</th><th class="c156-num" data-field="pct_no_horario">No horário</th><th class="c156-num" data-field="pct_atrasadas">Atrasadas</th><th class="c156-num" data-field="pct_adiantadas">Adiantadas</th><th class="c156-num" data-field="pct_observadas">Com registro</th></tr></thead>
+          <tbody class="dash-skeleton" data-wait="onibus_areas" data-draw="t-regionais"></tbody>
+        </table>
+      </div>
+      <p class="c156-note">Da menos pontual para a mais pontual. Clique em uma regional para filtrar a página. O número fala dos pontos de partida que ficam na regional, quase sempre terminais e pontos finais, não de todos os pontos por onde o ônibus passa.</p>
+    </section>
+
+    <section class="c156-card c156-s12" id="sec-bairros" data-embeddable>
+      <h2 class="c156-h2">Bairros<span data-draw="titulo-bairros"></span></h2>
+      <p class="c156-note">Só bairros com pelo menos 200 partidas programadas nos dias analisados, do menos pontual para o mais pontual. O bairro é o do ponto, não o do nome do terminal: o Terminal Pinheirinho, por exemplo, fica no Capão Raso, e o Terminal Capão Raso, no Novo Mundo. Poucos pontos e poucas linhas deixam o número de um bairro sensível a uma linha só.</p>
+      <div class="c156-table-wrap bus-rolagem">
+        <table class="c156-table" data-source="onibus_areas" data-row-key="area">
+          <thead><tr><th data-field="area">Bairro</th><th data-field="regional">Regional</th><th class="c156-num" data-field="pontos">Pontos</th><th class="c156-num" data-field="linhas">Linhas</th><th class="c156-num" data-field="programadas">Partidas</th><th>Como saíram</th><th class="c156-num" data-field="pct_no_horario">No horário</th><th class="c156-num" data-field="pct_atrasadas">Atrasadas</th><th class="c156-num" data-field="pct_adiantadas">Adiantadas</th><th class="c156-num" data-field="pct_observadas">Com registro</th></tr></thead>
+          <tbody class="dash-skeleton" data-wait="onibus_areas" data-draw="t-bairros"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="c156-card c156-s12" id="sec-categorias" data-embeddable>
       <h2 class="c156-h2">Por tipo de linha</h2>
       <div class="c156-table-wrap">
@@ -185,9 +227,20 @@
       <p class="c156-note">Em linhas com ônibus a cada poucos minutos, como Expresso e Ligeirão, o que pesa para o passageiro é o intervalo entre um ônibus e outro, não o horário exato; nelas, “adiantada” muitas vezes é só o ônibus seguinte chegando antes.</p>
     </section>
 
+    <section class="c156-card c156-s12" id="sec-linhas-area" data-embeddable hidden>
+      <h2 class="c156-h2">Linhas que saem de pontos: <span data-draw="nome-area">—</span></h2>
+      <p class="c156-note">Os números valem só para as partidas da linha nos pontos deste recorte, com pelo menos 20 partidas programadas. Segue a ordem escolhida na tabela abaixo. Clique em uma linha para ver o trajeto inteiro dela.</p>
+      <div class="c156-table-wrap bus-rolagem">
+        <table class="c156-table" data-source="onibus_linhas_area" data-row-key="area,linha">
+          <thead><tr><th data-field="nome">Linha</th><th data-field="categoria">Tipo</th><th class="c156-num" data-field="programadas">Partidas</th><th>Como saíram</th><th class="c156-num" data-field="pct_no_horario">No horário</th><th class="c156-num" data-field="pct_atrasadas">Atrasadas</th><th class="c156-num" data-field="pct_adiantadas">Adiantadas</th><th class="c156-num" data-field="atraso_p90_min">1 em 10 sai com (min)</th><th class="c156-num" data-field="pct_observadas">Com registro</th></tr></thead>
+          <tbody data-draw="t-linhas-area"></tbody>
+        </table>
+      </div>
+    </section>
+
     <section class="c156-card c156-s12" id="sec-linhas" data-embeddable>
       <div class="c156-sec-head">
-        <h2 class="c156-h2">Linhas</h2>
+        <h2 class="c156-h2">Linhas, em toda a rede</h2>
         <label class="c156-filter"><span class="c156-filter-label">Ordenar por</span>
           <select class="dash-select" data-acao="ordem" aria-label="Ordenar linhas por">
             <option value="pct_no_horario">Menos partidas no horário</option>
@@ -218,6 +271,7 @@
       <li>As partidas programadas e observadas de cada linha e ponto foram casadas uma a uma, na ordem, do jeito que deixa a soma das diferenças menor. Só casa quem está entre 10 minutos antes e 30 minutos depois do horário. Esse critério favorece a pontualidade: na dúvida, a partida conta como mais perto do horário.</li>
       <li>No horário: de 1 minuto antes a 5 minutos depois. Atrasada: mais de 5 minutos depois. Adiantada: mais de 1 minuto antes.</li>
       <li>Em pontos no meio do trajeto, um ônibus passando no sentido contrário pode ser contado como partida.</li>
+      <li>Bairro e regional: cada partida conta no bairro onde fica o ponto de onde ela sai, pela divisa de bairros do IPPUC. Não é a pontualidade de todos os ônibus que passam pelo bairro: a tabela só traz horário para alguns pontos de cada linha, quase sempre terminais e pontos finais. Bairros sem nenhum desses pontos ficam sem número, e partidas de pontos fora de Curitiba só entram no total da rede.</li>
       <li>Pontos de atenção: gerados por regras fixas, como a pior hora do dia, as linhas em que pelo menos 1 em cada 4 partidas atrasa e as que têm 1 em cada 5 partidas sem registro. Só entram linhas com pelo menos 200 partidas programadas.</li>
       <li>É uma amostra de cinco dias úteis seguidos, não o ano inteiro. Chuva, obras ou um acidente em um desses dias pesam no resultado.</li>
       <li>O número mede a saída do ponto, não o tempo de viagem nem a lotação.</li>
@@ -247,17 +301,28 @@
     s.dataset.source = fonte; s.dataset.field = campo; s.dataset.where = onde;
     return s;
   };
-  // A linha escolhida vem de onibus_linhas; sem escolha, vale a rede inteira, de onibus_resumo.
+  // Bairro ou regional escolhidos; o bairro vale mais que a regional.
+  const area = () => param('bairro') || param('regional');
+  // A linha escolhida vem de onibus_linhas e a área, de onibus_areas; sem escolha, vale a rede inteira, de onibus_resumo.
   const escopo = () => {
     const cod = param('linha');
     if (cod) {
       const d = dash.data('onibus_linhas');
       const r = d.status === 'ok' ? d.data.find((x) => x.linha === cod) : null;
-      return {fonte: 'onibus_linhas', onde: 'linha=' + cod, linha: r, nome: r ? r.nome + ' (' + r.linha + ')' : cod, chaveHoras: cod, status: d.status};
+      const nome = r ? r.nome + ' (' + r.linha + ')' : cod;
+      return {fonte: 'onibus_linhas', onde: 'linha=' + cod, linha: r, nome: 'linha ' + nome, frase: 'Na linha ' + nome, chaveHoras: cod, status: d.status};
+    }
+    const a = area();
+    if (a) {
+      const d = dash.data('onibus_areas');
+      const r = d.status === 'ok' ? d.data.find((x) => x.area === a) : null;
+      const regional = !param('bairro');
+      const nome = regional ? 'regional ' + a.replace('Regional ', '') : 'bairro ' + a;
+      return {fonte: 'onibus_areas', onde: 'area=' + a, linha: r, nome, frase: 'Nos pontos ' + (regional ? 'da ' : 'do ') + nome, chaveHoras: a, status: d.status};
     }
     const d = dash.data('onibus_resumo');
     const r = d.status === 'ok' ? d.data.find((x) => x.escopo === REDE) : null;
-    return {fonte: 'onibus_resumo', onde: 'escopo=' + REDE, linha: r, nome: 'toda a rede', chaveHoras: REDE, status: d.status};
+    return {fonte: 'onibus_resumo', onde: 'escopo=' + REDE, linha: r, nome: 'toda a rede', frase: 'Em toda a rede', chaveHoras: REDE, status: d.status};
   };
   const rede = () => {
     const d = dash.data('onibus_resumo');
@@ -275,16 +340,17 @@
   figura('c-p90', 'atraso_p90_min', fMin);
   figura('c-prog', 'programadas', fInt);
   dash.calc('onibus_sem_registro', {
-    inputs: ['onibus_resumo', 'onibus_linhas'],
+    inputs: ['onibus_resumo', 'onibus_linhas', 'onibus_areas'],
     title: 'Partidas sem registro no GPS',
-    description: 'Programadas menos observadas, e a parte que isso representa, para a rede e para cada linha.',
-    fn: (resumo, linhas) => [...resumo.filter((r) => r.escopo === REDE).map((r) => ({chave: REDE, programadas: r.programadas, observadas: r.observadas})),
-      ...linhas.map((r) => ({chave: r.linha, programadas: r.programadas, observadas: r.observadas}))]
+    description: 'Programadas menos observadas, e a parte que isso representa, para a rede, cada linha, cada bairro e cada regional.',
+    fn: (resumo, linhas, areas) => [...resumo.filter((r) => r.escopo === REDE).map((r) => ({chave: REDE, programadas: r.programadas, observadas: r.observadas})),
+      ...linhas.map((r) => ({chave: r.linha, programadas: r.programadas, observadas: r.observadas})),
+      ...areas.map((r) => ({chave: r.area, programadas: r.programadas, observadas: r.observadas}))]
       .map((r) => ({chave: r.chave, sem_registro: r.programadas - r.observadas, pct_sem_registro: Math.round(1000 * (r.programadas - r.observadas) / r.programadas) / 10})),
   });
   const semRegistro = (nome, campo, fmt) => dash.draw(nome, (el) => {
     const d = dash.data('onibus_sem_registro');
-    const chave = param('linha') || REDE;
+    const chave = escopo().chaveHoras;
     const r = d.status === 'ok' && d.data ? d.data.find((x) => x.chave === chave) : null;
     if (!r) { el.textContent = '—'; return; }
     el.replaceChildren(marca('onibus_sem_registro', campo, 'chave=' + chave, fmt(r[campo])));
@@ -297,6 +363,27 @@
     el.replaceChildren(marca('onibus_resumo', 'pct_no_horario', 'escopo=' + REDE, fPct(r.pct_no_horario)));
   });
   dash.draw('nome', (el) => { el.textContent = escopo().nome; });
+  dash.draw('onde', (el) => { el.textContent = escopo().frase; });
+  dash.draw('nome-area', (el) => { el.textContent = area() ? escopo().nome : '—'; });
+  dash.draw('nota-area', (el) => {
+    el.textContent = !param('linha') && area() ? 'Neste recorte entram só as partidas que saem de pontos dentro ' + (param('bairro') ? 'do bairro' : 'da regional') + ', não todos os ônibus que passam por ali.' : '';
+  });
+  dash.draw('titulo-bairros', (el) => { el.textContent = param('regional') ? ' da ' + param('regional') : ''; });
+  dash.draw('sel-regional', (sel) => {
+    const d = dash.data('onibus_areas');
+    const nomes = d.status === 'ok' ? d.data.filter((r) => r.tipo === 'regional').map((r) => r.area) : [];
+    sel.replaceChildren(new Option('Todas', ''), ...nomes.map((n) => new Option(n.replace('Regional ', ''), n)));
+    sel.value = param('regional');
+    sel.onchange = () => dash.setParams({regional: sel.value || null, bairro: null, linha: null});
+  });
+  dash.draw('sel-bairro', (sel) => {
+    const d = dash.data('onibus_areas');
+    const reg = param('regional');
+    const nomes = d.status === 'ok' ? d.data.filter((r) => r.tipo === 'bairro' && (!reg || r.regional === reg)).map((r) => r.area).sort((a, b) => a.localeCompare(b, 'pt-BR')) : [];
+    sel.replaceChildren(new Option('Todos', ''), ...nomes.map((n) => new Option(n, n)));
+    sel.value = param('bairro');
+    sel.onchange = () => dash.setParams({bairro: sel.value || null, linha: null});
+  });
   dash.draw('periodo', (el) => {
     const d = dash.data('onibus_dias');
     if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
@@ -308,16 +395,16 @@
     const rows = d.status === 'ok' ? [...d.data].sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR')) : [];
     sel.replaceChildren(new Option('Toda a rede', ''), ...rows.map((r) => new Option(r.nome + ' (' + r.linha + ')', r.linha)));
     sel.value = param('linha');
-    sel.onchange = () => dash.setParams({linha: sel.value || null});
+    sel.onchange = () => dash.setParams({linha: sel.value || null, bairro: null, regional: null});
   });
 
   dash.draw('insights', (el) => {
     const d = dash.data('onibus_insights');
     if (d.status === 'error') { el.textContent = 'Não foi possível carregar estes dados.'; return; }
     if (d.status !== 'ok') { el.replaceChildren(); return; }
-    const chave = param('linha') || REDE;
+    const chave = escopo().chaveHoras;
     const rows = d.data.filter((r) => r.escopo === chave).sort((x, y) => x.ordem - y.ordem);
-    if (!rows.length) { el.textContent = 'Nenhum ponto de atenção para esta linha: ela fica perto da média da rede ou tem partidas de menos para as regras.'; return; }
+    if (!rows.length) { el.textContent = 'Nenhum ponto de atenção para este recorte: ele fica perto da média da rede ou tem partidas de menos para as regras.'; return; }
     el.replaceChildren(...rows.map((r) => {
       const c = cria('article', r.classe === 'Oportunidade' ? 'c156-insight c156-insight-opo' : 'c156-insight');
       c.append(cria('span', 'c156-insight-classe', r.classe), cria('p', 'c156-insight-titulo', r.titulo), cria('p', 'c156-insight-texto', r.texto));
@@ -362,28 +449,152 @@
       return tr;
     }));
   });
-  dash.draw('t-linhas', (tb) => {
-    const d = dash.data('onibus_linhas');
-    if (d.status !== 'ok') { aviso(tb, d, 9); return; }
-    const sel = param('linha');
-    const rows = d.data.filter((r) => r.programadas >= MIN_PARTIDAS || r.linha === sel);
+  const ordena = (rows) => {
     const sem = (r) => 100 - r.pct_observadas;
     if (ordem === 'nome') rows.sort((a, b) => a.nome.localeCompare(b.nome, 'pt-BR'));
     else if (ordem === 'pct_no_horario') rows.sort((a, b) => a.pct_no_horario - b.pct_no_horario);
     else if (ordem === 'sem') rows.sort((a, b) => sem(b) - sem(a));
     else rows.sort((a, b) => b[ordem] - a[ordem]);
-    tb.replaceChildren(...rows.map((r) => {
-      const tr = cria('tr', 'bus-clicavel' + (r.linha === sel ? ' bus-linha-sel' : '')); tr.dataset.key = encodeURIComponent(r.linha);
-      tr.tabIndex = 0;
-      tr.append(cria('td', null, r.nome + ' (' + r.linha + ')'), cria('td', null, r.categoria), num(r.programadas, fInt), faixa(r), num(r.pct_no_horario, fPct), num(r.pct_atrasadas, fPct), num(r.pct_adiantadas, fPct), num(r.atraso_p90_min, (v) => nf1.format(v)), num(r.pct_observadas, fPct));
-      const escolhe = () => {
-        dash.setParams({linha: r.linha === sel ? null : r.linha});
-        document.querySelectorAll('#topo').forEach((t) => t.scrollIntoView({behavior: 'smooth'}));
-      };
-      tr.addEventListener('click', escolhe);
-      tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') escolhe(); });
-      return tr;
-    }));
+    return rows;
+  };
+  const linhaDeLinha = (r, chave) => {
+    const sel = param('linha');
+    const tr = cria('tr', 'bus-clicavel' + (r.linha === sel ? ' bus-linha-sel' : '')); tr.dataset.key = chave;
+    tr.tabIndex = 0;
+    tr.append(cria('td', null, r.nome + ' (' + r.linha + ')'), cria('td', null, r.categoria), num(r.programadas, fInt), faixa(r), num(r.pct_no_horario, fPct), num(r.pct_atrasadas, fPct), num(r.pct_adiantadas, fPct), num(r.atraso_p90_min, (v) => nf1.format(v)), num(r.pct_observadas, fPct));
+    const escolhe = () => {
+      dash.setParams(r.linha === sel ? {linha: null} : {linha: r.linha, bairro: null, regional: null});
+      document.querySelectorAll('#topo').forEach((t) => t.scrollIntoView({behavior: 'smooth'}));
+    };
+    tr.addEventListener('click', escolhe);
+    tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') escolhe(); });
+    return tr;
+  };
+  dash.draw('t-linhas', (tb) => {
+    const d = dash.data('onibus_linhas');
+    if (d.status !== 'ok') { aviso(tb, d, 9); return; }
+    const sel = param('linha');
+    tb.replaceChildren(...ordena(d.data.filter((r) => r.programadas >= MIN_PARTIDAS || r.linha === sel)).map((r) => linhaDeLinha(r, encodeURIComponent(r.linha))));
+  });
+  dash.draw('t-linhas-area', (tb) => {
+    const d = dash.data('onibus_linhas_area');
+    const a = param('linha') ? '' : area();
+    if (!a) { tb.replaceChildren(); return; }
+    if (d.status !== 'ok') { aviso(tb, d, 9); return; }
+    const rows = ordena(d.data.filter((r) => r.area === a));
+    if (!rows.length) { aviso(tb, {status: 'ok'}, 9); tb.querySelectorAll('td').forEach((td) => { td.textContent = 'Nenhuma linha com pelo menos 20 partidas programadas neste recorte.'; }); return; }
+    tb.replaceChildren(...rows.map((r) => linhaDeLinha(r, encodeURIComponent(r.area) + ',' + encodeURIComponent(r.linha))));
+  });
+
+  // Bairros e regionais: pelo ponto de onde a partida sai.
+  const linhaDeArea = (r, celulas) => {
+    const sel = area() === r.area;
+    const tr = cria('tr', 'bus-clicavel' + (sel ? ' bus-linha-sel' : '')); tr.dataset.key = encodeURIComponent(r.area);
+    tr.tabIndex = 0;
+    tr.append(...celulas, num(r.programadas, fInt), faixa(r), num(r.pct_no_horario, fPct), num(r.pct_atrasadas, fPct), num(r.pct_adiantadas, fPct), num(r.pct_observadas, fPct));
+    const escolhe = () => {
+      if (r.tipo === 'regional') dash.setParams(param('regional') === r.area && !param('bairro') ? {regional: null} : {regional: r.area, bairro: null, linha: null});
+      else dash.setParams(param('bairro') === r.area ? {bairro: null} : {bairro: r.area, regional: r.regional, linha: null});
+      document.querySelectorAll('#topo').forEach((t) => t.scrollIntoView({behavior: 'smooth'}));
+    };
+    tr.addEventListener('click', escolhe);
+    tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') escolhe(); });
+    return tr;
+  };
+  dash.draw('t-regionais', (tb) => {
+    const d = dash.data('onibus_areas');
+    if (d.status !== 'ok') { aviso(tb, d, 7); return; }
+    tb.replaceChildren(...d.data.filter((r) => r.tipo === 'regional').sort((a, b) => a.pct_no_horario - b.pct_no_horario)
+      .map((r) => linhaDeArea(r, [cria('td', null, r.area.replace('Regional ', ''))])));
+  });
+  dash.draw('t-bairros', (tb) => {
+    const d = dash.data('onibus_areas');
+    if (d.status !== 'ok') { aviso(tb, d, 10); return; }
+    const reg = param('regional');
+    const b = param('bairro');
+    tb.replaceChildren(...d.data.filter((r) => r.tipo === 'bairro' && (!reg || r.regional === reg) && (r.programadas >= MIN_PARTIDAS || r.area === b))
+      .sort((x, y) => x.pct_no_horario - y.pct_no_horario)
+      .map((r) => linhaDeArea(r, [cria('td', null, r.area), cria('td', null, r.regional.replace('Regional ', '')), num(r.pontos, fInt), num(r.linhas, fInt)])));
+  });
+
+  // Mapa: cada bairro pintado pela medida escolhida, em classes de cerca de um quinto dos bairros.
+  const METRICAS = {
+    pct_no_horario: {nome: 'Partidas no horário', fmt: fPct},
+    pct_atrasadas: {nome: 'Partidas atrasadas', fmt: fPct},
+    pct_adiantadas: {nome: 'Partidas adiantadas', fmt: fPct},
+    pct_sem: {nome: 'Partidas sem registro', fmt: fPct},
+    programadas: {nome: 'Partidas programadas', fmt: fInt},
+  };
+  let metrica = 'pct_no_horario';
+  dash.draw('g-mapa', (el) => {
+    const m = dash.data('mapa');
+    const d = dash.data('onibus_areas');
+    if (m.status === 'error' || d.status === 'error') { el.textContent = 'Não foi possível carregar o mapa.'; return; }
+    if (m.status !== 'ok' || d.status !== 'ok') { el.replaceChildren(); return; }
+    const M = METRICAS[metrica];
+    const b = param('bairro');
+    const reg = param('regional');
+    const porNome = new Map(d.data.map((r) => [r.area, r]));
+    const medida = (x) => (metrica === 'pct_sem' ? Math.round(10 * (100 - x.pct_observadas)) / 10 : x[metrica]);
+    const valor = (r) => { const x = porNome.get(r.bairro); return x && x.programadas >= MIN_PARTIDAS && medida(x) != null ? Number(medida(x)) : null; };
+    const valores = m.data.map(valor).filter((v) => v != null);
+    const arred = (v) => (metrica === 'programadas' ? Math.round(v / 100) * 100 : Math.round(v));
+    const cortes = [...new Set(d3.scaleQuantile().domain(valores).range(d3.range(5)).quantiles().map(arred))].sort((x, y) => x - y);
+    const n = cortes.length + 1;
+    const tom = (i) => `color-mix(in srgb, ${dash.colors[0]} ${Math.round(n > 1 ? 12 + 88 * i / (n - 1) : 60)}%, var(--color-panel))`;
+    const classe = d3.scaleThreshold().domain(cortes).range(d3.range(n));
+    const cor = (v) => (v == null ? 'var(--cds-chart-muted)' : tom(classe(v)));
+    const fcorte = (v) => (metrica === 'programadas' ? fInt(v) : v + '%');
+
+    let altura = 0;
+    m.data.forEach((r) => { for (const p of r.caminho.matchAll(/,(-?[\d.]+)/g)) altura = Math.max(altura, Number(p[1])); });
+    const svg = d3.create('svg').attr('viewBox', `0 0 1000 ${Math.ceil(altura) || 1600}`).attr('role', 'img')
+      .attr('aria-label', 'Mapa dos bairros de Curitiba coloridos por ' + M.nome.toLowerCase());
+    const tip = cria('div', 'c156-tip');
+    tip.hidden = true;
+    const linhaTip = (k, v) => { const l = cria('div'); l.append(cria('span', 'c156-tip-k', k + ': '), document.createTextNode(v)); return l; };
+    const mostra = (event, r) => {
+      const x = porNome.get(r.bairro);
+      const linhas = [cria('div', 'c156-tip-t', r.bairro)];
+      if (!x) linhas.push(cria('div', null, 'Nenhum ponto com horário na tabela'));
+      else {
+        linhas.push(linhaTip('Partidas programadas', fInt(x.programadas) + ' em ' + fInt(x.pontos) + (x.pontos === 1 ? ' ponto' : ' pontos')));
+        if (x.pct_no_horario != null) linhas.push(linhaTip('No horário', fPct(x.pct_no_horario)), linhaTip('Atrasadas', fPct(x.pct_atrasadas)), linhaTip('Adiantadas', fPct(x.pct_adiantadas)));
+        linhas.push(linhaTip('Sem registro', fPct(100 - x.pct_observadas)));
+        if (x.programadas < MIN_PARTIDAS) linhas.push(cria('div', 'c156-tip-k', 'Partidas de menos para comparar'));
+      }
+      if (r.regional) linhas.push(linhaTip('Regional', r.regional.replace('Regional ', '')));
+      tip.replaceChildren(...linhas);
+      tip.hidden = false;
+      const [px, py] = d3.pointer(event, el);
+      tip.style.left = Math.max(0, Math.min(px + 12, el.clientWidth - tip.offsetWidth)) + 'px';
+      tip.style.top = Math.max(0, py - tip.offsetHeight - 8) + 'px';
+    };
+    const peso = (x) => (x.bairro === b ? 2 : reg && x.regional === reg ? 1 : 0);
+    svg.append('g').selectAll('path').data([...m.data].sort((x, y) => peso(x) - peso(y))).join('path')
+      .attr('d', (r) => r.caminho)
+      .attr('class', (r) => (r.bairro === b ? 'c156-sel' : !reg ? null : r.regional === reg ? 'c156-dentro' : 'c156-fora'))
+      .style('fill', (r) => cor(valor(r)))
+      .on('pointerenter pointermove', mostra)
+      .on('pointerleave', () => { tip.hidden = true; })
+      .on('click', (event, r) => {
+        if (!porNome.has(r.bairro)) return;
+        dash.setParams(r.bairro === param('bairro') ? {bairro: null} : {bairro: r.bairro, regional: r.regional || null, linha: null});
+      });
+
+    const legenda = cria('div', 'c156-legenda');
+    d3.range(n).forEach((i) => {
+      const item = cria('span');
+      const q = cria('span', 'c156-legenda-cor');
+      q.style.backgroundColor = tom(i);
+      const txt = n === 1 ? 'todos os bairros'
+        : i === 0 ? 'menos de ' + fcorte(cortes[0])
+        : i === n - 1 ? fcorte(cortes[n - 2]) + ' ou mais'
+        : 'de ' + fcorte(cortes[i - 1]) + ' a menos de ' + fcorte(cortes[i]);
+      item.append(q, document.createTextNode(txt));
+      legenda.append(item);
+    });
+    el.replaceChildren(svg.node(), tip, legenda);
   });
 
   // Barras empilhadas por hora programada: no horário, adiantadas e atrasadas.
@@ -393,7 +604,7 @@
     if (d.status !== 'ok') { el.replaceChildren(); return; }
     const chave = escopo().chaveHoras;
     const rows = d.data.filter((r) => r.escopo === chave && r.observadas > 0).sort((a, b) => a.hora - b.hora);
-    if (!rows.length) { el.textContent = 'Sem partidas encontradas no GPS para esta linha.'; return; }
+    if (!rows.length) { el.textContent = 'Sem partidas encontradas no GPS para este recorte.'; return; }
     const w = el.clientWidth || 600, h = 280, m = {top: 10, right: 8, bottom: 26, left: 40};
     const x = d3.scaleBand().domain(d3.range(5, 24)).range([m.left, w - m.right]).padding(0.18);
     const y = d3.scaleLinear().domain([0, 100]).range([h - m.bottom, m.top]);
@@ -437,16 +648,21 @@
   });
 
   document.querySelectorAll('[data-acao="limpar"]').forEach((btn) => {
-    btn.addEventListener('click', () => dash.setParams({linha: null}));
+    btn.addEventListener('click', () => dash.setParams({linha: null, bairro: null, regional: null}));
   });
   document.querySelectorAll('[data-acao="ordem"]').forEach((sel) => {
-    sel.addEventListener('change', () => { ordem = sel.value; dash.draw('t-linhas'); });
+    sel.addEventListener('change', () => { ordem = sel.value; dash.draw('t-linhas'); dash.draw('t-linhas-area'); });
+  });
+  document.querySelectorAll('[data-acao="metrica"]').forEach((sel) => {
+    sel.addEventListener('change', () => { metrica = sel.value; dash.draw('g-mapa'); });
   });
   dash.onData(() => {
     document.querySelectorAll('[data-wait]').forEach((el) => {
       if (dash.data(el.dataset.wait).status !== 'loading') el.classList.remove('dash-skeleton');
     });
-    document.querySelectorAll('[data-acao="limpar"]').forEach((btn) => { btn.hidden = !param('linha'); });
+    document.querySelectorAll('[data-acao="limpar"]').forEach((btn) => { btn.hidden = !(param('linha') || area()); });
+    // A seção some antes do desenho: quem está escondido não é redesenhado.
+    document.querySelectorAll('#sec-linhas-area').forEach((sec) => { sec.hidden = !!param('linha') || !area(); });
   });
 })();
 </script>
