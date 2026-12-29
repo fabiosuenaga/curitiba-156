@@ -132,6 +132,7 @@
         <span class="c156-filter-label">Linha</span>
         <select class="dash-select" data-draw="sel-linha" aria-label="Linha"></select>
         <button type="button" class="c156-btn" data-acao="limpar" hidden>Ver toda a rede</button>
+        <a class="c156-btn" data-draw="link-ficha" href="linha.html" hidden style="text-decoration: none;">Abrir a ficha da linha</a>
       </div>
       <p class="c156-updated">Dias analisados: <span data-draw="periodo">—</span></p>
       <!--site:tema-->
@@ -411,6 +412,7 @@
     el.replaceChildren(marca('onibus_resumo', 'pct_no_horario', 'escopo=' + REDE, fPct(r.pct_no_horario)));
   });
   dash.draw('nome', (el) => { el.textContent = escopo().nome; });
+  dash.draw('link-ficha', (el) => { el.setAttribute('href', 'linha.html#' + new URLSearchParams({linha: param('linha')}).toString()); });
   dash.draw('onde', (el) => { el.textContent = escopo().frase; });
   dash.draw('nome-area', (el) => { el.textContent = area() ? escopo().nome : '—'; });
   dash.draw('nota-fora', (el) => {
@@ -936,6 +938,7 @@
       if (dash.data(el.dataset.wait).status !== 'loading') el.classList.remove('dash-skeleton');
     });
     document.querySelectorAll('[data-acao="limpar"]').forEach((btn) => { btn.hidden = !(param('linha') || area()); });
+    document.querySelectorAll('[data-draw="link-ficha"]').forEach((a) => { a.hidden = !param('linha'); });
     document.querySelectorAll('[data-draw="nota-intervalo"]').forEach((p) => { p.hidden = !(param('linha') && intervaloDe(param('linha'))); });
     // A seção some antes do desenho: quem está escondido não é redesenhado.
     document.querySelectorAll('#sec-linhas-area').forEach((sec) => { sec.hidden = !!param('linha') || !area(); });

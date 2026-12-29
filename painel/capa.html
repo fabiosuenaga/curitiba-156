@@ -145,8 +145,8 @@
     <h1 class="capa-h1">Como a cidade funciona no seu bairro?</h1>
     <p class="c156-lede">O que os moradores pedem à prefeitura, se o ônibus sai no horário e a que distância ficam o posto de saúde, a creche e a escola. Tudo com dados abertos, em uma ficha por bairro.</p>
     <div class="capa-busca">
-      <label for="busca-bairro">Digite o nome do seu bairro</label>
-      <input id="busca-bairro" type="search" autocomplete="off" spellcheck="false" placeholder="Ex.: Portão, Sítio Cercado, Centro" role="combobox" aria-expanded="false" aria-controls="lista-bairros" aria-autocomplete="list">
+      <label for="busca-bairro">Digite o nome do seu bairro ou da sua linha de ônibus</label>
+      <input id="busca-bairro" type="search" autocomplete="off" spellcheck="false" placeholder="Ex.: Portão, Sítio Cercado, Interbairros, 203" role="combobox" aria-expanded="false" aria-controls="lista-bairros" aria-autocomplete="list">
       <ul class="capa-lista" id="lista-bairros" role="listbox" hidden></ul>
     </div>
   </div>
@@ -212,8 +212,11 @@
     const q = semAcento(entrada.value);
     const m = linhas('mapa') || [];
     if (!q) return [];
-    const nomes = m.map((r) => ({nome: r.bairro, regional: (r.regional || '').replace('Regional ', ''), chave: semAcento(r.bairro)})).filter((r) => r.chave.includes(q));
-    return nomes.sort((a, b) => (b.chave.startsWith(q) - a.chave.startsWith(q)) || a.nome.localeCompare(b.nome, 'pt-BR')).slice(0, MAX_SUGESTOES);
+    const nomes = m.map((r) => ({nome: r.bairro, sub: 'Bairro · Regional ' + (r.regional || '').replace('Regional ', ''), chave: semAcento(r.bairro), href: ficha(r.bairro), linha: 0}));
+    // Linhas de ônibus: pelo nome ou pelo número; o número exato vem primeiro.
+    (linhas('onibus_linhas') || []).forEach((r) => nomes.push({nome: r.nome + ' (' + r.linha + ')', sub: 'Linha de ônibus · ' + r.categoria, chave: semAcento(r.nome + ' ' + r.linha),
+      href: 'linha.html#' + new URLSearchParams({linha: r.linha}).toString(), linha: 1, exata: r.linha.toLowerCase() === q}));
+    return nomes.filter((r) => r.chave.includes(q)).sort((a, b) => ((b.exata || 0) - (a.exata || 0)) || (b.chave.startsWith(q) - a.chave.startsWith(q)) || (a.linha - b.linha) || a.nome.localeCompare(b.nome, 'pt-BR')).slice(0, MAX_SUGESTOES);
   };
   const mostra = () => {
     const rows = achados();
@@ -222,11 +225,11 @@
     lista.hidden = !aberto;
     entrada.setAttribute('aria-expanded', String(aberto));
     if (!aberto) return;
-    if (!rows.length) { lista.replaceChildren(cria('li', 'capa-vazio', linhas('mapa') ? 'Nenhum bairro de Curitiba com esse nome.' : 'Carregando a lista de bairros…')); return; }
+    if (!rows.length) { lista.replaceChildren(cria('li', 'capa-vazio', linhas('mapa') ? 'Nenhum bairro ou linha de ônibus com esse nome.' : 'Carregando a lista de bairros…')); return; }
     lista.replaceChildren(...rows.map((r, i) => {
       const li = cria('li'); li.setAttribute('role', 'presentation');
-      const a = cria('a', null, r.nome); a.href = ficha(r.nome); a.setAttribute('role', 'option'); a.setAttribute('aria-selected', String(i === marcado));
-      a.append(cria('span', null, 'Regional ' + r.regional));
+      const a = cria('a', null, r.nome); a.href = r.href; a.setAttribute('role', 'option'); a.setAttribute('aria-selected', String(i === marcado));
+      a.append(cria('span', null, r.sub));
       li.append(a); return li;
     }));
   };
@@ -239,7 +242,7 @@
       ev.preventDefault();
       marcado = (marcado + (ev.key === 'ArrowDown' ? 1 : rows.length - 1)) % rows.length;
       mostra();
-    } else if (ev.key === 'Enter' && rows.length) { location.href = ficha(rows[marcado].nome); }
+    } else if (ev.key === 'Enter' && rows.length) { location.href = rows[marcado].href; }
     else if (ev.key === 'Escape') { entrada.value = ''; mostra(); }
   });
   document.addEventListener('click', (ev) => { if (!ev.target.closest('.capa-busca')) { lista.hidden = true; entrada.setAttribute('aria-expanded', 'false'); } });
@@ -302,6 +305,7 @@
     document.querySelectorAll('[data-wait]').forEach((el) => {
       if (dash.data(el.dataset.wait).status !== 'loading') el.classList.remove('dash-skeleton');
     });
+    dash.data('onibus_linhas');
     if (document.activeElement === entrada) mostra();
   });
 })();

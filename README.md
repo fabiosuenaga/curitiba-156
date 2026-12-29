@@ -92,6 +92,10 @@ python3 acesso.py dados PASTA/AAAA_MM_DD_pontosLinha.json.xz   # o arquivo de po
 
 `painel/bairro.html` junta, para um bairro, os números dos três painéis (156, ônibus e acesso), sempre ao lado do número da cidade, com link próprio para compartilhar (`bairro.html#bairro=Portão`). Dá para pôr um segundo bairro ao lado (`bairro.html#bairro=Portão&comparar=Batel`). Não tem script de dados: lê os mesmos arquivos de `dados/`.
 
+## Página Minha linha
+
+`painel/linha.html` é a ficha de uma linha de ônibus (`linha.html#linha=040`): pontualidade ao lado da rede, espera no ponto nas linhas frequentes, pontos de atenção, semana a semana, hora do dia e os bairros de onde ela sai. Também não tem script de dados próprio. A busca da capa aceita nome de bairro e nome ou número de linha.
+
 ## Estrutura
 
 | Caminho | Conteúdo |

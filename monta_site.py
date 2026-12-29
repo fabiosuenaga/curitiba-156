@@ -1,7 +1,7 @@
 # Monta o site estático em site/ a partir das páginas do painel e dos dados gerados.
 # Uso: python3 monta_site.py
 # Gera site/index.html (capa, de painel/capa.html), site/156.html (de painel/index.html), site/onibus.html,
-# site/acesso.html e site/bairro.html e copia todos os JSON de dados/ para site/dados/
+# site/acesso.html, site/bairro.html e site/linha.html e copia todos os JSON de dados/ para site/dados/
 # (as páginas e os dados são gerados e ficam fora do git). Os arquivos site/dash.js, site/base.css,
 # site/logo.svg, site/favicon.svg, site/og.png (imagem da pré-visualização dos links) e site/lib/ são fixos
 # e não são tocados.
@@ -27,6 +27,9 @@ PAGINAS = [
     ('bairro.html', 'bairro.html', 'bairro.html', 'Meu bairro', 'Meu bairro · Curitiba',
      'A ficha de cada bairro de Curitiba: o que os moradores pedem à Central 156, a pontualidade dos ônibus e a distância '
      'até o posto de saúde, a creche e a escola. Painel independente com dados abertos.'),
+    ('linha.html', 'linha.html', 'linha.html', 'Minha linha', 'Minha linha · Curitiba',
+     'A ficha de cada linha de ônibus de Curitiba: quantas partidas saem no horário, em que horas ela atrasa mais, '
+     'quanto se espera no ponto e como ela vem andando semana a semana. Painel independente com dados abertos da URBS.'),
 ]
 MOLDE = '''<!doctype html>
 <html lang="pt-BR">
