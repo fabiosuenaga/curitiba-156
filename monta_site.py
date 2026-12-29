@@ -1,6 +1,6 @@
 # Monta o site estático em site/ a partir das páginas do painel e dos dados gerados.
 # Uso: python3 monta_site.py
-# Gera site/index.html e site/onibus.html e copia todos os JSON de dados/ para site/dados/
+# Gera site/index.html, site/onibus.html e site/acesso.html e copia todos os JSON de dados/ para site/dados/
 # (os três são gerados e ficam fora do git). Os arquivos site/dash.js, site/base.css,
 # site/logo.svg, site/favicon.svg e site/lib/ são fixos e não são tocados.
 import glob, os, re, shutil
@@ -14,6 +14,9 @@ PAGINAS = [
     ('onibus.html', 'onibus.html', 'Ônibus', 'De Olho no Ônibus · Curitiba',
      'Pontualidade dos ônibus de Curitiba: o que a tabela de horários promete e o que o GPS registra, por linha, por hora '
      'do dia, por bairro e por regional. Painel independente com dados abertos da URBS.'),
+    ('acesso.html', 'acesso.html', 'Acesso', 'De Olho no Acesso · Curitiba',
+     'Quem mora longe do posto de saúde, da creche, da escola, do CRAS e da UPA em Curitiba, por regional e por bairro. '
+     'Painel independente com dados abertos do IPPUC, do IBGE e da URBS.'),
 ]
 MOLDE = '''<!doctype html>
 <html lang="pt-BR">

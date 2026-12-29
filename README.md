@@ -70,6 +70,19 @@ python3 onibus_insights.py dados           # pontos de atenção, depois do onib
 
 O método e os limites estão no alto de `onibus.py` e nas notas da página. Partidas que aparecem na tabela sem veículo (operadores fora do registro de GPS, quase sempre em linhas metropolitanas) ficam fora da conta. O recorte por bairro e regional usa o bairro onde fica o ponto de partida (divisa do IPPUC em `dados/ippuc`) e precisa de `dados/mapa.json`, gerado antes por `mapa.py`; ele fala dos pontos com horário na tabela, quase sempre terminais e pontos finais, não de todos os ônibus que passam pelo bairro. Em resumo: cada partida programada é procurada no GPS dos ônibus da mesma linha, a até 100 metros do ponto, e conta como "no horário" se saiu de 1 minuto antes a 5 minutos depois.
 
+## Painel de acesso a serviços
+
+A página `painel/acesso.html` mostra quantos moradores ficam longe da unidade de saúde, do CMEI, da escola municipal, do CRAS, da UPA e do ponto de ônibus mais próximos, por regional e por bairro.
+
+```sh
+python3 acesso.py dados PASTA/AAAA_MM_DD_pontosLinha.json.xz   # o arquivo de pontos da URBS é opcional
+```
+
+- Unidades: cadastros de equipamentos do IPPUC, em `dados/ippuc/equipamentos/` (baixados de `https://ippuc.org.br/geodownloads/geo.htm`, arquivos `*_SIRGAS.zip`). Eles não são atualizados sozinhos: para renovar, baixe de novo e troque os arquivos.
+- Moradores: setores do Censo 2022 reduzidos a um ponto cada, em `dados/ibge_censo2022_setores_curitiba.csv`, gerado uma vez por `setores.py` a partir da malha de setores com atributos do IBGE (Paraná, 27 MB, não versionada).
+- Distância em linha reta do centro do setor até a unidade mais próxima. Os limites de "longe" estão no alto de `acesso.py` e são escolha deste projeto.
+- Distância não é necessidade: bairros de renda alta têm poucas unidades municipais e aparecem "longe". A página avisa isso; não há renda por setor nos dados usados.
+
 ## Estrutura
 
 | Caminho | Conteúdo |
@@ -79,6 +92,8 @@ O método e os limites estão no alto de `onibus.py` e nas notas da página. Par
 | `gargalos.py` | Pedidos parados por serviço e por órgão, em cada local (`gargalos_*.json`) |
 | `onibus.py` | Pontualidade dos ônibus por linha, hora, dia, bairro e regional (`onibus_*.json`) |
 | `insights.py` | Pontos de atenção de cada local (`insights.json`) |
+| `acesso.py` | Moradores longe de cada serviço público, unidades e pontos de atenção (`acesso*.json`) |
+| `setores.py` | Reduz a malha de setores do Censo a um ponto por setor de Curitiba (roda uma vez) |
 | `atualiza.py` | Baixa os arquivos mais recentes e roda todos os scripts acima, com conferência no fim |
 | `mapa.py` | Contornos simplificados dos bairros, prontos para desenho (`mapa.json`) |
 | `dados/` | Arquivos gerados e as fontes do IBGE e do IPPUC |

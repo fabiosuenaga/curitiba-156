@@ -1,6 +1,6 @@
 # Funções usadas por agrega.py, gargalos.py, mapa.py, insights.py e onibus.py:
 # nomes de bairros, população do Censo, regional de cada bairro e leitura do .dbf e do .shp.
-import csv, os, re, struct, unicodedata, datetime as D
+import csv, math, os, re, struct, unicodedata, datetime as D
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
 CENSO = os.path.join(AQUI, 'dados', 'ibge_censo2022_bairros_basico_BR.csv')
@@ -68,6 +68,59 @@ def ler_shp(caminho):
         pts = [struct.unpack('<dd', r[o + 16 * i:o + 16 * i + 16]) for i in range(npts)]
         formas.append([pts[partes[i]:partes[i + 1]] for i in range(nparts)])
     return formas
+
+def utm22s(lat, lon):
+    """Latitude e longitude (graus) para SIRGAS 2000 / UTM 22S (metros), como no shapefile do IPPUC."""
+    a, f, k0 = 6378137.0, 1 / 298.257222101, 0.9996
+    e2 = f * (2 - f)
+    ep2 = e2 / (1 - e2)
+    fi, dl = math.radians(lat), math.radians(lon + 51)
+    sen, cos, tan = math.sin(fi), math.cos(fi), math.tan(fi)
+    N = a / math.sqrt(1 - e2 * sen * sen)
+    T, C, A = tan * tan, ep2 * cos * cos, dl * cos
+    M = a * ((1 - e2 / 4 - 3 * e2 ** 2 / 64 - 5 * e2 ** 3 / 256) * fi
+             - (3 * e2 / 8 + 3 * e2 ** 2 / 32 + 45 * e2 ** 3 / 1024) * math.sin(2 * fi)
+             + (15 * e2 ** 2 / 256 + 45 * e2 ** 3 / 1024) * math.sin(4 * fi)
+             - (35 * e2 ** 3 / 3072) * math.sin(6 * fi))
+    x = k0 * N * (A + (1 - T + C) * A ** 3 / 6 + (5 - 18 * T + T * T + 72 * C - 58 * ep2) * A ** 5 / 120) + 500000
+    y = k0 * (M + N * tan * (A * A / 2 + (5 - T + 9 * C + 4 * C * C) * A ** 4 / 24
+                             + (61 - 58 * T + T * T + 600 * C - 330 * ep2) * A ** 6 / 720)) + 10000000
+    return x, y
+
+
+def bairros_dos_pontos(pontos):
+    """{ponto: bairro} para os pontos que caem dentro de um bairro de Curitiba."""
+    campos, linhas = ler_dbf(DIVISA)
+    campo = next(c for c in campos if c.upper() in ('NOME', 'NM_BAIRRO', 'BAIRRO'))
+    formas = []
+    for d, aneis in zip(linhas, ler_shp(os.path.splitext(DIVISA)[0] + '.shp')):
+        xs = [x for anel in aneis for x, _ in anel]
+        ys = [y for anel in aneis for _, y in anel]
+        formas.append((nome(d[campo]), min(xs), max(xs), min(ys), max(ys), aneis))
+    achados = {}
+    for ponto, (lat, lon) in pontos.items():
+        x, y = utm22s(lat, lon)
+        for bairro, x0, x1, y0, y1, aneis in formas:
+            if not (x0 <= x <= x1 and y0 <= y <= y1):
+                continue
+            dentro = False                       # par ou ímpar, somando todos os anéis
+            for anel in aneis:
+                for (xa, ya), (xb, yb) in zip(anel, anel[1:]):
+                    if (ya > y) != (yb > y) and x < xa + (y - ya) * (xb - xa) / (yb - ya):
+                        dentro = not dentro
+            if dentro:
+                achados[ponto] = bairro
+                break
+    return achados
+
+
+def ler_shp_pontos(caminho):
+    """Coordenadas (x, y) de um shapefile de pontos, na ordem dos registros; None onde não há ponto."""
+    b = open(caminho, 'rb').read(); p = 100; pontos = []
+    while p < len(b):
+        tam = struct.unpack('>i', b[p + 4:p + 8])[0] * 2; r = b[p + 8:p + 8 + tam]; p += 8 + tam
+        pontos.append(struct.unpack('<dd', r[4:20]) if struct.unpack('<i', r[:4])[0] in (1, 11, 21) else None)
+    return pontos
 
 def nome_regional(s):
     """'REGIONAL PORTÃO' ou 'Unidade Regional Portao' -> 'Regional Portão' (pela lista do IPPUC)."""

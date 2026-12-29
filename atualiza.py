@@ -2,7 +2,8 @@
 # Uso: python3 atualiza.py PASTA_BRUTA [SAIDA]
 #   PASTA_BRUTA: onde ficam os arquivos baixados (o que já estiver lá não é baixado de novo).
 #   SAIDA: pasta dos arquivos gerados; por padrão, dados/.
-# Roda agrega.py, gargalos.py, mapa.py e insights.py (156) e onibus.py e onibus_insights.py (ônibus).
+# Roda agrega.py, gargalos.py, mapa.py e insights.py (156), onibus.py e onibus_insights.py (ônibus)
+# e acesso.py (acesso a serviços, com os pontos de ônibus do dia mais recente).
 # Cada parte só é refeita se a entrada mudou. No fim confere os resultados e sai com erro se algo
 # estiver fora do esperado, para a rotina do GitHub não publicar números quebrados.
 import datetime, json, lzma, os, re, subprocess, sys, urllib.request
@@ -100,6 +101,7 @@ def onibus():
         return
     roda('onibus.py', BRUTA, SAIDA, *[d.isoformat() for d in dias])
     roda('onibus_insights.py', SAIDA)
+    roda('acesso.py', SAIDA, os.path.join(BRUTA, dias[-1].strftime('%Y_%m_%d_') + 'pontosLinha.json.xz'))
 
 
 def confere():
@@ -119,6 +121,9 @@ def confere():
         erros.append(f"ônibus: {rede['pct_observadas']}% encontradas no GPS, {rede['pct_no_horario']}% no horário")
     if len([r for r in linhas('onibus_areas') if r['tipo'] == 'regional']) != 10:
         erros.append('ônibus: não são 10 regionais')
+    saude = next(r for r in linhas('acesso') if r['local'] == 'Toda a cidade' and r['servico'] == 'saude')
+    if saude['unidades'] < 50 or not 1500000 <= saude['moradores'] <= 2500000 or len({r['servico'] for r in linhas('acesso')}) != 6:
+        erros.append(f"acesso: {saude['unidades']} unidades de saúde, {saude['moradores']} moradores")
     if erros:
         sys.exit('conferência falhou: ' + '; '.join(erros))
     print('conferência ok |', cidade['pedidos'], 'pedidos até', cidade['data_referencia'], '|', rede['programadas'],

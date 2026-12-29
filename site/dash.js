@@ -2,7 +2,7 @@
 // A página (gerada a partir de painel/index.html) registra desenhos com
 // dash.draw(nome, fn) e lê dados com dash.data(id), que vêm de dados/<id>.json.
 (function () {
-  const PADRAO = {regional: '', bairro: '', periodo: 'ano', linha: ''};
+  const PADRAO = {regional: '', bairro: '', periodo: 'ano', linha: '', servico: 'saude'};
   const POR_PERIODO = ['bairros', 'assuntos', 'canais'];
   const fontes = {};
   const desenhos = new Map();
