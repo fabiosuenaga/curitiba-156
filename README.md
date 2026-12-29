@@ -86,6 +86,10 @@ python3 acesso.py dados PASTA/AAAA_MM_DD_pontosLinha.json.xz   # o arquivo de po
 - Distância em linha reta do centro do setor até a unidade mais próxima. Os limites de "longe" estão no alto de `acesso.py` e são escolha deste projeto.
 - Distância não é necessidade: bairros de renda alta têm poucas unidades municipais e aparecem "longe". A página avisa isso; não há renda por setor nos dados usados.
 
+## Página Meu bairro
+
+`painel/bairro.html` junta, para um bairro, os números dos três painéis (156, ônibus e acesso), sempre ao lado do número da cidade, com link próprio para compartilhar (`bairro.html#bairro=Portão`). Não tem script de dados: lê os mesmos arquivos de `dados/`.
+
 ## Estrutura
 
 | Caminho | Conteúdo |

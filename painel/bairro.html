@@ -1,0 +1,372 @@
+<meta name="dash-one-writer">
+<meta name="dash-form" content="dashboard">
+<style>
+  .c156 { display: grid; gap: 20px; color: var(--color-fg); font-family: var(--font-anthropic-sans); font-size: var(--cds-font-size-body); font-variant-numeric: tabular-nums; }
+  .c156-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cds-gap-md) 20px; min-height: 64px; padding-bottom: var(--cds-pad-md); border-bottom: 1px solid var(--color-border-line); }
+  .c156-marca { display: flex; align-items: center; gap: var(--cds-gap-md); min-width: 0; }
+  .c156-sub { margin: 2px 0 0; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); }
+  .c156-title { margin: 0; font-size: var(--cds-font-size-title); font-weight: 700; line-height: 1.2; color: var(--c156-primaria, var(--color-fg)); }
+  .c156-top-ctl { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm) var(--cds-gap-lg); }
+  .c156-updated { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: 500; white-space: nowrap; }
+  .c156-lede { margin: 0; max-width: 78ch; line-height: 1.55; }
+  .c156-lede b { font-weight: 600; }
+  .c156-filter { display: flex; flex-wrap: wrap; align-items: center; gap: var(--cds-gap-sm); }
+  .c156-filter-label { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: 500; }
+  .c156-btn { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg); background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .c156-btn:focus-visible, .c156-link:focus-visible, .c156-tab:focus-visible { outline: 2px solid var(--c156-primaria, var(--color-fg)); outline-offset: 2px; }
+
+  .c156-grid { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 20px; }
+  .c156-s3 { grid-column: span 3; }
+  .c156-s4 { grid-column: span 4; }
+  .c156-s5 { grid-column: span 5; }
+  .c156-s7 { grid-column: span 7; }
+  .c156-s8 { grid-column: span 8; }
+  .c156-s12 { grid-column: span 12; }
+  @media (max-width: 1000px) {
+    .c156-s4, .c156-s5, .c156-s7, .c156-s8 { grid-column: span 12; }
+    .c156-s3 { grid-column: span 6; }
+  }
+  @media (max-width: 520px) {
+    .c156-s3 { grid-column: span 12; }
+  }
+
+  .c156-card { background-color: var(--color-panel); border: 1px solid var(--color-border-line); border-radius: var(--cds-radius); padding: 20px; display: flex; flex-direction: column; gap: var(--cds-gap-md); min-width: 0; }
+  .c156-kpi { gap: var(--cds-gap-xs); }
+  .c156-card-label { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: 500; }
+  .c156-card-value { margin: 0; font-size: 32px; font-weight: 700; line-height: 1.2; }
+  .c156-card-unit { font-size: var(--cds-font-size-body); font-weight: 500; color: var(--color-fg-muted); }
+  .c156-card-sub { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: 500; }
+  .c156-note { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); max-width: 90ch; line-height: 1.5; }
+  .c156-h2 { margin: 0; font-size: var(--cds-font-size-heading); font-weight: 600; line-height: 1.3; }
+  .c156-h3 { margin: var(--cds-gap-md) 0 0; font-size: var(--cds-font-size-body); font-weight: 600; }
+  .c156-sec-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: var(--cds-gap-sm); }
+
+  .c156-selo { font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 2px 10px; white-space: nowrap; }
+  .c156-insights { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: var(--cds-gap-md); min-height: 120px; }
+  .c156-insight { border: 1px solid var(--color-border-line); border-left: 4px solid var(--color-bad); border-radius: 10px; padding: 12px 14px; display: grid; gap: 4px; align-content: start; }
+  .c156-insight-opo { border-left-color: var(--color-warn); }
+  .c156-insight-classe { font-size: var(--cds-font-size-caption); font-weight: 700; color: var(--color-bad); }
+  .c156-insight-opo .c156-insight-classe { color: var(--color-warn); }
+  .c156-insight-titulo { margin: 0; font-weight: 600; line-height: 1.35; }
+  .c156-insight-texto { margin: 0; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); line-height: 1.5; }
+  .c156-mapa path.c156-fora { opacity: 0.25; }
+  .c156-tabs { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs); }
+  .c156-tab { font: inherit; font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg-muted); background-color: transparent; border: 1px solid var(--color-border-line); border-radius: 999px; padding: 6px 12px; cursor: pointer; }
+  .c156-tab[aria-selected="true"] { background-color: var(--c156-primaria, var(--color-fg)); border-color: var(--c156-primaria, var(--color-fg)); color: var(--color-panel); }
+
+  .c156-chart { position: relative; min-height: 230px; }
+  .c156-chart svg { display: block; width: 100%; }
+  .c156-chart text { fill: var(--cds-text-secondary); font-size: var(--cds-font-size-caption); font-weight: 500; font-family: var(--font-anthropic-sans); font-variant-numeric: tabular-nums; }
+  .c156-mapa { max-width: 460px; width: 100%; margin: 0 auto; min-height: 300px; }
+  .c156-mapa svg { height: auto; overflow: visible; }
+  .c156-mapa path { cursor: pointer; stroke: var(--color-panel); stroke-width: 1.2; vector-effect: non-scaling-stroke; }
+  .c156-mapa path.c156-dentro { stroke: var(--color-fg-muted); stroke-width: 1.6; }
+  .c156-mapa path.c156-sel { stroke: var(--color-fg); stroke-width: 3; }
+  .c156-legenda { display: flex; flex-wrap: wrap; gap: var(--cds-gap-xs) var(--cds-gap-md); margin-top: var(--cds-gap-md); font-size: var(--cds-font-size-caption); font-weight: 500; color: var(--color-fg-muted); }
+  .c156-legenda-cor { display: inline-block; width: 12px; height: 12px; border-radius: 3px; margin-right: 6px; vertical-align: -1px; }
+  .c156-rosca { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: var(--cds-gap-lg); min-height: 200px; }
+  .c156-rosca svg { width: 180px; flex: none; }
+  .c156-rosca .c156-rosca-total { fill: var(--color-fg); font-size: 22px; font-weight: 700; }
+  .c156-rosca-lista { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--cds-gap-sm); flex: 1 1 150px; font-size: var(--cds-font-size-caption); font-weight: 500; }
+  .c156-rosca-lista li { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: 6px; }
+  .c156-rosca-pct { font-weight: 700; color: var(--color-fg); }
+  .c156-rosca-n { grid-column: 2 / 4; color: var(--color-fg-muted); margin-top: -4px; }
+  .c156-tip { position: absolute; z-index: 2; pointer-events: none; background-color: var(--cds-surface-popover); border: 1px solid var(--cds-border); box-shadow: var(--cds-shadow-popover); border-radius: 10px; padding: 8px 10px; font-size: var(--cds-font-size-caption); line-height: 1.5; white-space: nowrap; }
+  .c156-tip-t { font-weight: 700; color: var(--color-fg); }
+  .c156-tip-k { color: var(--cds-text-secondary); }
+
+  .c156-scroll { overflow: auto; min-height: 160px; }
+  .c156-scroll-tall { max-height: 520px; }
+  .c156-table { border-collapse: collapse; width: 100%; }
+  .c156-table th { position: sticky; top: 0; background-color: var(--color-panel); text-align: left; font-weight: 500; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); padding: 6px 8px; border-bottom: 1px solid var(--color-border-line); white-space: nowrap; }
+  .c156-table td { padding: 7px 8px; border-bottom: 1px solid var(--color-border-line); vertical-align: middle; }
+  .c156-table .c156-num { text-align: right; white-space: nowrap; }
+  .c156-barcell { width: 28%; min-width: 60px; }
+  .c156-hbar-alerta { background-color: var(--cds-chart-status-critical); }
+  .c156-hbar { height: 10px; border-radius: 5px; min-width: 2px; }
+  .c156-link { font: inherit; color: inherit; background: none; border: 0; padding: 0; text-align: left; text-decoration: underline; text-decoration-color: var(--color-border-line); text-underline-offset: 3px; cursor: pointer; }
+  .c156-row-on td { font-weight: 700; }
+  .c156-details summary { cursor: pointer; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); font-weight: 500; }
+  .c156-details ul { margin: var(--cds-gap-sm) 0 0; padding-left: 1.2em; display: grid; gap: var(--cds-gap-xs); }
+  @media print { .c156-scroll-tall { max-height: none; } .c156-filter, .c156-tabs { display: none; } }
+
+  .c156-nav { display: flex; gap: 6px; flex-wrap: wrap; }
+  .c156-nav a { font-size: var(--cds-font-size-caption); font-weight: 600; text-decoration: none; color: var(--color-fg-muted); border: 1px solid var(--color-border-line); border-radius: 999px; padding: 4px 12px; }
+  .c156-nav a[aria-current="page"] { background-color: var(--c156-primaria, var(--color-fg)); border-color: transparent; color: #fff; }
+  .bus-faixa { display: flex; height: 10px; min-width: 90px; border-radius: 5px; overflow: hidden; background-color: var(--color-border-line); }
+  .bus-faixa i { display: block; height: 100%; }
+  .bus-ok { background-color: var(--color-ok); } .bus-atr { background-color: var(--color-bad); } .bus-adi { background-color: var(--color-warn); }
+  .bus-legenda { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: var(--cds-font-size-caption); color: var(--color-fg-muted); margin: 8px 0 0; padding: 0; list-style: none; }
+  .bus-legenda i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; }
+  .bus-horas { position: relative; min-height: 280px; }
+  .bus-rolagem { overflow-x: auto; max-height: 560px; overflow-y: auto; }
+  .bus-linha-sel td { font-weight: 700; }
+  .bus-dias { max-height: 300px; }
+  .c156-card[hidden], .c156-lede[hidden] { display: none; }
+  tr[data-key].bus-clicavel { cursor: pointer; }
+  .ac-ponto { fill: var(--color-fg); stroke: var(--color-panel); stroke-width: 1; pointer-events: none; }
+  .ac-barra { display: flex; height: 10px; min-width: 90px; border-radius: 5px; overflow: hidden; background-color: var(--color-border-line); }
+  .ac-barra i { display: block; height: 100%; background-color: var(--color-bad); }
+  .c156-card[hidden], .c156-lede[hidden], .c156-grid[hidden] { display: none; }
+  .mb-fatos { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: var(--cds-gap-md); }
+  .mb-fato { border: 1px solid var(--color-border-line); border-radius: 10px; padding: 12px 14px; display: grid; gap: 2px; align-content: start; }
+  .mb-fato .c156-card-value { font-size: 26px; }
+  .mb-pior { color: var(--color-bad); } .mb-melhor { color: var(--color-ok); }
+  .mb-acoes { display: flex; flex-wrap: wrap; gap: var(--cds-gap-sm); }
+  .mb-acoes a { text-decoration: none; }
+  .mb-assuntos { margin: 0; padding-left: 20px; display: grid; gap: 4px; }
+  .mb-sub { margin: 0; font-size: var(--cds-font-size-body); font-weight: 600; }
+  .c156-insights.mb-curto { min-height: 0; }
+</style>
+<div class="c156">
+  <header class="c156-top" id="topo">
+    <div class="c156-marca">
+      <!--site:logo-->
+      <div>
+        <h1 class="c156-title" id="titulo">Meu bairro</h1>
+        <p class="c156-sub">O 156, o ônibus e o acesso a serviços em um bairro só</p>
+      </div>
+    </div>
+    <div class="c156-top-ctl">
+      <!--site:nav-->
+      <div class="c156-filter" id="filtro">
+        <span class="c156-filter-label">Bairro</span>
+        <select class="dash-select" data-draw="sel-bairro" aria-label="Bairro"></select>
+        <button type="button" class="c156-btn" data-acao="copiar" hidden>Copiar link deste bairro</button>
+      </div>
+      <!--site:tema-->
+    </div>
+  </header>
+
+  <p class="c156-lede" id="resumo" data-draw="lede">Escolha um bairro na lista ou no mapa para ver a ficha dele.</p>
+
+  <div class="c156-grid">
+    <section class="c156-card c156-s4" id="sec-mapa" data-embeddable>
+      <h2 class="c156-h2">Onde fica</h2>
+      <div class="c156-chart c156-mapa dash-skeleton" data-wait="mapa" data-draw="g-mapa" data-source="mapa"></div>
+      <p class="c156-note">Clique em um bairro para trocar a ficha. Em destaque mais claro, os outros bairros da mesma regional.</p>
+    </section>
+
+    <section class="c156-card c156-s8" id="sec-156" data-embeddable data-ficha hidden>
+      <h2 class="c156-h2">Central 156: o que o bairro pede à prefeitura</h2>
+      <div class="mb-fatos dash-skeleton" data-wait="bairros" data-draw="f-156" data-source="bairros gargalos_resumo"></div>
+      <p class="mb-sub">Assuntos mais pedidos</p>
+      <ol class="mb-assuntos" data-draw="l-assuntos" data-source="assuntos"></ol>
+      <div class="c156-insights mb-curto" data-draw="i-156" data-source="insights"></div>
+      <div class="mb-acoes"><a class="c156-btn" data-draw="link-156" href="./">Ver tudo no painel do 156</a></div>
+    </section>
+
+    <section class="c156-card c156-s12" id="sec-onibus" data-embeddable data-ficha hidden>
+      <h2 class="c156-h2">Ônibus: a tabela de horários e o GPS</h2>
+      <p class="c156-note" data-draw="nota-onibus"></p>
+      <div class="mb-fatos" data-draw="f-onibus" data-source="onibus_areas onibus_reclamacoes onibus_resumo"></div>
+      <div class="c156-insights mb-curto" data-draw="i-onibus" data-source="onibus_insights"></div>
+      <div class="mb-acoes"><a class="c156-btn" data-draw="link-onibus" href="onibus.html">Ver tudo no painel dos ônibus</a></div>
+    </section>
+
+    <section class="c156-card c156-s12" id="sec-acesso" data-embeddable data-ficha hidden>
+      <h2 class="c156-h2">Acesso: quem mora longe de cada serviço</h2>
+      <p class="c156-note">Distância em linha reta da casa até a unidade mais próxima, mesmo que ela fique em outro bairro. Longe não é o mesmo que carente: em bairros de renda alta há poucas unidades municipais e muita gente usa serviço privado.</p>
+      <div class="c156-table-wrap">
+        <table class="c156-table" data-source="acesso" data-row-key="local,servico">
+          <thead><tr><th data-field="servico_nome">Serviço</th><th class="c156-num" data-field="limite_m">Longe é mais de</th><th class="c156-num" data-field="moradores_longe">Moradores longe</th><th>Parte dos moradores</th><th class="c156-num" data-field="pct_longe">No bairro</th><th class="c156-num">Na cidade</th><th class="c156-num" data-field="distancia_mediana_m">Distância típica</th><th class="c156-num" data-field="unidades">Unidades no bairro</th></tr></thead>
+          <tbody class="dash-skeleton" data-wait="acesso" data-draw="t-acesso"></tbody>
+        </table>
+      </div>
+      <div class="c156-insights mb-curto" data-draw="i-acesso" data-source="acesso_insights"></div>
+      <div class="mb-acoes"><a class="c156-btn" data-draw="link-acesso" href="acesso.html">Ver tudo no painel de acesso</a></div>
+    </section>
+  </div>
+
+  <details class="c156-details" id="notas">
+    <summary>De onde vêm estes números</summary>
+    <ul>
+      <li>Esta página junta, para um bairro, os números dos três painéis. O método e os limites de cada um estão nas notas do painel correspondente.</li>
+      <li>Central 156: pedidos registrados no ano, da base do Portal de Dados Abertos de Curitiba. “Por mil moradores” usa a população do Censo 2022. Sem conclusão: pedidos que ainda não foram concluídos nem respondidos.</li>
+      <li>Ônibus: dias úteis das últimas quatro semanas completas. Conta só as partidas que saem de pontos dentro do bairro com horário na tabela da URBS, quase sempre terminais e pontos finais; não é a pontualidade de todos os ônibus que passam por ali. Bairros sem ponto desse tipo ficam sem número.</li>
+      <li>Reclamações de horário: registros de ônibus atrasado ou adiantado na Central 156, no ano, pelo bairro informado no pedido.</li>
+      <li>Acesso: distância em linha reta entre o centro de cada setor do Censo 2022 e a unidade mais próxima, pelos cadastros do IPPUC. Os limites de “longe” são escolha deste projeto.</li>
+      <li>Comparar com a cidade ajuda a ler o número, mas bairros pequenos variam muito: poucos pedidos ou poucas partidas mudam bastante a taxa.</li>
+    </ul>
+  </details>
+</div>
+<script>
+(() => {
+  const CIDADE = 'Toda a cidade', REDE = 'Toda a rede';
+  const MIN_PARTIDAS = 200, MAX_INSIGHTS = 3, MAX_ASSUNTOS = 5;
+  const nf = new Intl.NumberFormat('pt-BR');
+  const nf1 = new Intl.NumberFormat('pt-BR', {minimumFractionDigits: 1, maximumFractionDigits: 1});
+  const fInt = (v) => nf.format(v);
+  const fPct = (v) => nf1.format(v) + '%';
+  const fDist = (m) => (m >= 1000 ? nf1.format(m / 1000) + ' km' : nf.format(Math.round(m / 10) * 10) + ' m');
+  const bairro = () => dash.params().bairro || '';
+  const cria = (tag, classe, texto) => {
+    const e = document.createElement(tag);
+    if (classe) e.className = classe;
+    if (texto != null) e.textContent = texto;
+    return e;
+  };
+  const linhas = (id) => { const d = dash.data(id); return d.status === 'ok' ? d.data : null; };
+  const acha = (id, teste) => { const r = linhas(id); return r ? r.find(teste) || null : null; };
+  const regionalDe = (b) => { const r = acha('mapa', (x) => x.bairro === b); return r ? r.regional : ''; };
+  const fato = (rotulo, valor, sub, classe) => {
+    const f = cria('div', 'mb-fato');
+    f.append(cria('p', 'c156-card-label', rotulo), cria('p', 'c156-card-value' + (classe ? ' ' + classe : ''), valor), cria('p', 'c156-card-sub', sub));
+    return f;
+  };
+  // Cor só quando a diferença para a referência é clara; "maior é pior" na maior parte das medidas.
+  const tom = (v, ref, folga, maiorPior = true) => (v == null || ref == null || Math.abs(v - ref) < folga ? '' : (v > ref) === maiorPior ? 'mb-pior' : 'mb-melhor');
+  const cartoes = (el, rows, chaveClasse) => {
+    el.replaceChildren(...rows.slice(0, MAX_INSIGHTS).map((r) => {
+      const c = cria('article', r.classe === 'Oportunidade' ? 'c156-insight c156-insight-opo' : 'c156-insight');
+      c.append(cria('span', 'c156-insight-classe', r.classe), cria('p', 'c156-insight-titulo', r.titulo), cria('p', 'c156-insight-texto', r.texto));
+      return c;
+    }));
+  };
+  const insights = (nome, fonte, campo) => dash.draw(nome, (el) => {
+    const r = linhas(fonte);
+    cartoes(el, r ? r.filter((x) => x[campo] === bairro()).sort((a, b) => a.ordem - b.ordem) : []);
+  });
+  insights('i-156', 'insights', 'local');
+  insights('i-onibus', 'onibus_insights', 'escopo');
+  insights('i-acesso', 'acesso_insights', 'escopo');
+
+  dash.draw('sel-bairro', (sel) => {
+    const m = linhas('mapa') || [];
+    sel.replaceChildren(new Option('Escolha um bairro', ''), ...m.map((r) => r.bairro).sort((a, b) => a.localeCompare(b, 'pt-BR')).map((n) => new Option(n, n)));
+    sel.value = bairro();
+    sel.onchange = () => dash.setParams({bairro: sel.value || null});
+  });
+  dash.draw('lede', (el) => {
+    const b = bairro();
+    const r = b ? acha('bairros', (x) => x.local === b) : null;
+    document.title = (b ? b + ' · ' : '') + 'Meu bairro · Curitiba';
+    if (!b) { el.textContent = 'Escolha um bairro na lista ou no mapa para ver a ficha dele: o que os moradores pedem à prefeitura, como andam os ônibus e a que distância ficam o posto de saúde, a creche e a escola.'; return; }
+    if (!r) { el.textContent = linhas('bairros') ? 'Não há dados para “' + b + '”. Escolha um bairro na lista.' : '—'; return; }
+    const nome = cria('b', null, r.local);
+    el.replaceChildren(nome, document.createTextNode(' fica na Regional ' + r.regional + ' e tem '), cria('b', null, fInt(r.populacao) + ' moradores'),
+      document.createTextNode(' (Censo 2022). Abaixo, o que os dados públicos dizem sobre o bairro em três frentes, sempre ao lado do número da cidade.'));
+  });
+
+  dash.draw('f-156', (el) => {
+    const b = bairro();
+    const r = acha('bairros', (x) => x.local === b), c = acha('bairros', (x) => x.local === CIDADE);
+    const g = acha('gargalos_resumo', (x) => x.local === b);
+    if (!r || !c) { el.replaceChildren(); return; }
+    const total = (linhas('bairros') || []).filter((x) => x.tipo === 'bairro').length;
+    const fatos = [
+      fato('Pedidos no ano', fInt(r.pedidos), r.var_ano_pct == null ? fPct(r.pct_da_cidade) + ' dos pedidos da cidade' : (r.var_ano_pct > 0 ? '+' : '') + fPct(r.var_ano_pct) + ' sobre o mesmo período do ano anterior'),
+      fato('Pedidos por mil moradores', nf1.format(r.por_mil), r.posicao_por_mil + 'º de ' + total + ' bairros · na cidade: ' + nf1.format(c.por_mil)),
+      fato('Sem conclusão', fPct(r.pct_pendentes), fInt(r.pendentes) + ' pedidos · na cidade: ' + fPct(c.pct_pendentes), tom(r.pct_pendentes, c.pct_pendentes, 3)),
+      fato('Tempo típico de resposta', r.mediana_dias == null ? '—' : fInt(r.mediana_dias) + (r.mediana_dias === 1 ? ' dia' : ' dias'), 'Metade dos pedidos fechou até esse prazo · na cidade: ' + fInt(c.mediana_dias), tom(r.mediana_dias, c.mediana_dias, 2)),
+    ];
+    if (g && g.parados_90 != null) fatos.push(fato('Parados há mais de 90 dias', fInt(g.parados_90), fPct(g.pct_parados_90) + ' dos pedidos sem conclusão'));
+    el.replaceChildren(...fatos);
+  });
+  dash.draw('l-assuntos', (el) => {
+    const r = linhas('assuntos');
+    const rows = r ? r.filter((x) => x.local === bairro() && x.grupo === 'Todos').sort((a, b) => b.pedidos - a.pedidos).slice(0, MAX_ASSUNTOS) : [];
+    el.replaceChildren(...rows.map((x) => cria('li', null, x.assunto + ': ' + fInt(x.pedidos) + ' pedidos (' + fPct(x.pct_do_grupo) + ')'
+      + (x.mediana_dias == null ? '' : ', resposta típica em ' + fInt(x.mediana_dias) + (x.mediana_dias === 1 ? ' dia' : ' dias')))));
+  });
+
+  dash.draw('nota-onibus', (el) => {
+    const a = acha('onibus_areas', (x) => x.area === bairro());
+    if (!linhas('onibus_areas')) { el.textContent = ''; return; }
+    el.textContent = !a ? 'Nenhum ponto com horário na tabela da URBS fica neste bairro, então não há pontualidade medida aqui. A tabela só traz horário para alguns pontos de cada linha, quase sempre terminais e pontos finais; os ônibus que passam pelo bairro são medidos onde saem.'
+      : 'Vale para as partidas que saem de pontos dentro do bairro com horário na tabela, não para todos os ônibus que passam por ele.'
+        + (a.programadas < MIN_PARTIDAS ? ' São poucas partidas nos dias analisados: leia a pontualidade com cuidado.' : a.pontos <= 2 ? ' Com ' + (a.pontos === 1 ? 'um ponto só' : 'dois pontos') + ', o número depende muito de poucas linhas.' : '');
+  });
+  dash.draw('f-onibus', (el) => {
+    const b = bairro();
+    const a = acha('onibus_areas', (x) => x.area === b), rede = acha('onibus_resumo', (x) => x.escopo === REDE);
+    const q = acha('onibus_reclamacoes', (x) => x.area === b), qc = acha('onibus_reclamacoes', (x) => x.area === REDE);
+    const fatos = [];
+    if (a && rede && a.pct_no_horario != null) {
+      fatos.push(fato('Partidas no horário', fPct(a.pct_no_horario), 'De 1 min antes a 5 min depois · na rede: ' + fPct(rede.pct_no_horario), tom(a.pct_no_horario, rede.pct_no_horario, 3, false)),
+        fato('Partidas atrasadas', fPct(a.pct_atrasadas), 'Mais de 5 min depois · na rede: ' + fPct(rede.pct_atrasadas), tom(a.pct_atrasadas, rede.pct_atrasadas, 3)),
+        fato('Partidas adiantadas', fPct(a.pct_adiantadas), 'Mais de 1 min antes · na rede: ' + fPct(rede.pct_adiantadas), tom(a.pct_adiantadas, rede.pct_adiantadas, 3)),
+        fato('Partidas programadas', fInt(a.programadas), fInt(a.linhas) + (a.linhas === 1 ? ' linha em ' : ' linhas em ') + fInt(a.pontos) + (a.pontos === 1 ? ' ponto' : ' pontos')));
+    }
+    if (q && qc) fatos.push(fato('Reclamações de horário no 156', fInt(q.horario), nf1.format(q.horario_por_10_mil) + ' por 10 mil moradores · na cidade: ' + nf1.format(qc.horario_por_10_mil)
+      + (q.quadro ? ' · ' + q.quadro : '')));   // sem cor: pouca reclamação não quer dizer serviço bom
+    el.replaceChildren(...fatos);
+  });
+
+  dash.draw('t-acesso', (tb) => {
+    const r = linhas('acesso');
+    if (!r) { tb.replaceChildren(); return; }
+    const cidade = new Map(r.filter((x) => x.local === CIDADE).map((x) => [x.servico, x]));
+    tb.replaceChildren(...r.filter((x) => x.local === bairro()).map((x) => {
+      const tr = cria('tr'); tr.dataset.key = encodeURIComponent(x.local) + ',' + x.servico;
+      const c = cidade.get(x.servico);
+      const barra = cria('div', 'ac-barra'); const i = cria('i'); i.style.width = (x.pct_longe || 0) + '%'; barra.append(i);
+      barra.setAttribute('role', 'img'); barra.setAttribute('aria-label', fPct(x.pct_longe) + ' dos moradores longe');
+      const tdBarra = cria('td'); tdBarra.append(barra);
+      const num = (v, classe) => cria('td', 'c156-num' + (classe ? ' ' + classe : ''), v);
+      tr.append(cria('td', null, x.servico_nome), num(fDist(x.limite_m)), num(fInt(x.moradores_longe)), tdBarra,
+        num(fPct(x.pct_longe), tom(x.pct_longe, c ? c.pct_longe : null, 10)), num(c ? fPct(c.pct_longe) : '—'), num(fDist(x.distancia_mediana_m)), num(fInt(x.unidades)));
+      return tr;
+    }));
+  });
+
+  const destino = (pagina) => (el) => {
+    const b = bairro();
+    const q = new URLSearchParams();
+    if (b) { q.set('bairro', b); if (regionalDe(b)) q.set('regional', regionalDe(b)); }
+    el.setAttribute('href', pagina + (b ? '#' + q.toString() : ''));
+  };
+  dash.draw('link-156', destino('./'));
+  dash.draw('link-onibus', destino('onibus.html'));
+  dash.draw('link-acesso', destino('acesso.html'));
+
+  dash.draw('g-mapa', (el) => {
+    const m = dash.data('mapa');
+    if (m.status === 'error') { el.textContent = 'Não foi possível carregar o mapa.'; return; }
+    if (m.status !== 'ok') { el.replaceChildren(); return; }
+    const b = bairro();
+    const reg = regionalDe(b);
+    let altura = 0;
+    m.data.forEach((r) => { for (const p of r.caminho.matchAll(/,(-?[\d.]+)/g)) altura = Math.max(altura, Number(p[1])); });
+    const svg = d3.create('svg').attr('viewBox', `0 0 1000 ${Math.ceil(altura) || 1600}`).attr('role', 'img')
+      .attr('aria-label', b ? 'Mapa de Curitiba com o bairro ' + b + ' em destaque' : 'Mapa dos bairros de Curitiba');
+    const tip = cria('div', 'c156-tip'); tip.hidden = true;
+    const peso = (x) => (x.bairro === b ? 2 : reg && x.regional === reg ? 1 : 0);
+    const cor = (r) => `color-mix(in srgb, ${dash.colors[0]} ${r.bairro === b ? 100 : reg && r.regional === reg ? 35 : 12}%, var(--color-panel))`;
+    svg.append('g').selectAll('path').data([...m.data].sort((x, y) => peso(x) - peso(y))).join('path')
+      .attr('d', (r) => r.caminho).attr('class', (r) => (r.bairro === b ? 'c156-sel' : null))
+      .style('fill', cor).style('stroke', (r) => (r.bairro === b ? null : 'var(--color-fg-muted)')).style('stroke-width', (r) => (r.bairro === b ? null : 0.6))
+      .attr('tabindex', 0).attr('aria-label', (r) => r.bairro)
+      .on('pointerenter pointermove', (event, r) => {
+        tip.replaceChildren(cria('div', 'c156-tip-t', r.bairro), cria('div', 'c156-tip-k', r.regional || ''));
+        tip.hidden = false;
+        const [px, py] = d3.pointer(event, el);
+        tip.style.left = Math.max(0, Math.min(px + 12, el.clientWidth - tip.offsetWidth)) + 'px';
+        tip.style.top = Math.max(0, py - tip.offsetHeight - 8) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; })
+      .on('click', (event, r) => dash.setParams({bairro: r.bairro}))
+      .on('keydown', (event, r) => { if (event.key === 'Enter') dash.setParams({bairro: r.bairro}); });
+    el.replaceChildren(svg.node(), tip);
+  });
+
+  document.querySelectorAll('[data-acao="copiar"]').forEach((btn) => {
+    const rotulo = btn.textContent;
+    btn.addEventListener('click', () => {
+      const pronto = (ok) => { btn.textContent = ok ? 'Link copiado' : 'Copie o endereço da barra do navegador'; setTimeout(() => { btn.textContent = rotulo; }, 2500); };
+      if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(location.href).then(() => pronto(true), () => pronto(false));
+      else pronto(false);
+    });
+  });
+  dash.onData(() => {
+    document.querySelectorAll('[data-wait]').forEach((el) => {
+      if (dash.data(el.dataset.wait).status !== 'loading') el.classList.remove('dash-skeleton');
+    });
+    // A ficha some sem bairro escolhido; quem está escondido não é redesenhado.
+    const tem = !!bairro();
+    document.querySelectorAll('[data-ficha]').forEach((sec) => { sec.hidden = !tem; });
+    document.querySelectorAll('[data-acao="copiar"]').forEach((btn) => { btn.hidden = !tem; });
+    document.querySelectorAll('#sec-mapa').forEach((sec) => { sec.className = 'c156-card ' + (tem ? 'c156-s4' : 'c156-s12'); });
+  });
+})();
+</script>
