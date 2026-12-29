@@ -166,6 +166,7 @@ class BairroERegional(unittest.TestCase):
         self.assertEqual(set(bairros), {'Centro', 'Portão'})
         self.assertEqual(bairros['Centro']['programadas'], 12)      # linhas 100, 200 e 500
         self.assertEqual(bairros['Portão']['programadas'], 2)       # linha 300
+        self.assertEqual((bairros['Centro']['sem_veiculo'], bairros['Portão']['sem_veiculo']), (1, 0))   # a das 08:10 da linha 100
         self.assertEqual(sum(r['programadas'] for r in areas if r['tipo'] == 'regional'), 14)   # a rede tem 15
 
     def test_bairro_com_poucas_partidas_leva_o_aviso_de_amostra_pequena(self):

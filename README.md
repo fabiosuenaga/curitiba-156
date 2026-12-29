@@ -102,6 +102,10 @@ A ficha do bairro também lista as linhas que saem dele (`onibus_linhas_area.jso
 
 O histórico semanal guarda, para a rede e para cada linha, as partidas sem veículo na tabela (`sem_veiculo`). Somadas às programadas, elas dão o tamanho da tabela de horários por dia. O gráfico semanal marca "tabela" na semana em que esse tamanho muda 10% ou mais sobre a semana anterior e "parcial" na semana em que 20% ou mais das partidas estavam sem veículo e ficaram fora da conta. O ponto de atenção de tendência avisa quando uma dessas semanas entra na comparação. A marca só enxerga mudança no número de partidas: uma tabela com os mesmos horários em outros minutos passa sem marca.
 
+## Medição parcial
+
+Partida que aparece na tabela sem veículo não tem como ser procurada no GPS e fica fora da conta. Quando 10% ou mais das partidas da tabela de uma linha, de um bairro, de uma regional ou da rede estão assim nos dias analisados, o painel dos ônibus, a ficha da linha e a ficha do bairro mostram o aviso "Medição parcial" junto dos números principais: a pontualidade mostrada vale só para as outras partidas. Por bairro e regional, a conta usa o ponto de onde a partida sairia (`sem_veiculo` em `onibus_areas.json`).
+
 ## Refazer o histórico semanal
 
 Quando o método do `onibus.py` muda, as semanas antigas do histórico precisam ser refeitas, ou ficam calculadas de um jeito e as novas de outro:

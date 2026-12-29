@@ -93,6 +93,8 @@ def processa(dia):
         if not t['VEICULO'].strip():
             sem_veiculo[t['COD_LINHA']] += 1
             sem_veiculo_dia[(dia.isoformat(), t['COD_LINHA'])] += 1
+            if t['COD_PONTO'] in pontos:
+                sem_veiculo_ponto[t['COD_PONTO']] += 1
             incompletos.add((t['COD_LINHA'], t['COD_PONTO']))
         elif t['COD_PONTO'] in pontos:
             programadas[(t['COD_LINHA'], t['COD_PONTO'])].append(segundos(t['HORARIO']))
@@ -298,12 +300,13 @@ de_servico = collections.Counter()                       # linha -> partidas de 
 coordenadas = {}                                         # ponto -> (lat, lon), de todos os dias
 sem_veiculo = collections.Counter()                      # linha -> partidas da tabela sem veículo
 sem_veiculo_dia = collections.Counter()                  # (dia, linha) -> o mesmo, por dia, para o histórico
+sem_veiculo_ponto = collections.Counter()                # ponto -> o mesmo, para somar por bairro e regional
 contaminados = collections.Counter()                     # linha -> partidas frequentes em ponto que não serve para intervalo
 intervalos = collections.defaultdict(lambda: [0] * 9)    # (escopo, hora ou None) -> somas, ver mede_intervalos
 tudo = []                                                # (dia, linha, hora, atraso, ponto)
 for d in dias:
     tudo += [(d.isoformat(),) + p for p in processa(d)]
-bairro_do_ponto = bairros_dos_pontos({p: coordenadas[p] for p in {t[4] for t in tudo}})
+bairro_do_ponto = bairros_dos_pontos({p: coordenadas[p] for p in {t[4] for t in tudo} | set(sem_veiculo_ponto)})
 regional_de = {r['bairro']: r['regional'] for r in json.load(open(os.path.join(SAIDA, 'mapa.json'), encoding='utf-8'))['rows']}
 fora = sum(t[4] not in bairro_do_ponto for t in tudo)
 print('partidas sem veículo na tabela, fora da conta:', sum(sem_veiculo.values()), file=sys.stderr)
@@ -397,8 +400,12 @@ linhas_area = [dict(area=a, linha=cod, nome=nome_linha(cadastro.get(cod, {}).get
                for (a, cod), v in por_area_linha.items() if len(v) >= MIN_LINHA_AREA]
 linhas_area.sort(key=lambda r: (r['area'], -r['programadas']))
 n_linhas = collections.Counter(a for a, _ in por_area_linha)
+sem_veiculo_area = collections.Counter()                 # bairro ou regional -> partidas sem veículo em pontos dali
+for ponto, n in sem_veiculo_ponto.items():
+    for a in areas(ponto):
+        sem_veiculo_area[a] += n
 lista_areas = [dict(area=a, tipo='regional' if a in regionais else 'bairro', regional=a if a in regionais else regional_de[a],
-                    pontos=len(pontos_area[a]), linhas=n_linhas[a],
+                    pontos=len(pontos_area[a]), linhas=n_linhas[a], sem_veiculo=sem_veiculo_area[a],
                     amostra_pequena=len(pontos_area[a]) == 1 or len(v) < POUCO_POR_DIA * len(dias), **resume(v)) for a, v in por_area.items()]
 lista_areas.sort(key=lambda r: (r['tipo'] != 'regional', r['area']))
 meta_area = meta + [{'label': 'Bairro e regional', 'value': 'Do ponto de onde a partida sai, pela divisa de bairros do IPPUC. '

@@ -112,6 +112,8 @@
     #sec-regionais .c156-table th:nth-child(3), #sec-regionais .c156-table td:nth-child(3):not([colspan]), #sec-regionais .c156-table th:nth-child(7), #sec-regionais .c156-table td:nth-child(7):not([colspan]), #sec-bairros .c156-table th:nth-child(2), #sec-bairros .c156-table td:nth-child(2):not([colspan]), #sec-bairros .c156-table th:nth-child(3), #sec-bairros .c156-table td:nth-child(3):not([colspan]), #sec-bairros .c156-table th:nth-child(4), #sec-bairros .c156-table td:nth-child(4):not([colspan]), #sec-bairros .c156-table th:nth-child(6), #sec-bairros .c156-table td:nth-child(6):not([colspan]), #sec-bairros .c156-table th:nth-child(10), #sec-bairros .c156-table td:nth-child(10):not([colspan]), #sec-156 .c156-table th:nth-child(2), #sec-156 .c156-table td:nth-child(2):not([colspan]), #sec-156 .c156-table th:nth-child(6), #sec-156 .c156-table td:nth-child(6):not([colspan]), #sec-156 .c156-table th:nth-child(7), #sec-156 .c156-table td:nth-child(7):not([colspan]), #sec-categorias .c156-table th:nth-child(3), #sec-categorias .c156-table td:nth-child(3):not([colspan]), #sec-categorias .c156-table th:nth-child(7), #sec-categorias .c156-table td:nth-child(7):not([colspan]), #sec-intervalos .c156-table th:nth-child(2), #sec-intervalos .c156-table td:nth-child(2):not([colspan]), #sec-intervalos .c156-table th:nth-child(3), #sec-intervalos .c156-table td:nth-child(3):not([colspan]), #sec-intervalos .c156-table th:nth-child(4), #sec-intervalos .c156-table td:nth-child(4):not([colspan]), #sec-intervalos .c156-table th:nth-child(5), #sec-intervalos .c156-table td:nth-child(5):not([colspan]), #sec-linhas-area .c156-table th:nth-child(2), #sec-linhas-area .c156-table td:nth-child(2):not([colspan]), #sec-linhas-area .c156-table th:nth-child(4), #sec-linhas-area .c156-table td:nth-child(4):not([colspan]), #sec-linhas-area .c156-table th:nth-child(8), #sec-linhas-area .c156-table td:nth-child(8):not([colspan]), #sec-linhas-area .c156-table th:nth-child(9), #sec-linhas-area .c156-table td:nth-child(9):not([colspan]), #sec-linhas .c156-table th:nth-child(2), #sec-linhas .c156-table td:nth-child(2):not([colspan]), #sec-linhas .c156-table th:nth-child(4), #sec-linhas .c156-table td:nth-child(4):not([colspan]), #sec-linhas .c156-table th:nth-child(8), #sec-linhas .c156-table td:nth-child(8):not([colspan]), #sec-linhas .c156-table th:nth-child(9), #sec-linhas .c156-table td:nth-child(9):not([colspan]) { display: none; }
     #sec-regionais::after, #sec-bairros::after, #sec-156::after, #sec-categorias::after, #sec-intervalos::after, #sec-linhas-area::after, #sec-linhas::after { content: 'No celular, a tabela mostra as colunas principais. Vire o aparelho de lado para ver todas.'; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
   }
+  .c156-aviso { margin: 0; padding: 10px 14px; border-left: 4px solid var(--color-warn); border-radius: 8px; background-color: color-mix(in srgb, var(--color-warn) 12%, transparent); font-size: 14px; line-height: 1.45; max-width: 78ch; }
+  .c156-aviso:empty { display: none; }
 </style>
 <div class="c156">
   <header class="c156-top" id="topo">
@@ -163,6 +165,7 @@
       <p class="c156-card-sub"><span data-draw="c-sem-n">—</span> de <span data-draw="c-prog">—</span> programadas não apareceram no GPS</p>
     </div>
 
+    <p class="c156-aviso c156-s12" data-draw="aviso-parcial" data-source="onibus_resumo onibus_linhas onibus_areas"></p>
     <p class="c156-note c156-s12">Cada partida da tabela de horários foi procurada no registro de GPS dos ônibus da mesma linha, no ponto de onde ela deveria sair. “Sem registro” junta viagem que não aconteceu, ônibus mais de 30 minutos atrasado e falha de sinal: a base não separa os três casos. <span data-draw="nota-fora"></span> <span data-draw="nota-area"></span></p>
 
     <p class="c156-lede c156-s12" data-draw="nota-intervalo" hidden></p>
@@ -194,7 +197,7 @@
     <section class="c156-card c156-s12" id="sec-semanas" data-embeddable>
       <h2 class="c156-h2">Semana a semana: <span data-draw="nome">—</span></h2>
       <div class="c156-chart bus-semanas dash-skeleton" data-wait="onibus_semanas" data-draw="g-semanas" data-source="onibus_semanas onibus_semanas_linhas onibus_reclamacoes_semanas"></div>
-      <p class="c156-note">Parte das partidas encontradas no GPS que saiu no horário, em cada semana de segunda a sexta. <span data-draw="nota-semanas"></span> Círculo vazado: semana com menos de 4 dias úteis analisados, por feriado ou tabela reduzida. Na rede e nas linhas, “tabela” marca a semana em que o tamanho da tabela de horários mudou 10% ou mais sobre a anterior, e “parcial”, a semana em que 20% ou mais das partidas estavam sem veículo na tabela e ficaram fora da conta: um salto nessas semanas pode não ser da operação. As barras, quando aparecem, contam os registros de ônibus atrasado ou adiantado na Central 156 em cada semana, de segunda a domingo; o 156 não informa a linha. Os outros números da página continuam valendo só para as últimas quatro semanas.</p>
+      <p class="c156-note">Parte das partidas encontradas no GPS que saiu no horário, em cada semana de segunda a sexta. <span data-draw="nota-semanas"></span> Círculo vazado: semana com menos de 4 dias úteis analisados, por feriado ou tabela reduzida. Na rede e nas linhas, “tabela” marca a semana em que o tamanho da tabela de horários mudou 10% ou mais sobre a anterior, e “parcial”, a semana em que 20% ou mais das partidas estavam sem veículo na tabela e ficaram fora da conta (se são mais de três semanas assim, a marca não aparece): um salto nessas semanas pode não ser da operação. As barras, quando aparecem, contam os registros de ônibus atrasado ou adiantado na Central 156 em cada semana, de segunda a domingo; o 156 não informa a linha. Os outros números da página continuam valendo só para as últimas quatro semanas.</p>
     </section>
 
     <section class="c156-card c156-s5" id="sec-mapa" data-embeddable>
@@ -415,9 +418,19 @@
   dash.draw('link-ficha', (el) => { el.setAttribute('href', 'linha.html#' + new URLSearchParams({linha: param('linha')}).toString()); });
   dash.draw('onde', (el) => { el.textContent = escopo().frase; });
   dash.draw('nome-area', (el) => { el.textContent = area() ? escopo().nome : '—'; });
+  // Medição parcial: PARCIAL_JANELA% ou mais das partidas da tabela, nos dias analisados, estavam sem veículo
+  // informado e ficaram fora da conta. Os números de cima valem só para as outras.
+  const PARCIAL_JANELA = 10;
+  const parteSemVeiculo = (r) => (r && r.sem_veiculo ? 100 * r.sem_veiculo / (r.programadas + r.sem_veiculo) : 0);
+  const avisoParcial = (el, r, onde) => {
+    if (parteSemVeiculo(r) < PARCIAL_JANELA) { el.replaceChildren(); return; }
+    el.replaceChildren(cria('b', null, 'Medição parcial. '), document.createTextNode(fPct(parteSemVeiculo(r)) + ' das partidas da tabela ' + onde + ' (' + fInt(r.sem_veiculo) + ' de ' + fInt(r.programadas + r.sem_veiculo)
+      + ') estavam sem veículo informado e ficaram fora da conta. A pontualidade mostrada vale só para as outras partidas; a do conjunto pode ser diferente.'));
+  };
+  dash.draw('aviso-parcial', (el) => { const e = escopo(); avisoParcial(el, e.linha, e.fonte === 'onibus_areas' ? 'em pontos de ' + e.nome : param('linha') ? 'desta linha' : 'da rede'); });
   dash.draw('nota-fora', (el) => {
     const e = escopo();
-    const n = e.linha && e.fonte !== 'onibus_areas' ? e.linha.sem_veiculo : 0;
+    const n = e.linha ? e.linha.sem_veiculo : 0;
     if (!n) { el.replaceChildren(); return; }
     el.replaceChildren(marca(e.fonte, 'sem_veiculo', e.onde, fInt(n)), document.createTextNode(' partidas sem veículo na tabela ficaram fora da conta: são de operadores cujos ônibus não estão no registro de GPS.'));
   });
@@ -586,6 +599,7 @@
   const comSelo = (r) => {
     const td = cria('td', null, r.area);
     if (r.amostra_pequena) { const s = cria('span', 'c156-selo bus-pequena', 'amostra pequena'); s.title = 'Um ponto só ou menos de 50 partidas programadas por dia'; td.append(s); }
+    if (parteSemVeiculo(r) >= PARCIAL_JANELA) { const s = cria('span', 'c156-selo bus-pequena', 'medição parcial'); s.title = fPct(parteSemVeiculo(r)) + ' das partidas da tabela estavam sem veículo e ficaram fora da conta'; td.append(s); }
     return td;
   };
   // Reclamações de horário no 156 contra a pontualidade medida, bairro a bairro.
@@ -847,7 +861,10 @@
     // Marcas de tabela nova e de medição parcial, antes das linhas para ficarem por baixo.
     const avisos = avisosDaTabela(rows);
     let ultimoX = -99, andar = 0;
-    avisos.forEach((a) => {
+    // Linha em que quase toda semana é parcial: marcar todas só polui; ficam as trocas de tabela e a nota embaixo.
+    const muitas = avisos.filter((a) => a.parcial).length > 3;
+    const marcadas = avisos.filter((a) => a.troca || !muitas);
+    marcadas.forEach((a) => {
       const px = x(a.semana);
       andar = px - ultimoX < 46 ? 1 - andar : 0; ultimoX = px;
       svg.append('line').attr('x1', px).attr('x2', px).attr('y1', 16 + 12 * andar).attr('y2', h - m.bottom).style('stroke', 'var(--color-warn)').style('stroke-width', 1.5).style('stroke-dasharray', '2 3');
@@ -865,7 +882,7 @@
       // O nome da linha tracejada vai onde sobra mais espaço: acima ou abaixo de um trecho dela, longe da série principal.
       let melhor = null;
       rede.forEach((u, i) => {
-        if (avisos.some((q) => q.semana === u.semana)) return;   // não disputa lugar com a marca da tabela
+        if (marcadas.some((q) => q.semana === u.semana)) return;   // não disputa lugar com a marca da tabela
         const viz = [rede[i - 1], u, rede[i + 1]].filter(Boolean).map((r) => y(r.pct_no_horario));
         const ys = rows.filter((r) => Math.abs(x(r.semana) - x(u.semana)) < 40).map((r) => y(r.pct_no_horario));
         [Math.min(...viz) - 7, Math.max(...viz) + 15].forEach((py) => {

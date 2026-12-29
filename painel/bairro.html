@@ -136,6 +136,8 @@
     #sec-acesso .c156-table th:nth-child(2), #sec-acesso .c156-table td:nth-child(2):not([colspan]), #sec-acesso .c156-table th:nth-child(4), #sec-acesso .c156-table td:nth-child(4):not([colspan]), #sec-acesso .c156-table th:nth-child(8), #sec-acesso .c156-table td:nth-child(8):not([colspan]) { display: none; }
     #sec-acesso::after { content: 'No celular, a tabela mostra as colunas principais. Vire o aparelho de lado para ver todas.'; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
   }
+  .c156-aviso { margin: 0; padding: 10px 14px; border-left: 4px solid var(--color-warn); border-radius: 8px; background-color: color-mix(in srgb, var(--color-warn) 12%, transparent); font-size: 14px; line-height: 1.45; max-width: 78ch; }
+  .c156-aviso:empty { display: none; }
 </style>
 <div class="c156">
   <header class="c156-top" id="topo">
@@ -182,6 +184,7 @@
       <h2 class="c156-h2">Ônibus: a tabela de horários e o GPS</h2>
       <p class="c156-note" data-draw="nota-onibus"></p>
       <div class="mb-fatos dash-skeleton" data-wait="onibus_resumo" data-draw="f-onibus" data-source="onibus_areas onibus_reclamacoes onibus_resumo"></div>
+      <p class="c156-aviso" data-draw="aviso-parcial" data-source="onibus_areas"></p>
       <div class="c156-insights mb-curto" data-draw="i-onibus" data-source="onibus_insights"></div>
       <div class="mb-linhas" id="linhas-bairro" hidden>
         <h3 data-draw="h-linhas">Linhas que saem daqui</h3>
@@ -347,6 +350,16 @@
       return tr;
     }));
   });
+  // Medição parcial: PARCIAL_JANELA% ou mais das partidas da tabela, nos dias analisados, estavam sem veículo
+  // informado e ficaram fora da conta. Os números de cima valem só para as outras.
+  const PARCIAL_JANELA = 10;
+  const parteSemVeiculo = (r) => (r && r.sem_veiculo ? 100 * r.sem_veiculo / (r.programadas + r.sem_veiculo) : 0);
+  const avisoParcial = (el, r, onde) => {
+    if (parteSemVeiculo(r) < PARCIAL_JANELA) { el.replaceChildren(); return; }
+    el.replaceChildren(cria('b', null, 'Medição parcial. '), document.createTextNode(fPct(parteSemVeiculo(r)) + ' das partidas da tabela ' + onde + ' (' + fInt(r.sem_veiculo) + ' de ' + fInt(r.programadas + r.sem_veiculo)
+      + ') estavam sem veículo informado e ficaram fora da conta. A pontualidade mostrada vale só para as outras partidas; a do conjunto pode ser diferente.'));
+  };
+  dash.draw('aviso-parcial', (el) => avisoParcial(el, acha('onibus_areas', (x) => x.area === bairro()), 'em pontos de ' + bairro()));
   dash.draw('f-onibus', (el) => {
     const b = bairro();
     const a = acha('onibus_areas', (x) => x.area === b), rede = acha('onibus_resumo', (x) => x.escopo === REDE);
