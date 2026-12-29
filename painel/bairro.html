@@ -122,7 +122,17 @@
   .mb-sub { margin: 0; font-size: var(--cds-font-size-body); font-weight: 600; }
   .c156-insights.mb-curto { min-height: 0; }
   .mb-fatos.dash-skeleton { min-height: 96px; }
+  .mb-linhas[hidden] { display: none; }
+  .mb-linhas { display: grid; gap: var(--cds-gap-sm); min-width: 0; }
+  .mb-linhas h3 { margin: 4px 0 0; font-size: 15px; }
+  .mb-linhas .c156-table-wrap { max-height: 400px; overflow: auto; }
+  .mb-linhas thead th { position: sticky; top: 0; background-color: var(--color-panel); }
+  .ln-faixa { display: flex; height: 10px; min-width: 90px; border-radius: 5px; overflow: hidden; background-color: var(--color-border-line); }
+  .ln-faixa i { display: block; height: 100%; }
+  .ln-ok { background-color: var(--color-ok); } .ln-atr { background-color: var(--color-bad); } .ln-adi { background-color: var(--color-warn); }
   @media (max-width: 600px) {
+    .mb-linhas .c156-table { font-size: 13px; }
+    .mb-linhas .c156-table th:nth-child(2), .mb-linhas .c156-table td:nth-child(2), .mb-linhas .c156-table th:nth-child(4), .mb-linhas .c156-table td:nth-child(4), .mb-linhas .c156-table th:nth-child(7), .mb-linhas .c156-table td:nth-child(7) { display: none; }
     #sec-acesso .c156-table th:nth-child(2), #sec-acesso .c156-table td:nth-child(2):not([colspan]), #sec-acesso .c156-table th:nth-child(4), #sec-acesso .c156-table td:nth-child(4):not([colspan]), #sec-acesso .c156-table th:nth-child(8), #sec-acesso .c156-table td:nth-child(8):not([colspan]) { display: none; }
     #sec-acesso::after { content: 'No celular, a tabela mostra as colunas principais. Vire o aparelho de lado para ver todas.'; color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); }
   }
@@ -173,6 +183,16 @@
       <p class="c156-note" data-draw="nota-onibus"></p>
       <div class="mb-fatos dash-skeleton" data-wait="onibus_resumo" data-draw="f-onibus" data-source="onibus_areas onibus_reclamacoes onibus_resumo"></div>
       <div class="c156-insights mb-curto" data-draw="i-onibus" data-source="onibus_insights"></div>
+      <div class="mb-linhas" id="linhas-bairro" hidden>
+        <h3 data-draw="h-linhas">Linhas que saem daqui</h3>
+        <p class="c156-note" data-draw="nota-linhas"></p>
+        <div class="c156-table-wrap">
+          <table class="c156-table" data-source="onibus_linhas_area" data-row-key="area,linha">
+            <thead><tr><th data-field="nome">Linha</th><th data-field="categoria">Tipo</th><th class="c156-num" data-field="programadas">Partidas</th><th>Como saíram</th><th class="c156-num" data-field="pct_no_horario">No horário</th><th class="c156-num" data-field="pct_atrasadas">Atrasadas</th><th class="c156-num" data-field="pct_adiantadas">Adiantadas</th></tr></thead>
+            <tbody data-draw="t-linhas"></tbody>
+          </table>
+        </div>
+      </div>
       <div class="mb-acoes"><a class="c156-btn" data-draw="link-onibus" href="onibus.html">Ver tudo no painel dos ônibus</a></div>
     </section>
 
@@ -305,6 +325,28 @@
       : 'Vale para as partidas que saem de pontos dentro do bairro com horário na tabela, não para todos os ônibus que passam por ele.'
         + (a.programadas < MIN_PARTIDAS ? ' São poucas partidas nos dias analisados: leia a pontualidade com cuidado.' : a.pontos <= 2 ? ' Com ' + (a.pontos === 1 ? 'um ponto só' : 'dois pontos') + ', o número depende muito de poucas linhas.' : '');
   });
+  // Linhas com ponto de partida no bairro, da que mais sai para a que menos sai.
+  const linhasDoBairro = () => (linhas('onibus_linhas_area') || []).filter((r) => r.area === bairro()).sort((a, b) => b.programadas - a.programadas);
+  dash.draw('h-linhas', (el) => { el.textContent = 'Linhas que saem de ' + bairro(); });
+  dash.draw('nota-linhas', (el) => {
+    const n = linhasDoBairro().length;
+    el.textContent = (n === 1 ? 'Uma linha tem' : fInt(n) + ' linhas têm') + ' ponto de partida com horário na tabela dentro do bairro, com pelo menos 20 partidas programadas nos dias analisados. Os números valem só para as partidas daqui; toque no nome para abrir a ficha da linha inteira.'
+      + (n > 10 ? ' A lista rola: as linhas com mais partidas vêm primeiro.' : '') + (outro() ? ' A lista é só de ' + bairro() + '.' : '');
+  });
+  dash.draw('t-linhas', (tb) => {
+    const num = (v) => cria('td', 'c156-num', v);
+    tb.replaceChildren(...linhasDoBairro().map((r) => {
+      const tr = cria('tr'); tr.dataset.key = encodeURIComponent(r.area) + ',' + encodeURIComponent(r.linha);
+      const a = cria('a', 'c156-link', r.nome + ' (' + r.linha + ')'); a.href = 'linha.html#' + new URLSearchParams({linha: r.linha}).toString();
+      const td = cria('td'); td.append(a);
+      const f = cria('div', 'ln-faixa'); f.setAttribute('role', 'img'); f.setAttribute('aria-label', 'No horário ' + fPct(r.pct_no_horario) + ', adiantadas ' + fPct(r.pct_adiantadas) + ', atrasadas ' + fPct(r.pct_atrasadas));
+      [['ln-ok', r.pct_no_horario], ['ln-adi', r.pct_adiantadas], ['ln-atr', r.pct_atrasadas]].forEach(([c, v]) => { const i = cria('i', c); i.style.width = (v || 0) + '%'; f.append(i); });
+      const tdf = cria('td'); tdf.append(f);
+      const p = (v) => (v == null ? '—' : fPct(v));
+      tr.append(td, cria('td', null, r.categoria), num(fInt(r.programadas)), tdf, num(p(r.pct_no_horario)), num(p(r.pct_atrasadas)), num(p(r.pct_adiantadas)));
+      return tr;
+    }));
+  });
   dash.draw('f-onibus', (el) => {
     const b = bairro();
     const a = acha('onibus_areas', (x) => x.area === b), rede = acha('onibus_resumo', (x) => x.escopo === REDE);
@@ -401,6 +443,7 @@
     // A ficha some sem bairro escolhido; quem está escondido não é redesenhado.
     const tem = !!bairro();
     document.querySelectorAll('[data-ficha]').forEach((sec) => { sec.hidden = !tem; });
+    document.querySelectorAll('#linhas-bairro').forEach((e) => { e.hidden = !(tem && linhasDoBairro().length); });
     document.querySelectorAll('[data-acao="copiar"], [data-so-ficha]').forEach((e) => { e.hidden = !tem; });
     document.querySelectorAll('[data-acao="trocar"]').forEach((btn) => { btn.hidden = !outro(); });
     document.querySelectorAll('[data-draw="th-outro"]').forEach((th) => { th.hidden = !outro(); });
