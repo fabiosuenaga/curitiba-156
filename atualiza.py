@@ -13,9 +13,9 @@ BRUTA = sys.argv[1]
 SAIDA = sys.argv[2] if len(sys.argv) > 2 else os.path.join(AQUI, 'dados')
 HOJE = datetime.date.today()
 DIAS_MINIMOS_DO_ANO = 31      # antes disso, o painel do 156 fica com o ano anterior fechado
-SEMANAS_PARA_TRAS = 4         # quantas semanas tentar até achar uma com arquivos completos
+SEMANAS = 4                   # semanas completas, de segunda a sexta, na janela dos ônibus
 DIA_CHEIO = 0.8               # partidas do dia, sobre o maior dia da semana, para não ser feriado
-MIN_DIAS = 3
+MIN_DIAS = 10
 MIN_PEDIDOS, MIN_PARTIDAS_DIA, MIN_OBSERVADAS = 10000, 20000, 85
 
 
@@ -69,36 +69,34 @@ def central_156():
     roda('insights.py', SAIDA)
 
 
-def semana_dos_onibus():
-    """Os dias úteis da última semana completa com todos os arquivos, sem os de tabela reduzida."""
+def dias_dos_onibus():
+    """Os dias úteis das últimas SEMANAS semanas completas, sem os de tabela reduzida ou sem arquivo."""
     nomes = listagem('curitibaurbs/')
     arquivo = lambda dia, tipo: dia.strftime('%Y_%m_%d_') + tipo + '.json.xz'
     um = datetime.timedelta(days=1)
-    segunda = HOJE - um * (HOJE.weekday() + 7)
-    for _ in range(SEMANAS_PARA_TRAS):
-        dias = [segunda + um * i for i in range(5)]
-        precisa = [arquivo(d, t) for d in dias for t in ('tabelaVeiculo', 'pontosLinha', 'linhas')] + [arquivo(d + um, 'veiculos') for d in dias]
-        if all(n in nomes for n in precisa):
-            for n in precisa:
-                baixa('curitibaurbs/', n)
-            partidas = {}
-            for d in dias:
-                with lzma.open(os.path.join(BRUTA, arquivo(d, 'tabelaVeiculo')), 'rt', encoding='utf-8') as f:
-                    partidas[d] = len(json.load(f))
-            cheios = [d for d in dias if partidas[d] >= DIA_CHEIO * max(partidas.values())]
-            print('ônibus: semana de', segunda, '| partidas na tabela por dia:', list(partidas.values()), '| dias usados:', len(cheios))
-            if len(cheios) >= MIN_DIAS:
-                return cheios
-        else:
-            print('ônibus: semana de', segunda, 'incompleta no espelho')
-        segunda -= um * 7
-    sys.exit('ônibus: nenhuma semana completa nas últimas ' + str(SEMANAS_PARA_TRAS))
+    segunda = HOJE - um * (HOJE.weekday() + 7 * SEMANAS)
+    partidas = {}
+    for d in (segunda + um * (7 * s + i) for s in range(SEMANAS) for i in range(5)):
+        precisa = [arquivo(d, t) for t in ('tabelaVeiculo', 'pontosLinha', 'linhas')] + [arquivo(d + um, 'veiculos')]
+        if not all(n in nomes for n in precisa):
+            print('ônibus:', d, 'sem todos os arquivos no espelho')
+            continue
+        for n in precisa:
+            baixa('curitibaurbs/', n)
+        with lzma.open(os.path.join(BRUTA, arquivo(d, 'tabelaVeiculo')), 'rt', encoding='utf-8') as f:
+            partidas[d] = len(json.load(f))
+    cheios = [d for d in partidas if partidas[d] >= DIA_CHEIO * max(partidas.values())]
+    print('ônibus:', len(cheios), 'dias de', segunda, 'a', segunda + um * (7 * SEMANAS - 3),
+          '| de fora por tabela reduzida:', [d.isoformat() for d in partidas if d not in cheios])
+    if len(cheios) < MIN_DIAS:
+        sys.exit(f'ônibus: só {len(cheios)} dias com arquivos completos')
+    return cheios
 
 
 def onibus():
-    dias = semana_dos_onibus()
+    dias = dias_dos_onibus()
     if meta('onibus_resumo', 'Dias') == ', '.join(d.strftime('%d/%m/%Y') for d in dias):
-        print('ônibus: mesma semana da última vez')
+        print('ônibus: mesmos dias da última vez')
         return
     roda('onibus.py', BRUTA, SAIDA, *[d.isoformat() for d in dias])
     roda('onibus_insights.py', SAIDA)

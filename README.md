@@ -33,7 +33,7 @@ python3 atualiza.py PASTA_PARA_OS_ARQUIVOS_BRUTOS    # baixa o que falta, recalc
 O script olha a listagem do espelho do C3SL/UFPR e escolhe sozinho o que usar:
 
 - 156: o arquivo mais recente do ano. Em janeiro, enquanto o ano novo tem poucos dias, fica o último arquivo do ano anterior.
-- Ônibus: a última semana completa de segunda a sexta. Dias com tabela reduzida (feriado) saem da conta; se sobrarem menos de 3 dias ou faltar arquivo, vale a semana anterior.
+- Ônibus: os dias úteis das últimas 4 semanas completas. Dias com tabela reduzida (feriado) ou sem arquivo no espelho saem da conta; com menos de 10 dias, o script para com erro.
 
 Se a entrada for a mesma da última vez, aquela parte não é refeita. No fim, confere se os números fazem sentido (volume de pedidos e de partidas, parte encontrada no GPS) e para com erro se não fizerem, sem publicar nada. No GitHub, a rotina grava os arquivos novos em `dados/` e dispara a publicação do site; também pode ser rodada à mão na aba Actions.
 

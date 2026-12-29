@@ -101,6 +101,7 @@
   .bus-horas { position: relative; min-height: 280px; }
   .bus-rolagem { overflow-x: auto; max-height: 560px; overflow-y: auto; }
   .bus-linha-sel td { font-weight: 700; }
+  .bus-dias { max-height: 300px; }
   .c156-card[hidden], .c156-lede[hidden] { display: none; }
   tr[data-key].bus-clicavel { cursor: pointer; }
 </style>
@@ -172,7 +173,7 @@
 
     <section class="c156-card c156-s4" id="sec-dias" data-embeddable>
       <h2 class="c156-h2">Dia a dia, em toda a rede</h2>
-      <div class="c156-table-wrap">
+      <div class="c156-table-wrap bus-rolagem bus-dias">
         <table class="c156-table" data-source="onibus_dias" data-row-key="dia">
           <thead><tr><th data-field="dia">Dia</th><th class="c156-num" data-field="pct_no_horario">No horário</th><th class="c156-num" data-field="pct_atrasadas">Atrasadas</th><th class="c156-num" data-field="pct_observadas">Com registro</th></tr></thead>
           <tbody class="dash-skeleton" data-wait="onibus_dias" data-draw="t-dias"></tbody>
@@ -289,7 +290,7 @@
       <li>Em pontos no meio do trajeto, um ônibus passando no sentido contrário pode ser contado como partida.</li>
       <li>Bairro e regional: cada partida conta no bairro onde fica o ponto de onde ela sai, pela divisa de bairros do IPPUC. Não é a pontualidade de todos os ônibus que passam pelo bairro: a tabela só traz horário para alguns pontos de cada linha, quase sempre terminais e pontos finais. Bairros sem nenhum desses pontos ficam sem número, e partidas de pontos fora de Curitiba só entram no total da rede.</li>
       <li>Pontos de atenção: gerados por regras fixas, como a pior hora do dia, as linhas em que pelo menos 1 em cada 4 partidas atrasa e as que têm 1 em cada 5 partidas sem registro. Só entram linhas com pelo menos 200 partidas programadas.</li>
-      <li>É uma amostra dos dias úteis de uma semana, não o ano inteiro; os dias aparecem no alto da página. A cada segunda-feira o painel é refeito com a semana anterior, sem os dias de feriado ou de tabela reduzida. Chuva, obras ou um acidente em um desses dias pesam no resultado.</li>
+      <li>É uma amostra dos dias úteis das últimas quatro semanas completas, não o ano inteiro; o período aparece no alto da página. A cada segunda-feira entra a semana mais recente e sai a mais antiga. Dias de feriado ou de tabela reduzida ficam de fora. Chuva, obras ou um acidente em um desses dias pesam no resultado.</li>
       <li>O número mede a saída do ponto, não o tempo de viagem nem a lotação.</li>
     </ul>
   </details>
