@@ -102,6 +102,8 @@
   .bus-rolagem { overflow-x: auto; max-height: 560px; overflow-y: auto; }
   .bus-linha-sel td { font-weight: 700; }
   .bus-dias { max-height: 300px; }
+  .bus-156 { position: relative; min-height: 340px; }
+  .bus-156 circle { cursor: pointer; }
   .c156-card[hidden], .c156-lede[hidden] { display: none; }
   tr[data-key].bus-clicavel { cursor: pointer; }
 </style>
@@ -219,6 +221,20 @@
       </div>
     </section>
 
+    <section class="c156-card c156-s12" id="sec-156" data-embeddable>
+      <h2 class="c156-h2">O que o morador reclama no 156 e o que o GPS mede</h2>
+      <p class="c156-note">A Central 156 recebeu <b data-draw="q-horario">—</b> registros de ônibus atrasado ou adiantado no ano, <b data-draw="q-taxa">—</b> para cada 10 mil moradores, além de <b data-draw="q-parada">—</b> de ônibus que não parou no ponto e <b data-draw="q-oferta">—</b> pedindo mais viagens ou outro horário. <span data-draw="q-relacao"></span></p>
+      <div class="c156-chart bus-156 dash-skeleton" data-wait="onibus_reclamacoes" data-draw="g-156" data-source="onibus_reclamacoes"></div>
+      <p class="c156-note">Cada círculo é um bairro<span data-draw="q-recorte"></span>; o tamanho acompanha as partidas programadas. As linhas tracejadas marcam a rede e a cidade. Embaixo à direita ficam os bairros em que as duas fontes apontam problema; embaixo à esquerda, os pouco pontuais de que quase ninguém reclama. Clique em um bairro para filtrar a página.</p>
+      <div class="c156-table-wrap bus-rolagem bus-dias">
+        <table class="c156-table" data-source="onibus_reclamacoes" data-row-key="area">
+          <thead><tr><th data-field="area">Bairro</th><th data-field="regional">Regional</th><th class="c156-num" data-field="pct_no_horario">No horário (GPS)</th><th class="c156-num" data-field="horario">Reclamações de horário</th><th class="c156-num" data-field="horario_por_10_mil">Por 10 mil moradores</th><th class="c156-num" data-field="parada">Não parou</th><th class="c156-num" data-field="oferta">Mais viagens</th><th data-field="quadro">Leitura</th></tr></thead>
+          <tbody class="dash-skeleton" data-wait="onibus_reclamacoes" data-draw="t-156"></tbody>
+        </table>
+      </div>
+      <p class="c156-note">Da maior para a menor taxa de reclamações de horário; só bairros com pelo menos 200 partidas programadas. Os períodos são diferentes: as reclamações são do ano inteiro e a pontualidade, das últimas quatro semanas. O bairro da reclamação é o informado no pedido; o da pontualidade, o do ponto de partida. Bairros com terminal e poucos moradores, como o Centro, ficam com taxa alta porque recebem passageiros da cidade toda. O 156 não informa a linha, por isso o cruzamento para no bairro.</p>
+    </section>
+
     <section class="c156-card c156-s12" id="sec-categorias" data-embeddable>
       <h2 class="c156-h2">Por tipo de linha</h2>
       <div class="c156-table-wrap">
@@ -289,6 +305,7 @@
       <li>No horário: de 1 minuto antes a 5 minutos depois. Atrasada: mais de 5 minutos depois. Adiantada: mais de 1 minuto antes.</li>
       <li>Em pontos no meio do trajeto, um ônibus passando no sentido contrário pode ser contado como partida.</li>
       <li>Bairro e regional: cada partida conta no bairro onde fica o ponto de onde ela sai, pela divisa de bairros do IPPUC. Não é a pontualidade de todos os ônibus que passam pelo bairro: a tabela só traz horário para alguns pontos de cada linha, quase sempre terminais e pontos finais. Bairros sem nenhum desses pontos ficam sem número, e partidas de pontos fora de Curitiba só entram no total da rede.</li>
+      <li>Reclamações no 156: registros da URBS na Central 156, no ano, com as subdivisões “atrasar o horário”, “adiantar o horário”, “não atender sinal de parada”, “melhoria na oferta de veículos/viagens” e “alteração de horário”, sem elogios e sugestões. A leitura de cada bairro compara a pontualidade com a da rede (3 pontos acima ou abaixo) e a taxa de reclamações de horário com a da cidade (uma vez e meia ou mais, ou dois terços ou menos). Reclamar depende também de conhecer o canal e de achar que adianta: pouca reclamação não quer dizer serviço bom.</li>
       <li>Pontos de atenção: gerados por regras fixas, como a pior hora do dia, as linhas em que pelo menos 1 em cada 4 partidas atrasa e as que têm 1 em cada 5 partidas sem registro. Só entram linhas com pelo menos 200 partidas programadas.</li>
       <li>É uma amostra dos dias úteis das últimas quatro semanas completas, não o ano inteiro; o período aparece no alto da página. A cada segunda-feira entra a semana mais recente e sai a mais antiga. Dias de feriado ou de tabela reduzida ficam de fora. Chuva, obras ou um acidente em um desses dias pesam no resultado.</li>
       <li>O número mede a saída do ponto, não o tempo de viagem nem a lotação.</li>
@@ -547,6 +564,106 @@
     const rows = ordena(d.data.filter((r) => r.area === a));
     if (!rows.length) { aviso(tb, {status: 'ok'}, 9); tb.querySelectorAll('td').forEach((td) => { td.textContent = 'Nenhuma linha com pelo menos 20 partidas programadas neste recorte.'; }); return; }
     tb.replaceChildren(...rows.map((r) => linhaDeLinha(r, encodeURIComponent(r.area) + ',' + encodeURIComponent(r.linha))));
+  });
+
+  // Reclamações de horário no 156 contra a pontualidade medida, bairro a bairro.
+  const queixa = (a) => {
+    const d = dash.data('onibus_reclamacoes');
+    return d.status === 'ok' ? d.data.find((r) => r.area === a) : null;
+  };
+  [['q-horario', 'horario', fInt], ['q-taxa', 'horario_por_10_mil', (v) => nf1.format(v)], ['q-parada', 'parada', fInt], ['q-oferta', 'oferta', fInt]].forEach(([nome, campo, fmt]) => dash.draw(nome, (el) => {
+    const r = queixa(REDE);
+    if (!r) { el.textContent = '—'; return; }
+    el.replaceChildren(marca('onibus_reclamacoes', campo, 'area=' + REDE, fmt(r[campo])));
+  }));
+  dash.draw('q-relacao', (el) => {
+    const r = queixa(REDE);
+    if (!r || r.correlacao_bairros == null) { el.textContent = ''; return; }
+    const c = Math.abs(r.correlacao_bairros);
+    const forca = c < 0.3 ? 'fraca' : c < 0.6 ? 'moderada' : 'forte';
+    el.replaceChildren(document.createTextNode('Nos ' + r.bairros_comparados + ' bairros com partidas suficientes, a relação entre as duas coisas é ' + forca + ' (correlação de postos de '),
+      marca('onibus_reclamacoes', 'correlacao_bairros', 'area=' + REDE, nf.format(r.correlacao_bairros)),
+      document.createTextNode(r.correlacao_bairros < 0 ? '): onde o ônibus é menos pontual, reclama-se mais, mas com muitas exceções.' : '): a reclamação não acompanha a pontualidade medida.'));
+  });
+  dash.draw('q-recorte', (el) => { el.textContent = param('regional') ? ' da ' + param('regional') : ''; });
+  const bairrosCruzados = () => {
+    const d = dash.data('onibus_reclamacoes');
+    const reg = param('regional');
+    const b = param('bairro');
+    return d.status !== 'ok' ? [] : d.data.filter((r) => r.tipo === 'bairro' && r.pct_no_horario != null && (!reg || r.regional === reg) && (r.programadas >= MIN_PARTIDAS || r.area === b));
+  };
+  const escolheBairro = (r) => {
+    dash.setParams(param('bairro') === r.area ? {bairro: null} : {bairro: r.area, regional: r.regional, linha: null});
+    document.querySelectorAll('#topo').forEach((t) => t.scrollIntoView({behavior: 'smooth'}));
+  };
+  dash.draw('t-156', (tb) => {
+    const d = dash.data('onibus_reclamacoes');
+    if (d.status !== 'ok') { aviso(tb, d, 8); return; }
+    const b = param('bairro');
+    tb.replaceChildren(...bairrosCruzados().sort((x, y) => y.horario_por_10_mil - x.horario_por_10_mil).map((r) => {
+      const tr = cria('tr', 'bus-clicavel' + (r.area === b ? ' bus-linha-sel' : '')); tr.dataset.key = encodeURIComponent(r.area);
+      tr.tabIndex = 0;
+      tr.append(cria('td', null, r.area), cria('td', null, r.regional.replace('Regional ', '')), num(r.pct_no_horario, fPct), num(r.horario, fInt),
+        num(r.horario_por_10_mil, (v) => nf1.format(v)), num(r.parada, fInt), num(r.oferta, fInt), cria('td', null, r.quadro || '—'));
+      tr.addEventListener('click', () => escolheBairro(r));
+      tr.addEventListener('keydown', (ev) => { if (ev.key === 'Enter') escolheBairro(r); });
+      return tr;
+    }));
+  });
+  dash.draw('g-156', (el) => {
+    const d = dash.data('onibus_reclamacoes');
+    if (d.status === 'error') { el.textContent = 'Não foi possível carregar estes dados.'; return; }
+    if (d.status !== 'ok') { el.replaceChildren(); return; }
+    const rows = bairrosCruzados();
+    const cidade = queixa(REDE);
+    if (!rows.length || !cidade) { el.textContent = 'Nenhum bairro com partidas suficientes neste recorte.'; return; }
+    const b = param('bairro');
+    const w = el.clientWidth || 700, h = 340, m = {top: 14, right: 16, bottom: 40, left: 46};
+    // Eixo das reclamações em raiz quadrada: poucos bairros têm taxas muito altas.
+    const x = d3.scaleSqrt().domain([0, Math.max(d3.max(rows, (r) => r.horario_por_10_mil), cidade.horario_por_10_mil * 2)]).nice().range([m.left, w - m.right]);
+    const y = d3.scaleLinear().domain([Math.min(60, Math.floor(d3.min(rows, (r) => r.pct_no_horario) / 10) * 10), 100]).range([h - m.bottom, m.top]);
+    const raio = d3.scaleSqrt().domain([0, d3.max(rows, (r) => r.programadas)]).range([3, 16]);
+    const svg = d3.create('svg').attr('width', w).attr('height', h).attr('role', 'img')
+      .attr('aria-label', 'Bairros por reclamações de horário no 156 para cada 10 mil moradores e por partidas no horário');
+    const rotulo = (g) => g.style('fill', 'var(--cds-text-secondary)').style('font-size', 'var(--cds-font-size-caption)');
+    svg.append('g').selectAll('line').data(y.ticks(4)).join('line')
+      .attr('x1', m.left).attr('x2', w - m.right).attr('y1', (v) => y(v)).attr('y2', (v) => y(v)).style('stroke', 'var(--cds-chart-grid)');
+    rotulo(svg.append('g').selectAll('text').data(y.ticks(4)).join('text')
+      .attr('x', m.left - 6).attr('y', (v) => y(v)).attr('dy', '0.32em').attr('text-anchor', 'end').text((v) => v + '%'));
+    rotulo(svg.append('g').selectAll('text').data(x.ticks(w < 500 ? 4 : 7)).join('text')
+      .attr('x', (v) => x(v)).attr('y', h - m.bottom + 16).attr('text-anchor', 'middle').text((v) => nf.format(v)));
+    rotulo(svg.append('text').attr('x', (m.left + w - m.right) / 2).attr('y', h - 4).attr('text-anchor', 'middle').text('Reclamações de horário no 156 por 10 mil moradores'));
+    rotulo(svg.append('text').attr('x', m.left).attr('y', m.top - 3).text('Partidas no horário (GPS)'));
+    const guia = (g) => g.style('stroke', 'var(--cds-text-secondary)').style('stroke-dasharray', '4 4');
+    guia(svg.append('line').attr('x1', m.left).attr('x2', w - m.right).attr('y1', y(cidade.pct_no_horario)).attr('y2', y(cidade.pct_no_horario)));
+    guia(svg.append('line').attr('x1', x(cidade.horario_por_10_mil)).attr('x2', x(cidade.horario_por_10_mil)).attr('y1', m.top).attr('y2', h - m.bottom));
+    const tip = cria('div', 'c156-tip'); tip.hidden = true;
+    const linhaTip = (k, v) => { const l = cria('div'); l.append(cria('span', 'c156-tip-k', k + ': '), document.createTextNode(v)); return l; };
+    const cor = (r) => (r.quadro === 'Pouco pontual e reclama' ? 'var(--color-bad)' : r.quadro === 'Pouco pontual e quase não reclama' ? 'var(--color-warn)' : dash.colors[0]);
+    svg.append('g').selectAll('circle').data([...rows].sort((p, q) => q.programadas - p.programadas)).join('circle')
+      .attr('cx', (r) => x(r.horario_por_10_mil)).attr('cy', (r) => y(r.pct_no_horario)).attr('r', (r) => raio(r.programadas))
+      .style('fill', cor).style('fill-opacity', (r) => (b && r.area !== b ? 0.25 : 0.7))
+      .style('stroke', (r) => (r.area === b ? 'var(--color-fg)' : 'var(--color-panel)')).style('stroke-width', (r) => (r.area === b ? 2 : 1))
+      .on('pointerenter pointermove', (event, r) => {
+        tip.replaceChildren(cria('div', 'c156-tip-t', r.area), linhaTip('No horário', fPct(r.pct_no_horario)), linhaTip('Reclamações de horário', fInt(r.horario) + ' (' + nf1.format(r.horario_por_10_mil) + ' por 10 mil)'),
+          linhaTip('Partidas programadas', fInt(r.programadas)), ...(r.quadro ? [cria('div', 'c156-tip-k', r.quadro)] : []));
+        tip.hidden = false;
+        const [px, py] = d3.pointer(event, el);
+        tip.style.left = Math.max(0, Math.min(px + 12, el.clientWidth - tip.offsetWidth)) + 'px';
+        tip.style.top = Math.max(0, py - tip.offsetHeight - 8) + 'px';
+      })
+      .on('pointerleave', () => { tip.hidden = true; })
+      .on('click', (event, r) => escolheBairro(r));
+    // Nomes só nos bairros com leitura, para não poluir.
+    rotulo(svg.append('g').selectAll('text').data(rows.filter((r) => r.quadro.startsWith('Pouco pontual') || r.area === b)).join('text')
+      .attr('x', (r) => x(r.horario_por_10_mil) + raio(r.programadas) + 3).attr('y', (r) => y(r.pct_no_horario)).attr('dy', '0.32em')
+      .attr('text-anchor', (r) => (x(r.horario_por_10_mil) > w - 140 ? 'end' : 'start'))
+      .attr('dx', (r) => (x(r.horario_por_10_mil) > w - 140 ? -2 * raio(r.programadas) - 6 : 0)).text((r) => r.area));
+    const legenda = cria('ul', 'bus-legenda');
+    [['var(--color-bad)', 'Pouco pontual e reclama'], ['var(--color-warn)', 'Pouco pontual e quase não reclama'], [dash.colors[0], 'Demais bairros']].forEach(([c, t]) => {
+      const li = cria('li'); const q = cria('i'); q.style.backgroundColor = c; li.append(q, document.createTextNode(t)); legenda.append(li);
+    });
+    el.replaceChildren(svg.node(), tip, legenda);
   });
 
   // Bairros e regionais: pelo ponto de onde a partida sai.

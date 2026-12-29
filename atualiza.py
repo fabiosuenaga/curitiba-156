@@ -2,8 +2,9 @@
 # Uso: python3 atualiza.py PASTA_BRUTA [SAIDA]
 #   PASTA_BRUTA: onde ficam os arquivos baixados (o que já estiver lá não é baixado de novo).
 #   SAIDA: pasta dos arquivos gerados; por padrão, dados/.
-# Roda agrega.py, gargalos.py, mapa.py e insights.py (156), onibus.py e onibus_insights.py (ônibus)
-# e acesso.py (acesso a serviços, com os pontos de ônibus do dia mais recente).
+# Roda agrega.py, gargalos.py, mapa.py e insights.py (156), onibus.py (ônibus), acesso.py (acesso a
+# serviços, com os pontos de ônibus do dia mais recente) e, quando o 156 ou os ônibus mudam,
+# onibus_156.py (reclamações x pontualidade) e onibus_insights.py.
 # Cada parte só é refeita se a entrada mudou. No fim confere os resultados e sai com erro se algo
 # estiver fora do esperado, para a rotina do GitHub não publicar números quebrados.
 import datetime, json, lzma, os, re, subprocess, sys, urllib.request
@@ -61,13 +62,14 @@ def central_156():
     anterior = anteriores[-1] if anteriores else None
     if meta('bairros_ano', 'Entrada') == base and meta('bairros_ano', 'Ano anterior') == anterior:
         print('156: sem arquivo novo,', base)
-        return
+        return base, False
     b = baixa('curitiba/156/', base)
     a = baixa('curitiba/156/', anterior) if anterior else None
     roda('agrega.py', b, SAIDA, *([a] if a else []))
     roda('gargalos.py', b, SAIDA)
     roda('mapa.py', os.path.join(AQUI, 'dados', 'ippuc', 'DIVISA_DE_BAIRROS.shp'), b, SAIDA)
     roda('insights.py', SAIDA)
+    return base, True
 
 
 def dias_dos_onibus():
@@ -98,10 +100,16 @@ def onibus():
     dias = dias_dos_onibus()
     if meta('onibus_resumo', 'Dias') == ', '.join(d.strftime('%d/%m/%Y') for d in dias):
         print('ônibus: mesmos dias da última vez')
-        return
+        return False
     roda('onibus.py', BRUTA, SAIDA, *[d.isoformat() for d in dias])
-    roda('onibus_insights.py', SAIDA)
     roda('acesso.py', SAIDA, os.path.join(BRUTA, dias[-1].strftime('%Y_%m_%d_') + 'pontosLinha.json.xz'))
+    return True
+
+
+def reclamacoes(base):
+    """Reclamações de ônibus no 156 x pontualidade: depende das duas fontes."""
+    roda('onibus_156.py', baixa('curitiba/156/', base), SAIDA)
+    roda('onibus_insights.py', SAIDA)
 
 
 def confere():
@@ -124,6 +132,9 @@ def confere():
     saude = next(r for r in linhas('acesso') if r['local'] == 'Toda a cidade' and r['servico'] == 'saude')
     if saude['unidades'] < 50 or not 1500000 <= saude['moradores'] <= 2500000 or len({r['servico'] for r in linhas('acesso')}) != 6:
         erros.append(f"acesso: {saude['unidades']} unidades de saúde, {saude['moradores']} moradores")
+    cruzado = next(r for r in linhas('onibus_reclamacoes') if r['area'] == 'Toda a rede')
+    if cruzado['horario'] < 100 or cruzado['bairros_comparados'] < 30 or meta('onibus_reclamacoes', 'Entrada') != meta('bairros_ano', 'Entrada'):
+        erros.append(f"reclamações x pontualidade: {cruzado['horario']} registros, {cruzado['bairros_comparados']} bairros")
     if erros:
         sys.exit('conferência falhou: ' + '; '.join(erros))
     print('conferência ok |', cidade['pedidos'], 'pedidos até', cidade['data_referencia'], '|', rede['programadas'],
@@ -131,6 +142,8 @@ def confere():
 
 
 os.makedirs(BRUTA, exist_ok=True)
-central_156()
-onibus()
+base, mudou_156 = central_156()
+mudou_onibus = onibus()
+if mudou_156 or mudou_onibus or meta('onibus_reclamacoes', 'Entrada') != base:
+    reclamacoes(base)
 confere()

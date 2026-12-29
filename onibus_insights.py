@@ -1,5 +1,5 @@
 # Pontos de atenção do painel dos ônibus, por regras fixas sobre os arquivos de onibus.py.
-# Uso: python3 onibus_insights.py dados   (depois de onibus.py)
+# Uso: python3 onibus_insights.py dados   (depois de onibus.py e, se houver, de onibus_156.py)
 # Gera onibus_insights.json: escopo ('Toda a rede', o código da linha, o bairro ou a regional), ordem, classe, titulo, texto.
 import json, os, sys
 
@@ -35,6 +35,11 @@ resumo, linhas, horas, dias = le('onibus_resumo'), le('onibus_linhas'), le('onib
 areas, linhas_area = le('onibus_areas'), le('onibus_linhas_area')
 intervalos = {r['escopo']: r for r in le('onibus_intervalos') if r['hora'] == 'dia'}
 rede = next(r for r in resumo if r['escopo'] == REDE)
+# Reclamações de horário no 156, de onibus_156.py; sem o arquivo, as regras que usam o 156 não rodam.
+try:
+    queixas = {r['area']: r for r in le('onibus_reclamacoes')}
+except OSError:
+    queixas = {}
 grandes = [l for l in linhas if l['programadas'] >= MIN_LINHA]
 rotulo = lambda l: f"{l['nome']} ({l['linha']})"
 sem = lambda r: round(100 - r['pct_observadas'], 1)
@@ -70,6 +75,18 @@ if ir:
                   f"minutos, contra {n(ir['espera_prometida_min'])} prometidos. {n(ir['pct_buracos'])}% dos intervalos têm o dobro do prometido ou mais"
                   + (f". As piores: " + '; '.join(f"{r['nome']} ({r['escopo']}): {n(r['espera_a_mais_min'])} min a mais" for r in piores[:3]) if piores else '') + '.'))
 
+if queixas:
+    q = queixas[REDE]
+    calados = sorted([r for r in queixas.values() if r['tipo'] == 'bairro' and r['quadro'] == 'Pouco pontual e quase não reclama'],
+                     key=lambda r: r['pct_no_horario'])
+    forca = 'fraca' if abs(q['correlacao_bairros']) < 0.3 else 'moderada' if abs(q['correlacao_bairros']) < 0.6 else 'forte'
+    sentido = 'onde o ônibus é menos pontual, reclama-se mais' if q['correlacao_bairros'] < 0 else 'a reclamação não acompanha a pontualidade medida'
+    itens.append(('Oportunidade' if calados else 'Deficiência', 'Reclamação no 156 acompanha só em parte o que o GPS mede',
+                  f"A Central 156 recebeu {i(q['horario'])} registros de ônibus atrasado ou adiantado no ano. Entre os bairros, a relação com a "
+                  f"pontualidade medida é {forca}: {sentido}, mas com muitas exceções."
+                  + (f" Pouco pontuais e com poucos registros: " + lista([f"{r['area']} ({n(r['pct_no_horario'])}% no horário)" for r in calados[:3]])
+                     + '. Quem olha só o 156 não vê esses casos.' if calados else '')))
+
 cronicas = sorted([l for l in grandes if l['pct_atrasadas'] >= 25], key=lambda l: -l['pct_atrasadas'])
 if cronicas:
     itens.append(('Deficiência', f"{len(cronicas)} linhas com atraso frequente",
@@ -102,7 +119,7 @@ if boas:
                   f"Têm pelo menos 95% das partidas no horário e quase nenhuma sem registro, como "
                   + lista([rotulo(l) for l in sorted(boas, key=lambda l: -l['pct_no_horario'])[:3]])
                   + '. Vale estudar o que elas têm em comum: trajeto, folga na tabela ou operação.'))
-junta(REDE, itens, MAXIMO + 2)
+junta(REDE, itens, MAXIMO + 3)
 
 # ---------- Cada linha ----------
 for l in grandes:
@@ -172,6 +189,22 @@ for a in regs + bairros:
         itens.append(('Deficiência', 'Mais partidas adiantadas que a rede',
                       f"{n(a['pct_adiantadas'])}% das partidas saem mais de 1 minuto antes do horário; na rede, {n(rede['pct_adiantadas'])}%. "
                       f"Em linhas com ônibus a cada poucos minutos, isso pesa menos."))
+    q = queixas.get(a['area'])
+    if q and q['quadro']:
+        cidade = queixas[REDE]
+        base = (f"{i(q['horario'])} registros de ônibus atrasado ou adiantado no 156 no ano, {n(q['horario_por_10_mil'])} por 10 mil moradores; "
+                f"na cidade, {n(cidade['horario_por_10_mil'])}. ")
+        if q['quadro'] == 'Pouco pontual e reclama':
+            itens.append(('Deficiência', 'GPS e 156 apontam o mesmo problema',
+                          base + f"E só {n(a['pct_no_horario'])}% das partidas saem no horário. Duas fontes independentes dizem a mesma coisa."))
+        elif q['quadro'] == 'Pouco pontual e quase não reclama':
+            itens.append(('Oportunidade', 'Pouco pontual, mas quase sem reclamação no 156',
+                          base + f"Mesmo assim, só {n(a['pct_no_horario'])}% das partidas saem no horário. Quem prioriza pelo volume de reclamações "
+                                 f"não enxerga este caso."))
+        else:
+            itens.append(('Oportunidade', 'Pontual no GPS, mas com muita reclamação no 156',
+                          base + f"E {n(a['pct_no_horario'])}% das partidas saem no horário. Vale ver se a queixa é de pontos do meio do trajeto, "
+                                 f"que esta medida não cobre, ou de lotação e intervalo."))
     if sem(a) >= 10:
         itens.append(('Deficiência', 'Muitas partidas sem registro',
                       f"{n(sem(a))}% das {i(a['programadas'])} partidas programadas não apareceram no GPS: viagem não feita, "

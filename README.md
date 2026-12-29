@@ -65,10 +65,13 @@ A página `painel/onibus.html` compara a tabela de horários da URBS com o regis
 # Para cada dia D: tabelaVeiculo, pontosLinha e linhas de D, e veiculos de D+1
 # (o arquivo de veículos de um dia traz as posições do dia anterior; são cerca de 20 MB por dia)
 python3 onibus.py PASTA_COM_OS_ARQUIVOS dados 2026-12-07 2026-12-08 2026-12-09 2026-12-10 2026-12-11
-python3 onibus_insights.py dados           # pontos de atenção, depois do onibus.py
+python3 onibus_156.py PASTA/AAAA-MM-DD_156_-_Base_de_Dados.csv dados   # reclamações do 156 x pontualidade
+python3 onibus_insights.py dados           # pontos de atenção, depois dos dois acima
 ```
 
 O método e os limites estão no alto de `onibus.py` e nas notas da página. Partidas que aparecem na tabela sem veículo (operadores fora do registro de GPS, quase sempre em linhas metropolitanas) ficam fora da conta. O recorte por bairro e regional usa o bairro onde fica o ponto de partida (divisa do IPPUC em `dados/ippuc`) e precisa de `dados/mapa.json`, gerado antes por `mapa.py`; ele fala dos pontos com horário na tabela, quase sempre terminais e pontos finais, não de todos os ônibus que passam pelo bairro. Em resumo: cada partida programada é procurada no GPS dos ônibus da mesma linha, a até 100 metros do ponto, e conta como "no horário" se saiu de 1 minuto antes a 5 minutos depois.
+
+`onibus_156.py` cruza as reclamações de ônibus da Central 156 (atraso, adianto, ônibus que não parou e pedidos de mais viagens) com a pontualidade medida, por bairro e regional, em `onibus_reclamacoes.json`. A base 156 não traz a linha, então o cruzamento para no bairro; as reclamações são do ano inteiro e a pontualidade, das últimas quatro semanas. Os limites de cada leitura ("pouco pontual e reclama", "pouco pontual e quase não reclama") estão no alto do script.
 
 ## Painel de acesso a serviços
 
@@ -92,6 +95,7 @@ python3 acesso.py dados PASTA/AAAA_MM_DD_pontosLinha.json.xz   # o arquivo de po
 | `gargalos.py` | Pedidos parados por serviço e por órgão, em cada local (`gargalos_*.json`) |
 | `onibus.py` | Pontualidade dos ônibus por linha, hora, dia, bairro e regional (`onibus_*.json`) |
 | `insights.py` | Pontos de atenção de cada local (`insights.json`) |
+| `onibus_156.py` | Reclamações de ônibus no 156 contra a pontualidade medida, por bairro e regional |
 | `acesso.py` | Moradores longe de cada serviço público, unidades e pontos de atenção (`acesso*.json`) |
 | `setores.py` | Reduz a malha de setores do Censo a um ponto por setor de Curitiba (roda uma vez) |
 | `atualiza.py` | Baixa os arquivos mais recentes e roda todos os scripts acima, com conferência no fim |
