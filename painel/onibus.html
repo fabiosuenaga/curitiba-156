@@ -834,9 +834,18 @@
     const traco = d3.line().x((r) => x(r.semana)).y((r) => y(r.pct_no_horario));
     if (rede.length) {
       svg.append('path').attr('d', traco(rede)).style('fill', 'none').style('stroke', 'var(--cds-text-secondary)').style('stroke-width', 1.5).style('stroke-dasharray', '4 4');
-      // O nome da linha tracejada fica no começo dela, do lado oposto ao da série principal.
-      const u = rede[0], p = rows.find((r) => r.semana === u.semana);
-      rotulo(svg.append('text').attr('x', x(u.semana)).attr('y', y(u.pct_no_horario) + (p && p.pct_no_horario > u.pct_no_horario ? 14 : -8)).attr('text-anchor', 'middle').text('rede'));
+      // O nome da linha tracejada vai onde sobra mais espaço: acima ou abaixo de um trecho dela, longe da série principal.
+      let melhor = null;
+      rede.forEach((u, i) => {
+        const viz = [rede[i - 1], u, rede[i + 1]].filter(Boolean).map((r) => y(r.pct_no_horario));
+        const ys = rows.filter((r) => Math.abs(x(r.semana) - x(u.semana)) < 40).map((r) => y(r.pct_no_horario));
+        [Math.min(...viz) - 7, Math.max(...viz) + 15].forEach((py) => {
+          if (py < m.top + 8 || py > h - m.bottom - 2) return;
+          const folga = ys.length ? Math.min(...ys.map((v) => Math.abs(v - (py - 4)))) : 999;
+          if (!melhor || folga > melhor.folga + 0.5) melhor = {folga, px: x(u.semana), py};
+        });
+      });
+      if (melhor) rotulo(svg.append('text').attr('x', Math.max(m.left + 14, Math.min(w - m.right - 14, melhor.px))).attr('y', melhor.py).attr('text-anchor', 'middle').text('rede'));
     }
     svg.append('path').attr('d', traco(rows)).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2.5);
     const tip = cria('div', 'c156-tip'); tip.hidden = true;

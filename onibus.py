@@ -237,6 +237,28 @@ def casa(prog, obs):
     return par
 
 
+ROMANOS = {'ii', 'iii', 'iv', 'vi', 'vii', 'viii', 'ix'}
+SIGLAS = {'cic', 'puc', 'ufpr', 'br', 'pr', 'cta', 'ld'}
+MINUSCULAS = {'da', 'de', 'do', 'das', 'dos', 'e'}
+
+
+def nome_linha(nome):
+    """Nome do cadastro da URBS (todo em maiúsculas) em caixa de leitura:
+    romanos e siglas em maiúsculas, preposições em minúsculas."""
+    import re
+    def palavra(m):
+        p = m.group(0); b = p.lower()
+        if b in ROMANOS or b in SIGLAS: return b.upper()
+        if b in MINUSCULAS and m.start() > 0: return b
+        return b[0].upper() + b[1:]
+    s = re.sub(r"[^\W\d_]+", palavra, nome.strip())
+    s = re.sub(r'\bL\.D\.', 'L.D.', re.sub(r'\bJ\.K\.', 'J.K.', s))
+    s = re.sub(r'\(\s+', '(', re.sub(r'\s+\)', ')', s))
+    s = re.sub(r'\s*/\s*', ' / ', s)                       # "Cabral/Hauer" e "Cabral / Hauer" iguais
+    s = re.sub(r'\.(?=[^\W\d_]{2})', '. ', s)                # "S.Cercado" -> "S. Cercado"
+    return re.sub(r'\s+', ' ', s)
+
+
 def pct(a, b):
     return round(100 * a / b, 1) if b else None
 
@@ -323,7 +345,7 @@ for dia, linha, hora, atraso, ponto in tudo:
     por_linha[linha].append(atraso)
 linhas = []
 for cod, v in por_linha.items():
-    linhas.append(dict(linha=cod, nome=cadastro.get(cod, {}).get('NOME', cod).title(), categoria=categoria(cod), sem_veiculo=sem_veiculo[cod], **resume(v)))
+    linhas.append(dict(linha=cod, nome=nome_linha(cadastro.get(cod, {}).get('NOME', cod)), categoria=categoria(cod), sem_veiculo=sem_veiculo[cod], **resume(v)))
 linhas.sort(key=lambda r: -r['programadas'])
 grava('onibus_linhas', linhas, meta)
 
@@ -353,7 +375,7 @@ ordem_intervalo = lambda kv: (kv[0][0] != REDE, kv[0][0], kv[0][1] is not None, 
 lista_intervalos = [intervalo(e, h, v) for (e, h), v in sorted(intervalos.items(), key=ordem_intervalo)]
 for r in lista_intervalos:
     if r['escopo'] != REDE:
-        r['nome'] = cadastro.get(r['escopo'], {}).get('NOME', r['escopo']).title()
+        r['nome'] = nome_linha(cadastro.get(r['escopo'], {}).get('NOME', r['escopo']))
         r['categoria'] = categoria(r['escopo'])
 grava('onibus_intervalos', lista_intervalos, meta + [{'label': 'Intervalo', 'value':
       f'Só horas em que a tabela promete pelo menos {FREQUENTE} partidas da linha no ponto. Espera média: soma dos intervalos '
@@ -369,7 +391,7 @@ for dia, linha, hora, atraso, ponto in tudo:
         pontos_area[a].add(ponto)
         por_area_linha[(a, linha)].append(atraso)
 regionais = set(regional_de.values())
-linhas_area = [dict(area=a, linha=cod, nome=cadastro.get(cod, {}).get('NOME', cod).title(), categoria=categoria(cod), **resume(v))
+linhas_area = [dict(area=a, linha=cod, nome=nome_linha(cadastro.get(cod, {}).get('NOME', cod)), categoria=categoria(cod), **resume(v))
                for (a, cod), v in por_area_linha.items() if len(v) >= MIN_LINHA_AREA]
 linhas_area.sort(key=lambda r: (r['area'], -r['programadas']))
 n_linhas = collections.Counter(a for a, _ in por_area_linha)

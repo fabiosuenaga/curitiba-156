@@ -129,7 +129,10 @@
   .ln-lista a { display: flex; justify-content: space-between; gap: 10px; padding: 9px 12px; border: 1px solid var(--color-border-line); border-radius: 8px; color: inherit; text-decoration: none; }
   .ln-lista a:hover, .ln-lista a:focus-visible { border-color: var(--c156-primaria, var(--color-fg)); }
   .ln-lista span { color: var(--color-fg-muted); font-size: var(--cds-font-size-caption); white-space: nowrap; }
+  .c156-card { min-width: 0; }
+  .c156-table-wrap { overflow-x: auto; max-width: 100%; }
   @media (max-width: 600px) {
+    #sec-origem .c156-table { font-size: 13px; }
     #sec-origem .c156-table th:nth-child(2), #sec-origem .c156-table td:nth-child(2):not([colspan]), #sec-origem .c156-table th:nth-child(4), #sec-origem .c156-table td:nth-child(4):not([colspan]) { display: none; }
   }
 </style>
@@ -365,8 +368,18 @@
     rotulo(svg.append('g').selectAll('text').data(semanas.filter((s, i) => (semanas.length - 1 - i) % passo === 0)).join('text').attr('x', (s) => x(s)).attr('y', h - 8).attr('text-anchor', 'middle').text(dm));
     const traco = d3.line().x((r) => x(r.semana)).y((r) => y(r.pct_no_horario));
     svg.append('path').attr('d', traco(ref)).style('fill', 'none').style('stroke', 'var(--cds-text-secondary)').style('stroke-width', 1.5).style('stroke-dasharray', '4 4');
-    const p0 = rows.find((r) => r.semana === ref[0].semana);
-    rotulo(svg.append('text').attr('x', x(ref[0].semana)).attr('y', y(ref[0].pct_no_horario) + (p0 && p0.pct_no_horario > ref[0].pct_no_horario ? 14 : -8)).attr('text-anchor', 'middle').text('rede'));
+    // O nome da linha tracejada vai onde sobra mais espaço: acima ou abaixo de um trecho dela, longe da série principal.
+    let melhor = null;
+    ref.forEach((u, i) => {
+      const viz = [ref[i - 1], u, ref[i + 1]].filter(Boolean).map((r) => y(r.pct_no_horario));
+      const ys = rows.filter((r) => Math.abs(x(r.semana) - x(u.semana)) < 40).map((r) => y(r.pct_no_horario));
+      [Math.min(...viz) - 7, Math.max(...viz) + 15].forEach((py) => {
+        if (py < m.top + 8 || py > h - m.bottom - 2) return;
+        const folga = ys.length ? Math.min(...ys.map((v) => Math.abs(v - (py - 4)))) : 999;
+        if (!melhor || folga > melhor.folga + 0.5) melhor = {folga, px: x(u.semana), py};
+      });
+    });
+    if (melhor) rotulo(svg.append('text').attr('x', Math.max(m.left + 14, Math.min(w - m.right - 14, melhor.px))).attr('y', melhor.py).attr('text-anchor', 'middle').text('rede'));
     svg.append('path').attr('d', traco(rows)).style('fill', 'none').style('stroke', dash.colors[0]).style('stroke-width', 2.5);
     const tip = cria('div', 'c156-tip'); tip.hidden = true;
     svg.append('g').selectAll('circle').data(rows).join('circle').attr('cx', (r) => x(r.semana)).attr('cy', (r) => y(r.pct_no_horario)).attr('r', 5)
