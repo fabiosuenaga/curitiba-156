@@ -56,7 +56,7 @@ def aviso_tabela(s):
     """Frase de cautela se, nas semanas comparadas, a tabela de horários mudou de tamanho ou muita partida ficou sem veículo."""
     por_dia = lambda r: (r['programadas'] + r['sem_veiculo']) / r['dias']
     dm = lambda r: '/'.join(reversed(r['semana'].split('-')[1:]))
-    conhecidas = [r for r in s if r.get('sem_veiculo') is not None]
+    conhecidas = [r for r in s if r.get('sem_veiculo') is not None and r['programadas'] + r['sem_veiculo'] > 0]
     trocas = [(a, b) for a, b in zip(conhecidas, conhecidas[1:]) if abs(por_dia(b) / por_dia(a) - 1) * 100 >= TROCA]
     parciais = [r for r in conhecidas if 100 * r['sem_veiculo'] / (r['programadas'] + r['sem_veiculo']) >= PARCIAL]
     if trocas:
@@ -107,17 +107,20 @@ def junta(escopo, itens, maximo=MAXIMO):
 # ---------- Rede ----------
 itens = []
 hr = [h for h in horas if h['escopo'] == REDE]
-pior = min(hr, key=lambda h: h['pct_no_horario'])
-melhor = max(hr, key=lambda h: h['pct_no_horario'])
-itens.append(('Deficiência', f"Pior hora: das {pior['hora']}h às {pior['hora'] + 1}h",
-              f"Só {n(pior['pct_no_horario'])}% das partidas saem no horário nessa faixa, contra {n(melhor['pct_no_horario'])}% "
-              f"às {melhor['hora']}h. {n(pior['pct_atrasadas'])}% saem atrasadas e {n(pior['pct_adiantadas'])}% adiantadas."))
+# Com poucos dados pode não haver hora, regional ou tipo de linha para comparar; cada regra só roda se houver.
+pior = min(hr, key=lambda h: h['pct_no_horario'], default=None)
+melhor = max(hr, key=lambda h: h['pct_no_horario'], default=None)
+if hr:
+    itens.append(('Deficiência', f"Pior hora: das {pior['hora']}h às {pior['hora'] + 1}h",
+                  f"Só {n(pior['pct_no_horario'])}% das partidas saem no horário nessa faixa, contra {n(melhor['pct_no_horario'])}% "
+                  f"às {melhor['hora']}h. {n(pior['pct_atrasadas'])}% saem atrasadas e {n(pior['pct_adiantadas'])}% adiantadas."))
 
 regs = [a for a in areas if a['tipo'] == 'regional']
-pr, mr = min(regs, key=lambda a: a['pct_no_horario']), max(regs, key=lambda a: a['pct_no_horario'])
-itens.append(('Deficiência', f"Regional menos pontual: {pr['area'].replace('Regional ', '')}",
-              f"{n(pr['pct_no_horario'])}% das partidas que saem de pontos da regional estão no horário, contra "
-              f"{n(mr['pct_no_horario'])}% na {mr['area']}. São {i(pr['programadas'])} partidas programadas em {i(pr['pontos'])} pontos."))
+if len(regs) > 1:
+    pr, mr = min(regs, key=lambda a: a['pct_no_horario']), max(regs, key=lambda a: a['pct_no_horario'])
+    itens.append(('Deficiência', f"Regional menos pontual: {pr['area'].replace('Regional ', '')}",
+                  f"{n(pr['pct_no_horario'])}% das partidas que saem de pontos da regional estão no horário, contra "
+                  f"{n(mr['pct_no_horario'])}% na {mr['area']}. São {i(pr['programadas'])} partidas programadas em {i(pr['pontos'])} pontos."))
 
 ir = intervalos.get(REDE)
 if ir:
@@ -131,7 +134,7 @@ if ir:
 if tendencia(REDE, 3):
     itens.append(tendencia(REDE, 3))
 
-if queixas:
+if REDE in queixas:
     q = queixas[REDE]
     calados = sorted([r for r in queixas.values() if r['tipo'] == 'bairro' and r['quadro'] == 'Pouco pontual e quase não reclama' and not r.get('amostra_pequena')],
                      key=lambda r: r['pct_no_horario'])
@@ -164,10 +167,11 @@ if cedo:
                   + '; '.join(f"{rotulo(l)}: {n(l['pct_adiantadas'])}%" for l in cedo[:3]) + '.'))
 
 cats = [r for r in resumo if r['tipo'] == 'categoria' and r['programadas'] >= 5000]
-pc, mc = min(cats, key=lambda r: r['pct_no_horario']), max(cats, key=lambda r: r['pct_no_horario'])
-itens.append(('Deficiência', f"Tipo de linha menos pontual: {pc['escopo']}",
-              f"{n(pc['pct_no_horario'])}% das partidas no horário, contra {n(mc['pct_no_horario'])}% das linhas do tipo "
-              f"{mc['escopo']}. São {i(pc['programadas'])} partidas programadas nos dias analisados."))
+if len(cats) > 1:
+    pc, mc = min(cats, key=lambda r: r['pct_no_horario']), max(cats, key=lambda r: r['pct_no_horario'])
+    itens.append(('Deficiência', f"Tipo de linha menos pontual: {pc['escopo']}",
+                  f"{n(pc['pct_no_horario'])}% das partidas no horário, contra {n(mc['pct_no_horario'])}% das linhas do tipo "
+                  f"{mc['escopo']}. São {i(pc['programadas'])} partidas programadas nos dias analisados."))
 
 boas = [l for l in grandes if l['pct_no_horario'] >= 95 and l['pct_observadas'] >= 95]
 if boas:
@@ -250,7 +254,7 @@ for a in regs + bairros:
     if tendencia(a['area']):
         itens.append(tendencia(a['area']))
     q = queixas.get(a['area'])
-    if q and q['quadro']:
+    if q and q['quadro'] and REDE in queixas:
         cidade = queixas[REDE]
         base = (f"{i(q['horario'])} registros de ônibus atrasado ou adiantado no 156 no ano, {n(q['horario_por_10_mil'])} por 10 mil moradores; "
                 f"na cidade, {n(cidade['horario_por_10_mil'])}. ")

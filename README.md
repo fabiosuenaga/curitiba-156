@@ -120,7 +120,7 @@ Sem `--gravar`, o script só mostra quantas linhas do histórico ficariam iguais
 
 ## Testes
 
-`python3 -m unittest discover -s testes -v` roda os testes do cálculo de pontualidade, sem instalar nada. Eles montam um dia inventado, com cinco linhas e poucos registros de GPS, e conferem os números que o `onibus.py` grava: partida no horário, atrasada, adiantada e sem registro; partidas fora da conta; plataformas vizinhas; ônibus que contorna o quarteirão; espera, buraco e comboio nas linhas frequentes; bairro e regional; histórico semanal; e os nomes das linhas. `testes/test_historico.py` confere as contas do `historico.py`. O GitHub roda os mesmos testes a cada push (`.github/workflows/testes.yml`).
+`python3 -m unittest discover -s testes -v` roda os testes do cálculo de pontualidade, sem instalar nada. Eles montam um dia inventado, com cinco linhas e poucos registros de GPS, e conferem os números que o `onibus.py` grava: partida no horário, atrasada, adiantada e sem registro; partidas fora da conta; plataformas vizinhas; ônibus que contorna o quarteirão; espera, buraco e comboio nas linhas frequentes; bairro e regional; histórico semanal; e os nomes das linhas. `testes/test_historico.py` confere as contas do `historico.py`. `testes/test_onibus_insights.py` confere as regras do `onibus_insights.py`: monta arquivos pequenos, roda o script e verifica o limite de cada regra (o valor que entra e o vizinho que fica de fora), os textos, o aviso de troca de tabela, o caso de poucos dados e, por fim, que rodar de novo nos dados publicados devolve o mesmo arquivo. O GitHub roda os mesmos testes a cada push (`.github/workflows/testes.yml`).
 
 ## Estrutura
 
