@@ -1,0 +1,19 @@
+# Roda os testes do cálculo a cada push e a cada pull request.
+name: Testes
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  testes:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Rodar os testes
+        run: python3 -m unittest discover -s testes -v

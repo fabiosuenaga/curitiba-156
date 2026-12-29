@@ -98,6 +98,10 @@ A ficha do bairro também lista as linhas que saem dele (`onibus_linhas_area.jso
 
 `painel/linha.html` é a ficha de uma linha de ônibus (`linha.html#linha=040`): pontualidade ao lado da rede, espera no ponto nas linhas frequentes, pontos de atenção, semana a semana, hora do dia e os bairros de onde ela sai. Também não tem script de dados próprio. A busca da capa aceita nome de bairro e nome ou número de linha.
 
+## Testes
+
+`python3 -m unittest discover -s testes -v` roda os testes do cálculo de pontualidade, sem instalar nada. Eles montam um dia inventado, com cinco linhas e poucos registros de GPS, e conferem os números que o `onibus.py` grava: partida no horário, atrasada, adiantada e sem registro; partidas fora da conta; plataformas vizinhas; ônibus que contorna o quarteirão; espera, buraco e comboio nas linhas frequentes; bairro e regional; histórico semanal; e os nomes das linhas. O GitHub roda os mesmos testes a cada push (`.github/workflows/testes.yml`).
+
 ## Estrutura
 
 | Caminho | Conteúdo |

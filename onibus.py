@@ -435,6 +435,6 @@ for arquivo, tipos in (('onibus_semanas', ('rede', 'regional', 'bairro')), ('oni
     rows = [r for r in semanas if r['tipo'] in tipos] + [r for r in antigas if r['semana'] not in dias_semana and r['tipo'] in tipos]
     rows.sort(key=lambda r: (r['semana'], tipos.index(r['tipo']), r['escopo']))
     grava(arquivo, rows, meta_semanas + [
-        {'label': 'Semanas', 'value': f"{len({r['semana'] for r in rows})}, de {rows[0]['semana']} a {rows[-1]['semana']} (data da segunda-feira)"},
+        {'label': 'Semanas', 'value': f"{len({r['semana'] for r in rows})}, de {rows[0]['semana']} a {rows[-1]['semana']} (data da segunda-feira)" if rows else 'nenhuma'},
         {'label': 'Histórico', 'value': f'Dias úteis de cada semana, sem feriados e dias de tabela reduzida. Linhas, bairros e regionais com pelo menos {MIN_SEMANA} '
                                         'partidas programadas na semana. Semanas antigas ficam como foram calculadas.'}])
